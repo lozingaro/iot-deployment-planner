@@ -1,0 +1,788 @@
+{
+  "definitions": {},
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "http://example.com/root.json",
+  "type": "object",
+  "title": "The Root Schema",
+  "required": [
+    "infrastructure",
+    "application"
+  ],
+  "properties": {
+    "infrastructure": {
+      "$id": "#/properties/infrastructure",
+      "type": "object",
+      "title": "The Infrastructure Schema",
+      "required": [
+        "nodes",
+        "links",
+        "things"
+      ],
+      "properties": {
+        "nodes": {
+          "$id": "#/properties/infrastructure/properties/nodes",
+          "type": "object",
+          "title": "The Nodes Schema",
+          "required": [
+            "cloud",
+            "fog"
+          ],
+          "properties": {
+            "cloud": {
+              "$id": "#/properties/infrastructure/properties/nodes/properties/cloud",
+              "type": "array",
+              "title": "The Cloud Schema",
+              "items": {
+                "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items",
+                "type": "object",
+                "title": "The Items Schema",
+                "required": [
+                  "name",
+                  "software",
+                  "x",
+                  "y",
+                  "hardware"
+                ],
+                "properties": {
+                  "name": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/name",
+                    "type": "string",
+                    "title": "The Name Schema",
+                    "default": "",
+                    "examples": [
+                      "cloud1"
+                    ],
+                    "pattern": "^(.*)$"
+                  },
+                  "software": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/software",
+                    "type": "array",
+                    "title": "The Software Schema",
+                    "items": {
+                      "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/software/items",
+                      "type": "array",
+                      "title": "The Items Schema",
+                      "items": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/software/items/items",
+                        "type": "string",
+                        "title": "The Items Schema",
+                        "default": "",
+                        "examples": [
+                          "linux",
+                          0
+                        ],
+                        "pattern": "^(.*)$"
+                      }
+                    }
+                  },
+                  "x": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/x",
+                    "type": "number",
+                    "title": "The X Schema",
+                    "default": 0.0,
+                    "examples": [
+                      52.195097
+                    ]
+                  },
+                  "y": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/y",
+                    "type": "number",
+                    "title": "The Y Schema",
+                    "default": 0.0,
+                    "examples": [
+                      3.0364791
+                    ]
+                  },
+                  "hardware": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware",
+                    "type": "object",
+                    "title": "The Hardware Schema",
+                    "required": [
+                      "cores",
+                      "cores_cost",
+                      "ram",
+                      "ram_cost",
+                      "storage",
+                      "storage_cost"
+                    ],
+                    "properties": {
+                      "cores": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware/properties/cores",
+                        "type": "integer",
+                        "title": "The Cores Schema",
+                        "default": 0,
+                        "examples": [
+                          0
+                        ]
+                      },
+                      "cores_cost": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware/properties/cores_cost",
+                        "type": "integer",
+                        "title": "The Cores_cost Schema",
+                        "default": 0,
+                        "examples": [
+                          2
+                        ]
+                      },
+                      "ram": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware/properties/ram",
+                        "type": "integer",
+                        "title": "The Ram Schema",
+                        "default": 0,
+                        "examples": [
+                          0
+                        ]
+                      },
+                      "ram_cost": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware/properties/ram_cost",
+                        "type": "integer",
+                        "title": "The Ram_cost Schema",
+                        "default": 0,
+                        "examples": [
+                          3
+                        ]
+                      },
+                      "storage": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware/properties/storage",
+                        "type": "integer",
+                        "title": "The Storage Schema",
+                        "default": 0,
+                        "examples": [
+                          0
+                        ]
+                      },
+                      "storage_cost": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/cloud/items/properties/hardware/properties/storage_cost",
+                        "type": "integer",
+                        "title": "The Storage_cost Schema",
+                        "default": 0,
+                        "examples": [
+                          1
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "fog": {
+              "$id": "#/properties/infrastructure/properties/nodes/properties/fog",
+              "type": "array",
+              "title": "The Fog Schema",
+              "items": {
+                "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items",
+                "type": "object",
+                "title": "The Items Schema",
+                "required": [
+                  "name",
+                  "software",
+                  "hardware",
+                  "x",
+                  "y"
+                ],
+                "properties": {
+                  "name": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/name",
+                    "type": "string",
+                    "title": "The Name Schema",
+                    "default": "",
+                    "examples": [
+                      "edge1"
+                    ],
+                    "pattern": "^(.*)$"
+                  },
+                  "software": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/software",
+                    "type": "array",
+                    "title": "The Software Schema",
+                    "items": {
+                      "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/software/items",
+                      "type": "array",
+                      "title": "The Items Schema",
+                      "items": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/software/items/items",
+                        "type": "string",
+                        "title": "The Items Schema",
+                        "default": "",
+                        "examples": [
+                          "linux",
+                          0
+                        ],
+                        "pattern": "^(.*)$"
+                      }
+                    }
+                  },
+                  "hardware": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware",
+                    "type": "object",
+                    "title": "The Hardware Schema",
+                    "required": [
+                      "cores",
+                      "cores_cost",
+                      "ram",
+                      "ram_cost",
+                      "storage",
+                      "storage_cost"
+                    ],
+                    "properties": {
+                      "cores": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware/properties/cores",
+                        "type": "integer",
+                        "title": "The Cores Schema",
+                        "default": 0,
+                        "examples": [
+                          2
+                        ]
+                      },
+                      "cores_cost": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware/properties/cores_cost",
+                        "type": "integer",
+                        "title": "The Cores_cost Schema",
+                        "default": 0,
+                        "examples": [
+                          4
+                        ]
+                      },
+                      "ram": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware/properties/ram",
+                        "type": "integer",
+                        "title": "The Ram Schema",
+                        "default": 0,
+                        "examples": [
+                          4
+                        ]
+                      },
+                      "ram_cost": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware/properties/ram_cost",
+                        "type": "integer",
+                        "title": "The Ram_cost Schema",
+                        "default": 0,
+                        "examples": [
+                          5
+                        ]
+                      },
+                      "storage": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware/properties/storage",
+                        "type": "integer",
+                        "title": "The Storage Schema",
+                        "default": 0,
+                        "examples": [
+                          32
+                        ]
+                      },
+                      "storage_cost": {
+                        "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/hardware/properties/storage_cost",
+                        "type": "integer",
+                        "title": "The Storage_cost Schema",
+                        "default": 0,
+                        "examples": [
+                          3
+                        ]
+                      }
+                    }
+                  },
+                  "x": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/x",
+                    "type": "number",
+                    "title": "The X Schema",
+                    "default": 0.0,
+                    "examples": [
+                      43.740186
+                    ]
+                  },
+                  "y": {
+                    "$id": "#/properties/infrastructure/properties/nodes/properties/fog/items/properties/y",
+                    "type": "number",
+                    "title": "The Y Schema",
+                    "default": 0.0,
+                    "examples": [
+                      10.364619
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "links": {
+          "$id": "#/properties/infrastructure/properties/links",
+          "type": "array",
+          "title": "The Links Schema",
+          "items": {
+            "$id": "#/properties/infrastructure/properties/links/items",
+            "type": "object",
+            "title": "The Items Schema",
+            "required": [
+              "from",
+              "to",
+              "download",
+              "upload"
+            ],
+            "properties": {
+              "from": {
+                "$id": "#/properties/infrastructure/properties/links/items/properties/from",
+                "type": "string",
+                "title": "The From Schema",
+                "default": "",
+                "examples": [
+                  "edge1"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "to": {
+                "$id": "#/properties/infrastructure/properties/links/items/properties/to",
+                "type": "string",
+                "title": "The To Schema",
+                "default": "",
+                "examples": [
+                  "cloud1"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "download": {
+                "$id": "#/properties/infrastructure/properties/links/items/properties/download",
+                "type": "array",
+                "title": "The Download Schema",
+                "items": {
+                  "$id": "#/properties/infrastructure/properties/links/items/properties/download/items",
+                  "type": "object",
+                  "title": "The Items Schema",
+                  "required": [
+                    "qos",
+                    "percentage"
+                  ],
+                  "properties": {
+                    "qos": {
+                      "$id": "#/properties/infrastructure/properties/links/items/properties/download/items/properties/qos",
+                      "type": "object",
+                      "title": "The Qos Schema",
+                      "required": [
+                        "latency",
+                        "bandwidth"
+                      ],
+                      "properties": {
+                        "latency": {
+                          "$id": "#/properties/infrastructure/properties/links/items/properties/download/items/properties/qos/properties/latency",
+                          "type": "integer",
+                          "title": "The Latency Schema",
+                          "default": 0,
+                          "examples": [
+                            40
+                          ]
+                        },
+                        "bandwidth": {
+                          "$id": "#/properties/infrastructure/properties/links/items/properties/download/items/properties/qos/properties/bandwidth",
+                          "type": "number",
+                          "title": "The Bandwidth Schema",
+                          "default": 0.0,
+                          "examples": [
+                            5.25
+                          ]
+                        }
+                      }
+                    },
+                    "percentage": {
+                      "$id": "#/properties/infrastructure/properties/links/items/properties/download/items/properties/percentage",
+                      "type": "number",
+                      "title": "The Percentage Schema",
+                      "default": 0.0,
+                      "examples": [
+                        0.98
+                      ]
+                    }
+                  }
+                }
+              },
+              "upload": {
+                "$id": "#/properties/infrastructure/properties/links/items/properties/upload",
+                "type": "array",
+                "title": "The Upload Schema",
+                "items": {
+                  "$id": "#/properties/infrastructure/properties/links/items/properties/upload/items",
+                  "type": "object",
+                  "title": "The Items Schema",
+                  "required": [
+                    "qos",
+                    "percentage"
+                  ],
+                  "properties": {
+                    "qos": {
+                      "$id": "#/properties/infrastructure/properties/links/items/properties/upload/items/properties/qos",
+                      "type": "object",
+                      "title": "The Qos Schema",
+                      "required": [
+                        "latency",
+                        "bandwidth"
+                      ],
+                      "properties": {
+                        "latency": {
+                          "$id": "#/properties/infrastructure/properties/links/items/properties/upload/items/properties/qos/properties/latency",
+                          "type": "integer",
+                          "title": "The Latency Schema",
+                          "default": 0,
+                          "examples": [
+                            40
+                          ]
+                        },
+                        "bandwidth": {
+                          "$id": "#/properties/infrastructure/properties/links/items/properties/upload/items/properties/qos/properties/bandwidth",
+                          "type": "number",
+                          "title": "The Bandwidth Schema",
+                          "default": 0.0,
+                          "examples": [
+                            2.25
+                          ]
+                        }
+                      }
+                    },
+                    "percentage": {
+                      "$id": "#/properties/infrastructure/properties/links/items/properties/upload/items/properties/percentage",
+                      "type": "number",
+                      "title": "The Percentage Schema",
+                      "default": 0.0,
+                      "examples": [
+                        0.98
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "things": {
+          "$id": "#/properties/infrastructure/properties/things",
+          "type": "array",
+          "title": "The Things Schema",
+          "items": {
+            "$id": "#/properties/infrastructure/properties/things/items",
+            "type": "object",
+            "title": "The Items Schema",
+            "required": [
+              "name",
+              "type",
+              "x",
+              "y",
+              "fog_node",
+              "cost"
+            ],
+            "properties": {
+              "name": {
+                "$id": "#/properties/infrastructure/properties/things/items/properties/name",
+                "type": "string",
+                "title": "The Name Schema",
+                "default": "",
+                "examples": [
+                  "fire_sensor_1"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "type": {
+                "$id": "#/properties/infrastructure/properties/things/items/properties/type",
+                "type": "string",
+                "title": "The Type Schema",
+                "default": "",
+                "examples": [
+                  "fire"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "x": {
+                "$id": "#/properties/infrastructure/properties/things/items/properties/x",
+                "type": "number",
+                "title": "The X Schema",
+                "default": 0.0,
+                "examples": [
+                  43.7464449
+                ]
+              },
+              "y": {
+                "$id": "#/properties/infrastructure/properties/things/items/properties/y",
+                "type": "number",
+                "title": "The Y Schema",
+                "default": 0.0,
+                "examples": [
+                  10.4615923
+                ]
+              },
+              "fog_node": {
+                "$id": "#/properties/infrastructure/properties/things/items/properties/fog_node",
+                "type": "string",
+                "title": "The Fog_node Schema",
+                "default": "",
+                "examples": [
+                  "edge1"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "cost": {
+                "$id": "#/properties/infrastructure/properties/things/items/properties/cost",
+                "type": "number",
+                "title": "The Cost Schema",
+                "default": 0.0,
+                "examples": [
+                  0.01
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "application": {
+      "$id": "#/properties/application",
+      "type": "object",
+      "title": "The Application Schema",
+      "required": [
+        "components",
+        "links"
+      ],
+      "properties": {
+        "components": {
+          "$id": "#/properties/application/properties/components",
+          "type": "array",
+          "title": "The Components Schema",
+          "items": {
+            "$id": "#/properties/application/properties/components/items",
+            "type": "object",
+            "title": "The Items Schema",
+            "required": [
+              "name",
+              "software",
+              "hardware",
+              "things"
+            ],
+            "properties": {
+              "name": {
+                "$id": "#/properties/application/properties/components/items/properties/name",
+                "type": "string",
+                "title": "The Name Schema",
+                "default": "",
+                "examples": [
+                  "IoTController"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "software": {
+                "$id": "#/properties/application/properties/components/items/properties/software",
+                "type": "array",
+                "title": "The Software Schema",
+                "items": {
+                  "$id": "#/properties/application/properties/components/items/properties/software/items",
+                  "type": "string",
+                  "title": "The Items Schema",
+                  "default": "",
+                  "examples": [
+                    "linux"
+                  ],
+                  "pattern": "^(.*)$"
+                }
+              },
+              "hardware": {
+                "$id": "#/properties/application/properties/components/items/properties/hardware",
+                "type": "object",
+                "title": "The Hardware Schema",
+                "required": [
+                  "vm_type",
+                  "cost"
+                ],
+                "properties": {
+                  "vm_type": {
+                    "$id": "#/properties/application/properties/components/items/properties/hardware/properties/vm_type",
+                    "type": "string",
+                    "title": "The Vm_type Schema",
+                    "default": "",
+                    "examples": [
+                      "tiny"
+                    ],
+                    "pattern": "^(.*)$"
+                  },
+                  "cost": {
+                    "$id": "#/properties/application/properties/components/items/properties/hardware/properties/cost",
+                    "type": "integer",
+                    "title": "The Cost Schema",
+                    "default": 0,
+                    "examples": [
+                      0
+                    ]
+                  }
+                }
+              },
+              "things": {
+                "$id": "#/properties/application/properties/components/items/properties/things",
+                "type": "array",
+                "title": "The Things Schema",
+                "items": {
+                  "$id": "#/properties/application/properties/components/items/properties/things/items",
+                  "type": "object",
+                  "title": "The Items Schema",
+                  "required": [
+                    "name",
+                    "qos",
+                    "invokes"
+                  ],
+                  "properties": {
+                    "name": {
+                      "$id": "#/properties/application/properties/components/items/properties/things/items/properties/name",
+                      "type": "string",
+                      "title": "The Name Schema",
+                      "default": "",
+                      "examples": [
+                        "fire_sensor_1"
+                      ],
+                      "pattern": "^(.*)$"
+                    },
+                    "qos": {
+                      "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos",
+                      "type": "object",
+                      "title": "The Qos Schema",
+                      "required": [
+                        "to",
+                        "from"
+                      ],
+                      "properties": {
+                        "to": {
+                          "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos/properties/to",
+                          "type": "object",
+                          "title": "The To Schema",
+                          "required": [
+                            "latency",
+                            "bandwidth"
+                          ],
+                          "properties": {
+                            "latency": {
+                              "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos/properties/to/properties/latency",
+                              "type": "integer",
+                              "title": "The Latency Schema",
+                              "default": 0,
+                              "examples": [
+                                100
+                              ]
+                            },
+                            "bandwidth": {
+                              "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos/properties/to/properties/bandwidth",
+                              "type": "number",
+                              "title": "The Bandwidth Schema",
+                              "default": 0.0,
+                              "examples": [
+                                0.1
+                              ]
+                            }
+                          }
+                        },
+                        "from": {
+                          "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos/properties/from",
+                          "type": "object",
+                          "title": "The From Schema",
+                          "required": [
+                            "latency",
+                            "bandwidth"
+                          ],
+                          "properties": {
+                            "latency": {
+                              "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos/properties/from/properties/latency",
+                              "type": "integer",
+                              "title": "The Latency Schema",
+                              "default": 0,
+                              "examples": [
+                                100
+                              ]
+                            },
+                            "bandwidth": {
+                              "$id": "#/properties/application/properties/components/items/properties/things/items/properties/qos/properties/from/properties/bandwidth",
+                              "type": "number",
+                              "title": "The Bandwidth Schema",
+                              "default": 0.0,
+                              "examples": [
+                                0.5
+                              ]
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "invokes": {
+                      "$id": "#/properties/application/properties/components/items/properties/things/items/properties/invokes",
+                      "type": "integer",
+                      "title": "The Invokes Schema",
+                      "default": 0,
+                      "examples": [
+                        43200
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "links": {
+          "$id": "#/properties/application/properties/links",
+          "type": "array",
+          "title": "The Links Schema",
+          "items": {
+            "$id": "#/properties/application/properties/links/items",
+            "type": "object",
+            "title": "The Items Schema",
+            "required": [
+              "from",
+              "to",
+              "latency",
+              "up",
+              "down"
+            ],
+            "properties": {
+              "from": {
+                "$id": "#/properties/application/properties/links/items/properties/from",
+                "type": "string",
+                "title": "The From Schema",
+                "default": "",
+                "examples": [
+                  "IoTController"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "to": {
+                "$id": "#/properties/application/properties/links/items/properties/to",
+                "type": "string",
+                "title": "The To Schema",
+                "default": "",
+                "examples": [
+                  "DataStorage"
+                ],
+                "pattern": "^(.*)$"
+              },
+              "latency": {
+                "$id": "#/properties/application/properties/links/items/properties/latency",
+                "type": "integer",
+                "title": "The Latency Schema",
+                "default": 0,
+                "examples": [
+                  160
+                ]
+              },
+              "up": {
+                "$id": "#/properties/application/properties/links/items/properties/up",
+                "type": "number",
+                "title": "The Up Schema",
+                "default": 0.0,
+                "examples": [
+                  3.5
+                ]
+              },
+              "down": {
+                "$id": "#/properties/application/properties/links/items/properties/down",
+                "type": "number",
+                "title": "The Down Schema",
+                "default": 0.0,
+                "examples": [
+                  0.5
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

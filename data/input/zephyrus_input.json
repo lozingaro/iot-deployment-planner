@@ -1,0 +1,382 @@
+{
+  "components": {
+    "DataStorage": {
+      "provides": [
+        {
+          "num": 2,
+          "ports": [
+            "data_storage"
+          ]
+        }
+      ],
+      "resources": {
+        "Core": 4,
+        "Memory": 8,
+        "Storage": 80
+      }
+    },
+    "Dashboard": {
+      "requires": {
+        "data_storage": 1,
+        "controller": 1,
+        "cl8": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "dashboard"
+          ]
+        }
+      ],
+      "resources": {
+        "Core": 1,
+        "Memory": 2,
+        "Storage": 20
+      }
+    },
+    "Controller": {
+      "requires": {
+        "cl6": 1,
+        "cl7": 1,
+        "light_bulb": 1,
+        "thermostat": 1,
+        "data_storage": 1,
+        "dashboard": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "controller"
+          ]
+        }
+      ],
+      "resources": {
+        "Core": 1,
+        "Memory": 1,
+        "Storage": 10
+      }
+    },
+    "Collector": {
+      "requires": {
+        "cl6": 1,
+        "cl7": 1,
+        "emergency": 1,
+        "videocamera": 1,
+        "data_storage": 1,
+        "dashboard": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "collector"
+          ]
+        }
+      ],
+      "resources": {
+        "Core": 1,
+        "Memory": 1,
+        "Storage": 10
+      }
+    },
+    "Emergency": {
+      "requires": {
+        "cl2": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "emergency"
+          ]
+        }
+      ],
+      "resources": {
+        "IN": 1280
+      }
+    },
+    "LightBulb": {
+      "requires": {
+        "cl3": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "light_bulb"
+          ]
+        }
+      ],
+      "resources": {
+        "IN": 72
+      }
+    },
+    "Thermostat": {
+      "requires": {
+        "cl4": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "thermostat"
+          ]
+        }
+      ],
+      "resources": {
+        "IN": 48
+      }
+    },
+    "VideoCamera": {
+      "requires": {
+        "cl5": 1
+      },
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "videocamera"
+          ]
+        }
+      ],
+      "resources": {
+        "IN": 86400
+      }
+    },
+    "CL1": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl1"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 5000,
+        "DDTR": 100,
+        "UDTR": 500
+      }
+    },
+    "CL2": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl2"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 100,
+        "DDTR": 100,
+        "UDTR": 500
+      }
+    },
+    "CL3": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl3"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 200,
+        "DDTR": 900,
+        "UDTR": 1000
+      }
+    },
+    "CL4": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl4"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 2000,
+        "DDTR": 100,
+        "UDTR": 100
+      }
+    },
+    "CL5": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl5"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 50,
+        "DDTR": 100,
+        "UDTR": 5000
+      }
+    },
+    "CL6": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl6"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 140,
+        "DDTR": 400,
+        "UDTR": 900
+      }
+    },
+    "CL7": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl7"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 160,
+        "DDTR": 500,
+        "UDTR": 3500
+      }
+    },
+    "CL8": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "cl8"
+          ]
+        }
+      ],
+      "resources": {
+        "LT": 100,
+        "DDTR": 300,
+        "UDTR": 1500
+      }
+    }
+  },
+  "locations": {
+    "LOC_CDC1": {
+      "cost": 1000,
+      "num": 1,
+      "resources": {
+        "Core": 4,
+        "Memory": 8,
+        "Storage": 80
+      }
+    },
+    "LOC_CDC2": {
+      "cost": 500,
+      "num": 1,
+      "resources": {
+        "Core": 1,
+        "Memory": 2,
+        "Storage": 20
+      }
+    },
+    "LOC_FN1": {
+      "cost": 100,
+      "num": 2,
+      "resources": {
+        "IN": 100000,
+        "Core": 1,
+        "Memory": 1,
+        "Storage": 10
+      }
+    },
+    "LOC_FN2": {
+      "cost": 200,
+      "num": 2,
+      "resources": {
+        "IN": 100000,
+        "Core": 1,
+        "Memory": 1,
+        "Storage": 10
+      }
+    },
+    "LOC_CL1": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 5000,
+        "DDTR": 100,
+        "UDTR": 500
+      }
+    },
+    "LOC_CL2": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 100,
+        "DDTR": 100,
+        "UDTR": 500
+      }
+    },
+    "LOC_CL3": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 200,
+        "DDTR": 900,
+        "UDTR": 1000
+      }
+    },
+    "LOC_CL4": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 2000,
+        "DDTR": 100,
+        "UDTR": 100
+      }
+    },
+    "LOC_CL5": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 50,
+        "DDTR": 100,
+        "UDTR": 5000
+      }
+    },
+    "LOC_CL6": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 140,
+        "DDTR": 400,
+        "UDTR": 900
+      }
+    },
+    "LOC_CL7": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 160,
+        "DDTR": 500,
+        "UDTR": 3500
+      }
+    },
+    "LOC_CL8": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "LT": 100,
+        "DDTR": 300,
+        "UDTR": 1500
+      }
+    }
+  },
+  "specification": "( Controller = 1 and Collector = 1 ); cost; (sum ?y in components: ?y)"
+}
