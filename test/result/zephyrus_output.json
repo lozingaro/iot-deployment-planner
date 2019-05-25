@@ -1,0 +1,19 @@
+{
+  "components": {},
+  "locations": {
+    "LOC_CDC1": {
+      "cost": 1000,
+      "num": 1,
+      "resources": {
+        "Core": 4
+      }
+    }
+  },
+  "specification": "cost; (sum ?y in components: ?y)",
+  "options": [
+    "--run-only-zephyrus"
+  ],
+  "bind preferences": [
+    "local"
+  ]
+}
