@@ -1,28 +1,38 @@
 import json
 import unittest
 
-from zephyrus import Zephyrus, Location, Resource, Component, Require, Provide
+from zephyrus import Zephyrus, Location, Resource, Component, \
+    Function
 
 
 class TestZephyrus(unittest.TestCase):
 
     def setUp(self):
-        require = Require(name="cl1", value=1)
-        provide = Provide()
-        component = Component("Controller")
-        component.add_require(require=require)
-        component.add_provide(provide=provide)
-        location = Location(name='LOC_CDC1', cost=1000)
-        resource = Resource(name='Core', value=4)
-        location.add_resource(resource)
-        self.zephyrus = Zephyrus()
-        self.zephyrus.add_bind_preference("local")
-        self.zephyrus.add_option("--run-only-zephyrus")
-        self.zephyrus.add_location(location=location)
+        location_cl1 = Location(name='LOC_CL1', number=1,
+                                resources=[Resource('LT', 5000),
+                                           Resource('DDTR', 100)],
+                                cost=0)
+        location_cl2 = Location(name='LOC_CL2', number=1,
+                                resources=[Resource('LT', 100),
+                                           Resource('DDTR', 100)],
+                                cost=0)
+        cost = Function(Function.TOTAL_COST)
+        sum_components = Function(Function.SUM_COMPONENTS)
+        component_cl1 = Component(name='CL1', resources=[Resource('LT', 5000),
+                                                         Resource('DDTR', 100)])
+        component_cl2 = Component(name='CL2', resources=[Resource('LT', 5000),
+                                                         Resource('DDTR', 100)])
+        self.zephyrus = Zephyrus(locations=[location_cl1, location_cl2],
+                                 specification=[cost, sum_components],
+                                 components=[component_cl1, component_cl2])
 
     def test_to_json(self):
-        j = self.zephyrus.to_json()
-        json.loads(j)
+        with open('../test/test.json', 'w') as outfile:
+            json.dump(json.loads(self.zephyrus.to_json_string()), outfile)
+
+    def test_from_dict(self):
+        with open('../test/test.json', 'r') as infile:
+            self.zephyrus.from_dict(json.loads(infile.read()))
 
 
 if __name__ == '__main__':

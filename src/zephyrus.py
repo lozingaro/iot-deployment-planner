@@ -2,154 +2,527 @@ from typing import List
 
 
 class Resource(object):
-    name: str
-    value: int
+    __name: str
+    __value: int
 
-    def __init__(self, name: str = '', value: int = 0):
-        self.name = name
-        self.value = value
+    def __init__(self, name: str, value: int):
+        """
+        The object representation of a resource
+        :param name: The label for this object
+        :param value: The value of this peculiar resource
+        """
+        self.__name = name
+        self.__value = value
 
-    def to_json(self) -> str:
+    def __eq__(self, other):
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__name == other.get_name()
+        return False
+
+    def __ne__(self, other):
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__name != other.get_name()
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
         return '\"%s\":%s' % (
-            self.name,
-            self.value
+            self.__name,
+            self.__value
         )
+
+    def get_name(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__name
 
 
 class Location(object):
-    name: str
-    num: int
-    resources: List[Resource]
-    cost: int
+    __name: str
+    __number: int
+    __resources: List[Resource]
+    __cost: int  # TODO where do I put the converter to float?
 
-    def __init__(self, name: str = '', num: int = 1, cost: int = 0):
-        self.name = name
-        self.num = num
-        self.resources = []
-        self.cost = cost
+    def __init__(self, name: str, number: int = 1,
+                 resources: List[Resource] = None,
+                 cost: int = 0):
+        """
+        The Location object representasion
+        :param name: The label for this location
+        :param number: Number of locations of this type
+        :param resources: Resources provided by this location type
+        :param cost: Cost of a single element of this location type
+        """
+        self.__name = name
+        self.__number = number
+        if resources is None:
+            resources = []
+        self.__resources = resources
+        self.__cost = cost
 
-    def add_resource(self, resource: Resource):
-        if resource not in self.resources:
-            self.resources.append(resource)
+    def __eq__(self, other):
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__name == other.get_name()
+        return False
 
-    def to_json(self) -> str:
+    def __ne__(self, other):
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__name != other.get_name()
+
+    def add_resource(self, resource: Resource) -> object:
+        """
+        Add a resource to this location if not present
+        :param resource:
+        :return: the location itself
+        """
+        if resource not in self.__resources:
+            self.__resources.append(resource)
+        return self
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
         return '\"%s\":{\"cost\":%d,\"num\":%d,\"resources\":{%s}}' % (
-            self.name,
-            self.cost,
-            self.num,
-            ','.join([r.to_json() for r in self.resources])
+            self.__name,
+            self.__cost,
+            self.__number,
+            ','.join([r.to_json_string() for r in self.__resources])
         )
+
+    def get_name(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__name
 
 
 class Require(object):
-    name: str
-    value: int
+    __name: str
+    __value: int
 
-    def __init__(self, name: str = '', value: int = 0):
-        self.name = name
-        self.value = value
+    def __init__(self, name: str, value: int = -1):
+        """
+        Require port (a -1 is used by the bind optimizer to add optional
+        bindings)
+        :param name: the label for this requirement
+        :param value: -1 indicates an optional value for the requirement
+        """
+        self.__name = name
+        self.__value = value
 
-    def to_json(self) -> str:
+    def __eq__(self, other):
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__name == other.get_name()
+        return False
+
+    def __ne__(self, other):
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__name != other.get_name()
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
         return '\"%s\":%s' % (
-            self.name,
-            self.value
+            self.__name,
+            self.__value
         )
+
+    def get_name(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__name
+
+
+class Port(object):
+    __name: str
+
+    def __init__(self, name: str):
+        self.__name = name
+
+    def __eq__(self, other):
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__name == other.get_name()
+        return False
+
+    def __ne__(self, other):
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__name != other.get_name()
+
+    def get_name(self) -> str:
+        return self.__name
 
 
 class Provide(object):
-    num: int
-    ports: List[str]
+    __number: int
+    __ports: List[Port]
 
-    def __init__(self, num: int = 1):
-        self.num = num
-        self.ports = []
+    def __init__(self, ports: List[Port], num: int = -1):
+        """
+        Provide (multi)ports
+        :param ports: List of provide components
+        :param num: Number associated to a provide port (-1 for infinite)
+        """
+        self.__number = num
+        self.__ports = ports
 
-    def add_port(self, port):
-        if port not in self.ports:
-            self.ports.append(port)
+    def add_port(self, port: Port) -> object:
+        """
+        Add a port to this provide object
+        :param port: The port to be added
+        :return: The provide instance with new port
+        """
+        if port not in self.__ports:
+            self.__ports.append(port)
+        return self
 
-    def to_json(self) -> str:
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
         return '\"num\":%d,\"ports\":[%s]' % (
-            self.num,
-            ','.join(['\"%s\"' % p for p in self.ports])
+            self.__number,
+            ','.join(['\"%s\"' % p.get_name() for p in self.__ports])
         )
 
 
 class Component(object):
-    name: str
-    provides: List[Provide]
-    requires: List[Require]
-    conflicts: List[str]
-    resources: List[Resource]
+    __name: str
+    __provides: List[Provide]
+    __requires: List[Require]
+    __conflicts: List[str]
+    __resources: List[Resource]
 
-    def __init__(self, name: str = ''):
-        self.name = name
-        self.provides = []
-        self.requires = []
-        self.conflicts = []
-        self.resources = []
+    def __init__(self, name: str, resources = None):
+        """
 
-    def add_provide(self, provide: Provide):
-        if provide not in self.provides:
-            self.provides.append(provide)
+        :param name: The label for this component
+        :param resources: Resources consumed by the component
+        """
+        self.__name = name
+        self.__provides = []
+        self.__requires = []
+        self.__conflicts = []
+        if resources is None:
+            resources = []
+        self.__resources = resources
 
-    def add_require(self, require: Require):
-        if require not in self.requires:
-            self.requires.append(require)
+    def __eq__(self, other):
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__name == other.get_name()
+        return False
 
-    def add_conflict(self, conflict: str):
-        if conflict not in self.conflicts:
-            self.conflicts.append(conflict)
+    def __ne__(self, other):
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__name != other.get_name()
 
-    def add_resource(self, resource: Resource):
-        if resource not in self.resources:
-            self.resources.append(resource)
+    def add_provide(self, provide: Provide) -> object:
+        """
+        Add a provide to this component
+        :param provide: The provide object
+        :return: The component itself
+        """
+        self.__provides.append(provide)
+        return self
 
-    def to_json(self) -> str:
+    def add_require(self, require: Require) -> object:
+        """
+        Add a requirement to this component
+        :param require: The require object
+        :return: The component itself
+        """
+        if require not in self.__requires:
+            self.__requires.append(require)
+        return self
+
+    def add_conflict(self, conflict: str) -> object:
+        """
+        Add a conflict to this component
+        :param conflict: The conflict label
+        :return: The component itself
+        """
+        if conflict not in self.__conflicts:
+            self.__conflicts.append(conflict)
+        return self
+
+    def add_resource(self, resource: Resource) -> object:
+        """
+
+        :param resource:
+        :return:
+        """
+        if resource not in self.__resources:
+            self.__resources.append(resource)
+        return self
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
         return '\"%s\":{' \
                '\"provides\":[%s],' \
                '\"requires\":{%s},' \
                '\"conflicts\":[%s],' \
                '\"resources\":{%s}}' % (
-                   self.name,
-                   ','.join([p.to_json() for p in self.provides]),
-                   ','.join([req.to_json() for req in self.requires]),
-                   ','.join(['\"%s\"' % c for c in self.conflicts]),
-                   ','.join([res.to_json() for res in self.resources])
+                   self.__name,
+                   ','.join([p.to_json_string() for p in self.__provides]),
+                   ','.join([req.to_json_string() for req in self.__requires]),
+                   ','.join(['\"%s\"' % c for c in self.__conflicts]),
+                   ','.join([res.to_json_string() for res in self.__resources])
                )
+
+    def get_name(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__name
+
+
+class Option(object):
+    __value: str
+
+    RUN_ONLY_ZEPHYRUS: str = '--run-only-zephyrus'
+    NO_SIMMETRY_BREAKING: str = '--no-simmetry-breaking'
+    SOLVER_LEX_GECODE: str = '--solver lex-gecode'
+
+    def __init__(self, value: str):
+        """
+
+        :param value: The value for this option
+        """
+        self.__value = value
+
+    def __eq__(self, other) -> bool:
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__value == other.get_value()
+        return False
+
+    def __ne__(self, other) -> bool:
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__value != other.get_value()
+
+    def get_value(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__value
+
+
+class BindPreference(object):
+    __value: str
+
+    LOCAL: str = 'local'
+
+    def __init__(self, value: str):
+        """
+
+        :param value: The preference in string format
+        """
+        self.__value = value
+
+    def __eq__(self, other) -> bool:
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__value == other.get_value()
+        return False
+
+    def __ne__(self, other) -> bool:
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__value != other.get_value()
+
+    def get_value(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__value
+
+
+class Function(object):
+    __value: str
+
+    TOTAL_COST = 'cost'  # TODO should this become a method returning the instance of the object with value 'cost'?
+    SUM_COMPONENTS = '(sum ?y in components: ?y)'  # TODO the same applies for this one
+
+    def __init__(self, value: str):
+        self.__value = value
+
+    def get_value(self) -> str:
+        """
+        Method to access private attribute
+        :return: The label associated with this obejct
+        """
+        return self.__value
 
 
 class Zephyrus(object):
-    components: List[Component]
-    locations: List[Location]
-    specification: str
-    options: List[str]
-    bind_preferences: List[str]
+    __components: List[Component]
+    __locations: List[Location]
+    __specification: List[Function]
+    __options: List[Option]
+    __bind_preferences: List[BindPreference]
 
-    def __init__(self, specification: str = 'cost; (sum ?y in components: ?y)'):
-        self.components = []
-        self.locations = []
-        self.specification = specification
-        self.options = []
-        self.bind_preferences = []
+    def __init__(self, locations: List[Location], specification: List[Function],
+                 components: List[Component], options: List[Option] = None,
+                 bind_preferences: List[BindPreference] = None):
+        """
+        The Zephyrus object rapresentation
+        :param locations: List of the locations
+        :param specification: Declarative specification, list of the functions
+        to be minimized by the optimizer
+        :param components: List of the possible components
+        :param options: Optional options to pass to the script run.py that runs
+        zephyrus and the binding optimizer
+        :param bind_preferences: Declarative specification of the preferences
+        """
+        self.__components = components
+        self.__locations = locations
+        self.__specification = specification
+        if options is None:
+            options = []
+        self.__options = options
+        if bind_preferences is None:
+            bind_preferences = []
+        self.__bind_preferences = bind_preferences
 
-    def add_component(self, component: Component):
-        if component not in self.components:
-            self.components.append(component)
+    def add_component(self, component: Component) -> object:
+        """
+        Add a new component to this Zephyrus instance
+        :param component: The component to be added
+        :return: The Zephyrus instance with the new component
+        """
+        if component not in self.__components:
+            self.__components.append(component)
+        return self
 
-    def add_location(self, location: Location):
-        if location not in self.locations:
-            self.locations.append(location)
+    def add_location(self, location: Location) -> object:
+        """
+        Add a new location to this Zephyrus instance
+        :param location: The location to be added
+        :return: The Zephyrus instance with the new location
+        """
+        if location not in self.__locations:
+            self.__locations.append(location)
+        return self
 
-    def add_bind_preference(self, bind_preference: str):
-        if bind_preference not in self.bind_preferences:
-            self.bind_preferences.append(bind_preference)
+    def add_bind_preference(self, bind_preference: BindPreference) -> object:
+        """
+        Add a new bind preference to this Zephyrus instance
+        :param bind_preference: The bind preference to be added
+        :return: The Zephyrus instance with the new bound preference
+        """
+        if bind_preference not in self.__bind_preferences:
+            self.__bind_preferences.append(bind_preference)
+        return self
 
-    def add_option(self, option: str):
-        if option not in self.options:
-            self.options.append(option)
+    def add_option(self, option: Option) -> object:
+        """
+        Add a new option to this Zephyrus instace
+        :param option: The option to be added
+        :return: The Zephyrus instance with the new option
+        """
+        if option not in self.__options:
+            self.__options.append(option)
+        return self
 
-    def to_json(self) -> str:
+    def add_function(self, function: Function):
+        """
+        Add a new function to minimize
+        :param function: The function to be minimized
+        :return: The Zephyrus instace with the new function
+        """
+        if function not in self.__specification:
+            self.__specification.append(function)
+        return self
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
         return '{' \
                '\"components\":{%s},' \
                '\"locations\":{%s},' \
@@ -157,9 +530,22 @@ class Zephyrus(object):
                '\"options\":[%s],' \
                '\"bind preferences\":[%s]' \
                '}' % (
-                   ','.join([c.to_json() for c in self.components]),
-                   ','.join([l.to_json() for l in self.locations]),
-                   self.specification,
-                   ','.join(['\"%s\"' % o for o in self.options]),
-                   ','.join(['\"%s\"' % b for b in self.bind_preferences])
+                   ','.join([c.to_json_string() for c in self.__components]),
+                   ','.join([l.to_json_string() for l in self.__locations]),
+                   ';'.join(
+                       [spec.get_value() for spec in self.__specification]),
+                   ','.join(
+                       ['\"%s\"' % o.get_value() for o in self.__options]),
+                   ','.join(['\"%s\"' % b.get_value() for b in
+                             self.__bind_preferences])
                )
+
+    def from_dict(self, d: dict) -> object:
+        """
+
+        :param d:
+        :return:
+        """
+        for k in d:
+            print(k)
+        return self
