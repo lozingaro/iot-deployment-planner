@@ -31,6 +31,7 @@ class TestZephyrus(unittest.TestCase):
             json.dump(json.loads(self.zephyrus.to_json_string()), outfile)
 
     def test_from_dict(self):
+        self.test_to_json()
         with open('../test/test.json', 'r') as infile:
             self.zephyrus.from_dict(json.loads(infile.read()))
 

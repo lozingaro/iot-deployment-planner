@@ -546,6 +546,14 @@ class Zephyrus(object):
         :param d:
         :return:
         """
-        for k in d:
-            print(k)
+        for i in d['components']:
+            # resources = [r for r in ]
+            component = Component(name=str(i))
+            print(component)
+
+        # self.add_location()
+        # self.__specification =
+        # self.add_option()
+        # self.add_bind_preference()
+
         return self
