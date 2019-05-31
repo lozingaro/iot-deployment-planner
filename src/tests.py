@@ -2,7 +2,7 @@ import json
 import unittest
 
 from zephyrus import Zephyrus, Location, Resource, Component, \
-    Function
+    MinimizationFunction
 
 
 class TestZephyrus(unittest.TestCase):
@@ -16,8 +16,9 @@ class TestZephyrus(unittest.TestCase):
                                 resources=[Resource('LT', 100),
                                            Resource('DDTR', 100)],
                                 cost=0)
-        cost = Function(Function.TOTAL_COST)
-        sum_components = Function(Function.SUM_COMPONENTS)
+        cost = MinimizationFunction(MinimizationFunction.TOTAL_COST)
+        sum_components = MinimizationFunction(
+            MinimizationFunction.SUM_COMPONENTS)
         component_cl1 = Component(name='CL1', resources=[Resource('LT', 5000),
                                                          Resource('DDTR', 100)])
         component_cl2 = Component(name='CL2', resources=[Resource('LT', 5000),

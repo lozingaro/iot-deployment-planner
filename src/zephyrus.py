@@ -421,7 +421,7 @@ class BindPreference(object):
         return self.__value
 
 
-class Function(object):
+class MinimizationFunction(object):
     __value: str
 
     TOTAL_COST = 'cost'  # TODO should this become a method returning the instance of the object with value 'cost'?
@@ -441,11 +441,12 @@ class Function(object):
 class Zephyrus(object):
     __components: List[Component]
     __locations: List[Location]
-    __specification: List[Function]
+    __specification: List[MinimizationFunction]
     __options: List[Option]
     __bind_preferences: List[BindPreference]
 
-    def __init__(self, locations: List[Location], specification: List[Function],
+    def __init__(self, locations: List[Location],
+                 specification: List[MinimizationFunction],
                  components: List[Component], options: List[Option] = None,
                  bind_preferences: List[BindPreference] = None):
         """
@@ -508,7 +509,7 @@ class Zephyrus(object):
             self.__options.append(option)
         return self
 
-    def add_function(self, function: Function):
+    def add_function(self, function: MinimizationFunction):
         """
         Add a new function to minimize
         :param function: The function to be minimized
@@ -540,20 +541,37 @@ class Zephyrus(object):
                              self.__bind_preferences])
                )
 
-    def from_dict(self, d: dict) -> object:
+    @staticmethod
+    def from_dict(d: dict) -> object:
         """
-
-        :param d:
-        :return:
+        Compose a new instance of a zephyrus starting from a dict, it sould be
+        tipically used in combinatin with json formatted file reading
+        :param d: the dictionary (e.g. using json.loads(filepath)
+        :return: a new Zephyrus instanced object
         """
-        for i in d['components']:
-            # resources = [r for r in ]
-            component = Component(name=str(i))
-            print(component)
+        zephyrus = Zephyrus(locations=[Location(
+            name=name,
+            number=d['locations'][name]['num'],
+            resources=[],
+            cost=d['locations'][name]['cost']
+        ) for name in d['locations']],
+            specification=[MinimizationFunction(f) for f in
+                           d['specification'].split(';')],
+            components=[  # TODO add require, provide and conflicts
+                Component(
+                    name=str(name),
+                    resources=[
+                        Resource(
+                            res,
+                            d['components'][name]['resources'][res]
+                        ) for res in d['components'][name]['resources']
+                    ]
+                ) for name in d['components']
+            ],
+            options=[Option(str(o)) for o in d['options']],
+            bind_preferences=[BindPreference(str(b)) for b in
+                              d['bind preferences']]
+        )
 
-        # self.add_location()
-        # self.__specification =
-        # self.add_option()
-        # self.add_bind_preference()
-
-        return self
+        print(zephyrus.to_json_string())
+        return zephyrus
