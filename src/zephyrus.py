@@ -231,7 +231,7 @@ class Provide(object):
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        return '\"num\":%d,\"ports\":[%s]' % (
+        return '{\"num\":%d,\"ports\":[%s]}' % (
             self.__number,
             ','.join(['\"%s\"' % p.get_name() for p in self.__ports])
         )
@@ -244,18 +244,24 @@ class Component(object):
     __conflicts: List[str]
     __resources: List[Resource]
 
-    def __init__(self, name: str, resources = None):
+    def __init__(self, name: str, resources: List[Resource],
+                 provides: List[Provide] = None, requires: List[Require] = None,
+                 conflicts: List[str] = None):
         """
 
         :param name: The label for this component
         :param resources: Resources consumed by the component
         """
         self.__name = name
-        self.__provides = []
-        self.__requires = []
-        self.__conflicts = []
-        if resources is None:
-            resources = []
+        if provides is None:
+            provides = []
+        self.__provides = provides
+        if requires is None:
+            requires = []
+        self.__requires = requires
+        if conflicts is None:
+            conflicts = []
+        self.__conflicts = conflicts
         self.__resources = resources
 
     def __eq__(self, other):
@@ -325,7 +331,8 @@ class Component(object):
                '\"provides\":[%s],' \
                '\"requires\":{%s},' \
                '\"conflicts\":[%s],' \
-               '\"resources\":{%s}}' % (
+               '\"resources\":{%s}' \
+               '}' % (
                    self.__name,
                    ','.join([p.to_json_string() for p in self.__provides]),
                    ','.join([req.to_json_string() for req in self.__requires]),
@@ -557,7 +564,7 @@ class Zephyrus(object):
         ) for name in d['locations']],
             specification=[MinimizationFunction(f) for f in
                            d['specification'].split(';')],
-            components=[  # TODO add require, provide and conflicts
+            components=[
                 Component(
                     name=str(name),
                     resources=[
@@ -565,6 +572,25 @@ class Zephyrus(object):
                             res,
                             d['components'][name]['resources'][res]
                         ) for res in d['components'][name]['resources']
+                    ],
+                    provides=[
+                        Provide(
+                            ports=[
+                                Port(name=str(i))
+                                for i in
+                                d['components'][name]['provides'][p]['ports']
+                            ],
+                            num=d['components'][name]['provides'][p]['num']
+                        ) for p in range(len(d['components'][name]['provides']))
+                    ],
+                    requires=[
+                        Require(
+                            name=req,
+                            value=d['components'][name]['requires'][req]
+                        ) for req in d['components'][name]['requires']
+                    ],
+                    conflicts=[
+                        str(i) for i in d['components'][name]['conflicts']
                     ]
                 ) for name in d['components']
             ],
@@ -572,6 +598,4 @@ class Zephyrus(object):
             bind_preferences=[BindPreference(str(b)) for b in
                               d['bind preferences']]
         )
-
-        print(zephyrus.to_json_string())
         return zephyrus
