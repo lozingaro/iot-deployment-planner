@@ -1,20 +1,9 @@
 from __future__ import annotations
-from typing import List
+from typing import List, Union
 
 
 class Node(object):
     pass
-
-
-class Link(object):
-    __from: str
-    __to: str
-    __latency: int
-    __upload_bandwidth: float
-    __download_bandwidth: float
-
-    def to_json_string(self):
-        pass
 
 
 class ThingRequirement(object):
@@ -32,8 +21,13 @@ class ThingRequirement(object):
         pass
 
 
+class InfrastructureLink(object):
+    pass
+
+
 class Infrastructure(object):
-    def __init__(self, nodes: List[Node] = None, links: List[Link] = None,
+    def __init__(self, nodes: List[Node] = None,
+                 links: List[InfrastructureLink] = None,
                  things: List[ThingRequirement] = None):
         self.nodes = nodes
         self.links = links
@@ -45,7 +39,7 @@ class Infrastructure(object):
 
 class HardwareRequirement(object):
     __name: str
-    __value: float
+    __value: Union[float, str]
 
     def to_json_string(self):
         pass
@@ -67,6 +61,49 @@ class SoftwareRequirement(object):
         :return:
         """
         return '%s' % self.__name
+
+
+class ApplicationLink(object):
+    __from_node: str
+    __to_node: str
+    __latency: int
+    __upload_bandwidth: float
+    __download_bandwidth: float
+
+    def __init__(self, from_node: str, to_node: str, latency: int,
+                 upload_bandwidth: float, download_bandwidth: float):
+        """
+
+        :param from_node:
+        :param to_node:
+        :param latency:
+        :param upload_bandwidth:
+        :param download_bandwidth:
+        """
+        self.__from_node = from_node
+        self.__to_node = to_node
+        self.__latency = latency
+        self.__upload_bandwidth = upload_bandwidth
+        self.__download_bandwidth = download_bandwidth
+
+    def to_json_string(self):
+        """
+
+        :return:
+        """
+        return '{' \
+               '\"from\":\"%s\",' \
+               '\"to\":\"%s\",' \
+               '\"latency\":%d,' \
+               '\"up\":%.1f,' \
+               '\"down\":%.1f' \
+               '}' % (
+                   self.__from_node,
+                   self.__to_node,
+                   self.__latency,
+                   self.__upload_bandwidth,
+                   self.__download_bandwidth
+               )
 
 
 class SoftwareComponent(object):
@@ -101,7 +138,7 @@ class SoftwareComponent(object):
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        return '\"name\": %s,' \
+        return '\"name\":\"%s\",' \
                '\"software\":[%s],' \
                '\"hardware\":{%s},' \
                '\"things\":[%s]' % (
@@ -114,10 +151,10 @@ class SoftwareComponent(object):
 
 class Application(object):
     __components: List[SoftwareComponent]
-    __links: List[Link]
+    __links: List[ApplicationLink]
 
     def __init__(self, components: List[SoftwareComponent] = None,
-                 links: List[Link] = None):
+                 links: List[ApplicationLink] = None):
         if links is None:
             links = []
         self.__links = links
@@ -161,3 +198,13 @@ class FogTorch(object):
                '\"application\":{%s}' \
                '}' % (self.__infrastructure.to_json_string(),
                       self.__application.to_json_string())
+
+    @staticmethod
+    def from_dict(d: dict) -> object:
+        """
+        Compose a new instance of a fogtorch starting from a dict, it sould be
+        tipically used in combinatin with json formatted file reading
+        :param d: the dictionary (e.g. using json.loads(filepath)
+        :return: a new FogTorch instanced object
+        """
+        pass

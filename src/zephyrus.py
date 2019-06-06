@@ -556,12 +556,18 @@ class Zephyrus(object):
         :param d: the dictionary (e.g. using json.loads(filepath)
         :return: a new Zephyrus instanced object
         """
-        zephyrus = Zephyrus(locations=[Location(
-            name=name,
-            number=d['locations'][name]['num'],
-            resources=[],
-            cost=d['locations'][name]['cost']
-        ) for name in d['locations']],
+        return Zephyrus(
+            locations=[Location(
+                name=name,
+                number=d['locations'][name]['num'],
+                resources=[
+                    Resource(
+                        res,
+                        d['locations'][name]['resources'][res]
+                    ) for res in d['locations'][name]['resources']
+                ],
+                cost=d['locations'][name]['cost']
+            ) for name in d['locations']],
             specification=[MinimizationFunction(f) for f in
                            d['specification'].split(';')],
             components=[
@@ -582,20 +588,20 @@ class Zephyrus(object):
                             ],
                             num=d['components'][name]['provides'][p]['num']
                         ) for p in range(len(d['components'][name]['provides']))
-                    ],
-                    requires=[
-                        Require(
-                            name=req,
-                            value=d['components'][name]['requires'][req]
-                        ) for req in d['components'][name]['requires']
-                    ],
-                    conflicts=[
-                        str(i) for i in d['components'][name]['conflicts']
-                    ]
+                    ] if 'provides' in d['components'][name] else [],
+                    requires=[Require(name=req,
+                                      value=d['components'][name]['requires'][
+                                          req]) for req in
+                              d['components'][name][
+                                  'requires']] if 'requires' in d['components'][
+                        name] else [],
+                    conflicts=[str(i) for i in d['components'][name][
+                        'conflicts']] if 'conflicts' in d['components'][
+                        name] else []
                 ) for name in d['components']
             ],
-            options=[Option(str(o)) for o in d['options']],
-            bind_preferences=[BindPreference(str(b)) for b in
-                              d['bind preferences']]
+            options=[Option(str(o)) for o in
+                     d['options']] if 'options' in d else [],
+            bind_preferences=[BindPreference(str(b)) for b in d[
+                'bind preferences']] if 'bind preference' in d else []
         )
-        return zephyrus
