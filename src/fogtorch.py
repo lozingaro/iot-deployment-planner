@@ -6,7 +6,8 @@ class Node(object):
     pass
 
 
-class ThingRequirement(object):
+class Thing(object):
+
     def __init__(self, name: str = None, thing_type: str = None,
                  x: float = None,
                  y: float = None, fog_node: str = None, cost: int = None):
@@ -17,8 +18,8 @@ class ThingRequirement(object):
         self.fog_node = fog_node
         self.cost = cost
 
-    def get_json_string(self):
-        pass
+    def get_json_string(self) -> str:
+        return '{}'
 
 
 class InfrastructureLink(object):
@@ -37,12 +38,46 @@ class Infrastructure(object):
         pass
 
 
+class QosProfile(object):
+    pass
+
+
+class ThingRequirement(object):
+    __name: str
+    __qos_profile: QosProfile
+    __invokes: int
+
+    def __init__(self, name: str, qos_profile: QosProfile, invokes: int = 0):
+        self.__name = name
+        self.__qos_profile = qos_profile
+        self.__invokes = invokes
+
+    def get_json_string(self) -> str:
+        return '{}'
+
+
 class HardwareRequirement(object):
     __name: str
     __value: Union[float, str]
 
-    def to_json_string(self):
-        pass
+    def __init__(self, name: str, value: Union[float, str]):
+        """
+
+        :param name:
+        :param value:
+        """
+        self.__name = name
+        self.__value = value
+
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        if isinstance(self.__value, float):
+            return '\"%s\":%.1f' % (self.__name, self.__value)
+        else:
+            return '\"%s\":\"%s\"' % (self.__name, self.__value)
 
 
 class SoftwareRequirement(object):
@@ -50,15 +85,16 @@ class SoftwareRequirement(object):
 
     def __init__(self, name: str):
         """
-
-        :param name:
+        The object representation of a software requirement, for the time being
+        a software requirement is identified just by its name
+        :param name: The software component name required
         """
         self.__name = name
 
     def to_json_string(self) -> str:
-        """
-
-        :return:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
         """
         return '%s' % self.__name
 
@@ -87,9 +123,9 @@ class ApplicationLink(object):
         self.__download_bandwidth = download_bandwidth
 
     def to_json_string(self):
-        """
-
-        :return:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
         """
         return '{' \
                '\"from\":\"%s\",' \

@@ -7,23 +7,20 @@ from zephyrus import Zephyrus, Location, Resource, Component, \
 
 
 class TestFogTorch(unittest.TestCase):
-    __fogtorch: FogTorch
 
-    def setUp(self) -> None:
+    def test_to_json_string(self):
         app = Application()
         inf = Infrastructure()
-        self.__fogtorch = FogTorch(application=app, infrastructure=inf)
-
-    @unittest.skip
-    def test_to_json_string(self):
+        fogtorch = FogTorch(application=app, infrastructure=inf)
         with open('../test/fogtorch_input.json', 'w') as outfile:
-            json.dump(json.loads(self.__fogtorch.to_json_string()), outfile)
+            json.dump(json.loads(fogtorch.to_json_string()), outfile)
 
     @unittest.skip
     def test_from_dict(self):
-        self.test_to_json_string()
         with open('../data/fogtorch_input.json', 'r') as infile:
-            self.__fogtorch.from_dict(json.loads(infile.read()))
+            ft = FogTorch.from_dict(json.loads(infile.read()))
+        assert isinstance(ft, FogTorch)
+        print(ft.to_json_string())
 
 
 class TestZephyrus(unittest.TestCase):
@@ -88,7 +85,9 @@ class TestZephyrus(unittest.TestCase):
 
     def test_from_dict(self):
         with open('../data/zephyrus_input.json', 'r') as infile:
-            Zephyrus.from_dict(json.loads(infile.read()))
+            z = Zephyrus.from_dict(json.loads(infile.read()))
+        assert isinstance(z, Zephyrus)
+        # print(z.to_json_string())
 
 
 if __name__ == '__main__':
