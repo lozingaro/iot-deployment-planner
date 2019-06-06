@@ -1,7 +1,7 @@
 import utils
 
 base_project_path = '/Users/zingaro/Developer/python/foehn'
-foehn_input_path = base_project_path + '/data/input/foehn_input.json'
+foehn_input_path = base_project_path + '/data/input/fogtorch_input.json'
 zephyrus_input_path = base_project_path + '/data/input/zephyrus_input.json'
 
 

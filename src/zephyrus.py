@@ -516,7 +516,7 @@ class Zephyrus(object):
             self.__options.append(option)
         return self
 
-    def add_function(self, function: MinimizationFunction):
+    def add_function(self, function: MinimizationFunction) -> object:
         """
         Add a new function to minimize
         :param function: The function to be minimized
