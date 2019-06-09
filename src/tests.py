@@ -1,7 +1,10 @@
 import json
 import unittest
 
-from fogtorch import FogTorch, Application, Infrastructure
+from fogtorch import FogTorch, Application, FogInfrastructure, \
+    SoftwareComponent, Node, InstalledSoftware, HardwareConfiguration, \
+    InfrastructureLink, LinkRequirement, QosProfile, Thing, ApplicationLink, \
+    SoftwareRequirement, HardwareRequirement, ThingRequirement
 from zephyrus import Zephyrus, Location, Resource, Component, \
     MinimizationFunction, Port, Provide, Require, Option, BindPreference
 
@@ -9,9 +12,224 @@ from zephyrus import Zephyrus, Location, Resource, Component, \
 class TestFogTorch(unittest.TestCase):
 
     def test_to_json_string(self):
-        app = Application()
-        inf = Infrastructure()
-        fogtorch = FogTorch(application=app, infrastructure=inf)
+        fogtorch = FogTorch(
+            infrastructure=FogInfrastructure(
+                cloud_nodes=[
+                    Node(
+                        name='cloud1',
+                        software=[
+                            InstalledSoftware(name='linux', cost=0.0),
+                            InstalledSoftware(name='php', cost=0.0),
+                            InstalledSoftware(name='mySQL', cost=45.0),
+                            InstalledSoftware(name='python', cost=0.0)
+                        ],
+                        latitude=52.195097,
+                        longitude=3.0364791,
+                        hardware=HardwareConfiguration(
+                            cores=0,
+                            cores_cost=2.0,
+                            ram=0,
+                            ram_cost=3.0,
+                            storage=0,
+                            storage_cost=1.0
+                        )
+                    ),
+                    Node(
+                        name='cloud2',
+                        software=[
+                            InstalledSoftware(name='linux', cost=50.0),
+                            InstalledSoftware(name='php', cost=0.0),
+                            InstalledSoftware(name='mySQL', cost=60.0),
+                            InstalledSoftware(name='java', cost=0.0)
+                        ],
+                        latitude=44.123896,
+                        longitude=-122.781555,
+                        hardware=HardwareConfiguration(
+                            cores=0,
+                            cores_cost=4.0,
+                            ram=0,
+                            ram_cost=6.0,
+                            storage=0,
+                            storage_cost=1.0
+                        ),
+                        tiny=7.0,
+                        small=25.0,
+                        medium=50.0,
+                        large=100.0,
+                        xlarge=200.0
+                    )
+                ],
+                fog_nodes=[
+                    Node(
+                        name='edge1',
+                        software=[
+                            InstalledSoftware(name='linux', cost=0.0),
+                            InstalledSoftware(name='php', cost=0.0),
+                            InstalledSoftware(name='mySQL', cost=15.0)
+                        ],
+                        latitude=43.740186,
+                        longitude=10.364619,
+                        hardware=HardwareConfiguration(
+                            cores=2,
+                            cores_cost=4.0,
+                            ram=4,
+                            ram_cost=5.0,
+                            storage=32,
+                            storage_cost=3.0
+                        )
+                    ),
+                    Node(
+                        name='edge2',
+                        software=[
+                            InstalledSoftware(name='linux', cost=0.0),
+                            InstalledSoftware(name='php', cost=0.0),
+                        ],
+                        latitude=43.7464449,
+                        longitude=10.4615923,
+                        hardware=HardwareConfiguration(
+                            cores=2,
+                            cores_cost=0.0,
+                            ram=4,
+                            ram_cost=0.0,
+                            storage=32,
+                            storage_cost=0.0
+                        )
+                    )
+                ],
+                links=[
+                    InfrastructureLink(
+                        from_node_name='edge1',
+                        to_node_name='cloud1',
+                        download_requirements=[
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency=40,
+                                                       bandwidth=5.25),
+                                percentage=0.98
+                            ),
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency="MAX_INT",
+                                                       bandwidth=0.00),
+                                percentage=0.02
+                            )
+                        ],
+                        upload_requirements=[
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency=40,
+                                                       bandwidth=2.25),
+                                percentage=0.98
+                            ),
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency="MAX_INT",
+                                                       bandwidth=0.00),
+                                percentage=0.02
+                            )
+                        ]
+                    ),
+                    InfrastructureLink(
+                        from_node_name='edge1',
+                        to_node_name='cloud2',
+                        download_requirements=[
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency=40,
+                                                       bandwidth=5.25),
+                                percentage=0.98
+                            ),
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency="MAX_INT",
+                                                       bandwidth=0.00),
+                                percentage=0.02
+                            )
+                        ],
+                        upload_requirements=[
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency=40,
+                                                       bandwidth=2.25),
+                                percentage=0.98
+                            ),
+                            LinkRequirement(
+                                qos_profile=QosProfile(latency="MAX_INT",
+                                                       bandwidth=0.00),
+                                percentage=0.02
+                            )
+                        ]
+                    )
+                ],
+                things=[
+                    Thing(
+                        name='fire_sensor_1',
+                        thing_type='fire',
+                        latitude=43.7464449,
+                        longitude=10.4615923,
+                        fog_node='edge1',
+                        cost=0.01
+                    ),
+                    Thing(
+                        name='lights_control_1',
+                        thing_type='lights_control',
+                        latitude=43.7464449,
+                        longitude=10.4615923,
+                        fog_node='edge1',
+                        cost=0.03
+                    )
+                ]
+            ),
+            application=Application(
+                components=[
+                    SoftwareComponent(
+                        name='IoTController',
+                        software=[
+                            SoftwareRequirement(name='linux')
+                        ],
+                        hardware=[
+                            HardwareRequirement(name='vm_type', value='tiny'),
+                            HardwareRequirement(name='cost', value=0.0)
+                        ],
+                        things=[
+                            ThingRequirement(
+                                name='fire_sensor_1',
+                                qos_profile_to=QosProfile(
+                                    latency=100,
+                                    bandwidth=0.1
+                                ),
+                                qos_profile_from=QosProfile(
+                                    latency=100,
+                                    bandwidth=0.5
+                                ),
+                                invokes=43200
+                            ),
+                            ThingRequirement(
+                                name='lights_control_1',
+                                qos_profile_to=QosProfile(
+                                    latency=200,
+                                    bandwidth=0.9
+                                ),
+                                qos_profile_from=QosProfile(
+                                    latency=200,
+                                    bandwidth=1.0
+                                ),
+                                invokes=2160
+                            )
+                        ]
+                    )
+                ],
+                links=[
+                    ApplicationLink(
+                        from_node='IoTController',
+                        to_node='DataStorage',
+                        latency=160,
+                        upload_bandwidth=3.5,
+                        download_bandwidth=0.5
+                    ),
+                    ApplicationLink(
+                        from_node='IoTController',
+                        to_node='Dashboard',
+                        latency=140,
+                        upload_bandwidth=0.9,
+                        download_bandwidth=0.4
+                    )
+                ]
+            )
+        )
         with open('../test/fogtorch_input.json', 'w') as outfile:
             json.dump(json.loads(fogtorch.to_json_string()), outfile)
 

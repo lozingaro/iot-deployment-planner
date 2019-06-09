@@ -1,59 +1,371 @@
 from __future__ import annotations
+
 from typing import List, Union
 
 
-class Node(object):
-    pass
-
-
 class Thing(object):
+    __name: str
+    __thing_type: str
+    __latitude: float
+    __longitude: float
+    __fog_node: str
+    __cost: float
 
-    def __init__(self, name: str = None, thing_type: str = None,
-                 x: float = None,
-                 y: float = None, fog_node: str = None, cost: int = None):
-        self.name = name
-        self.type = thing_type
-        self.x = x
-        self.y = y
-        self.fog_node = fog_node
-        self.cost = cost
+    def __init__(self, name: str, thing_type: str, fog_node: str, cost: float,
+                 latitude: float = 0.000000, longitude: float = 0.000000):
+        self.__name = name
+        self.__thing_type = thing_type
+        self.__latitude = latitude
+        self.__longitude = longitude
+        self.__fog_node = fog_node
+        self.__cost = cost
 
-    def get_json_string(self) -> str:
-        return '{}'
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"name\":\"%s\",' \
+               '\"type\":\"%s\",' \
+               '\"x\":%.6f,' \
+               '\"y\":%.6f,' \
+               '\"fog_node\":\"%s\",' \
+               '\"cost\":%.2f' \
+               '}' % (
+                   self.__name,
+                   self.__thing_type,
+                   self.__latitude,
+                   self.__longitude,
+                   self.__fog_node,
+                   self.__cost
+               )
+
+
+class LinkRequirement(object):
+    __qos_profile: QosProfile
+    __percentage: float
+
+    def __init__(self, qos_profile: QosProfile, percentage: float):
+        """
+
+        :param qos_profile:
+        :param percentage:
+        """
+        self.__qos_profile = qos_profile
+        self.__percentage = percentage
+
+    def to_json_string(self):
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"qos\":{%s},' \
+               '\"percentage\":%.1f' \
+               '}' % (
+                   self.__qos_profile.to_json_string(),
+                   self.__percentage
+               )
 
 
 class InfrastructureLink(object):
-    pass
+    __from_node_name: str
+    __to_node_name: str
+    __download_requirements: List[LinkRequirement]
+    __upload_requirements: List[LinkRequirement]
+
+    def __init__(self, from_node_name: str, to_node_name: str,
+                 download_requirements: List[LinkRequirement] = None,
+                 upload_requirements: List[LinkRequirement] = None):
+        """
+
+        :param from_node_name:
+        :param to_node_name:
+        :param download_requirements:
+        :param upload_requirements:
+        """
+        self.__from_node_name = from_node_name
+        self.__to_node_name = to_node_name
+        if download_requirements is None:
+            download_requirements = []
+        self.__download_requirements = download_requirements
+        if upload_requirements is None:
+            upload_requirements = []
+        self.__upload_requirements = upload_requirements
+
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"from\":\"%s\",' \
+               '\"to\":\"%s\",' \
+               '\"download\":[%s],' \
+               '\"upload\":[%s]' \
+               '}' % (
+                   self.__from_node_name,
+                   self.__to_node_name,
+                   ','.join(dr.to_json_string() for dr in
+                            self.__download_requirements),
+                   ','.join(
+                       ur.to_json_string() for ur in self.__upload_requirements)
+               )
 
 
-class Infrastructure(object):
-    def __init__(self, nodes: List[Node] = None,
-                 links: List[InfrastructureLink] = None,
-                 things: List[ThingRequirement] = None):
-        self.nodes = nodes
-        self.links = links
-        self.things = things
+class InstalledSoftware(object):
+    __name: str
+    __cost: float
+
+    def __init__(self, name: str, cost: float):
+        """
+
+        :param name:
+        :param cost:
+        """
+        self.__name = name
+        self.__cost = cost
 
     def to_json_string(self):
-        pass
+        """
+
+        :param self:
+        :return:
+        """
+        return '[\"%s\",%.1f]' % (self.__name, self.__cost)
+
+
+class HardwareConfiguration(object):
+    __cores: int
+    __cores_cots: float
+    __ram: int
+    __ram_cost: float
+    __storage: int
+    __storage_cost: float
+
+    def __init__(self, cores: int, cores_cost: float, ram: int, ram_cost: float,
+                 storage: int, storage_cost: float):
+        """
+
+        :param cores:
+        :param cores_cost:
+        :param ram:
+        :param ram_cost:
+        :param storage:
+        :param storage_cost:
+        """
+        self.__cores = cores
+        self.__cores_cots = cores_cost
+        self.__ram = ram
+        self.__ram_cost = ram_cost
+        self.__storage = storage
+        self.__storage_cost = storage_cost
+
+    def to_json_string(self):
+        """
+
+        :return:
+        """
+        return '\"cores\":%d,' \
+               '\"cores_cost\":%.1f,' \
+               '\"ram\":%d,' \
+               '\"ram_cost\":%.1f,' \
+               '\"storage\":%d,' \
+               '\"storage_cost\":%.1f' % (
+                   self.__cores,
+                   self.__cores_cots,
+                   self.__ram,
+                   self.__ram_cost,
+                   self.__storage,
+                   self.__storage_cost
+               )
+
+
+class Node(object):
+    __name: str
+    __latitude: float
+    __longitude: float
+    __installed_software: List[InstalledSoftware]
+    __hardware_configuration: HardwareConfiguration
+
+    def __init__(self, name: str,
+                 hardware: HardwareConfiguration,
+                 latitude: float = 0.000000,
+                 longitude: float = 0.000000,
+                 software: List[InstalledSoftware] = None,
+                 tiny = 0.0, small = 0.0, medium = 0.0, large = 0.0,
+                 xlarge = 0.0):
+        """
+
+        :type name: str
+        :type software: List[InstalledSoftware]
+        :type hardware: HardwareConfiguration
+        :param name:
+        :param software:
+        :param hardware:
+        """
+        self.__name = name
+        self.__latitude = latitude
+        self.__longitude = longitude
+        self.__hardware_configuration = hardware
+        if software is None:
+            software = []
+        self.__installed_software = software
+        self.__tiny = tiny  # TODO fix optional vm types default generation in this object
+        self.__small = small
+        self.__medium = medium
+        self.__large = large
+        self.__xlarge = xlarge
+
+    def to_json_string(self):
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"name\":\"%s\",' \
+               '\"software\":[%s],' \
+               '\"hardware\":{%s},' \
+               '\"x\":%.6f,' \
+               '\"y\":%.6f,' \
+               '\"vm_types\":[' \
+               '[\"tiny\",%.1f],' \
+               '[\"small\",%.1f],' \
+               '[\"medium\",%.1f],' \
+               '[\"large\",%.1f],' \
+               '[\"xlarge\",%.1f]' \
+               ']' \
+               '}' % (
+                   self.__name,
+                   ','.join(
+                       [s.to_json_string() for s in self.__installed_software]),
+                   self.__hardware_configuration.to_json_string(),
+                   self.__latitude,
+                   self.__longitude,
+                   self.__tiny,
+                   self.__small,
+                   self.__medium,
+                   self.__large,
+                   self.__xlarge
+               )
+
+
+class FogInfrastructure(object):
+    __cloud_nodes: List[Node]
+    __fog_nodes: List[Node]
+    __communication_links: List[InfrastructureLink]
+    __things: List[Thing]
+
+    def __init__(self, cloud_nodes: List[Node] = None,
+                 fog_nodes: List[Node] = None,
+                 links: List[InfrastructureLink] = None,
+                 things: List[Thing] = None):
+        """
+        Object representation of the IoT infrastructure, made up of a set of
+        cloud or fog nodes, links, and things
+        :param cloud_nodes: Clouds nodes
+        :param fog_nodes: Fog nodes
+        :param links: Communication links
+        :param things: The set of sensor/actuators devices
+        """
+        if cloud_nodes is None:
+            cloud_nodes = []
+        self.__cloud_nodes = cloud_nodes
+        if fog_nodes is None:
+            fog_nodes = []
+        self.__fog_nodes = fog_nodes
+        if links is None:
+            links = []
+        self.__communication_links = links
+        if things is None:
+            things = []
+        self.__things = things
+
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '\"nodes\":{\"cloud\":[%s],\"fog\":[%s]},' \
+               '\"links\":[%s],' \
+               '\"things\":[%s]' % (
+                   ','.join([c.to_json_string() for c in self.__cloud_nodes]),
+                   ','.join([f.to_json_string() for f in self.__fog_nodes]),
+                   ','.join([l.to_json_string() for l in
+                             self.__communication_links]),
+                   ','.join([t.to_json_string() for t in self.__things]),
+               )
 
 
 class QosProfile(object):
-    pass
+    __latency: Union[int, str]
+    __bandwidth: float
+
+    def __init__(self, latency: Union[int, str], bandwidth: float):
+        """
+        A Quality of Service profile defines minimum latency and bandwitdh
+        available for a specific service
+        :param latency: The connection link medium latency
+        :param bandwidth: The connection link data transer rate
+        """
+        self.__latency = latency
+        self.__bandwidth = bandwidth
+
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        if isinstance(self.__latency, float):
+            return '\"latency\":%d,' \
+                   '\"bandwidth\":%.1f' % (
+                       self.__latency,
+                       self.__bandwidth
+                   )
+        else:
+            return '\"latency\":\"%s\",' \
+                   '\"bandwidth\":%.1f' % (
+                       self.__latency,
+                       self.__bandwidth
+                   )
 
 
 class ThingRequirement(object):
     __name: str
-    __qos_profile: QosProfile
+    __qos_profile_to: QosProfile
+    __qos_profile_from: QosProfile
     __invokes: int
 
-    def __init__(self, name: str, qos_profile: QosProfile, invokes: int = 0):
+    def __init__(self, name: str, qos_profile_to: QosProfile,
+                 qos_profile_from: QosProfile, invokes: int = 0):
+        """
+        The object representation of a thing requirement
+        :param name: The name for this requirement (must be univoque)
+        :param qos_profile_to: The upload QoS profile
+        :param qos_profile_from: The download QoS profile
+        :param invokes: The number of invocations per day
+        """
         self.__name = name
-        self.__qos_profile = qos_profile
+        self.__qos_profile_to = qos_profile_to
+        self.__qos_profile_from = qos_profile_from
         self.__invokes = invokes
 
     def get_json_string(self) -> str:
-        return '{}'
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"name\":\"%s\",' \
+               '\"qos\":{\"to\":{%s},\"from\":{%s}},' \
+               '\"invokes\":%d' \
+               '}' % (
+                   self.__name,
+                   self.__qos_profile_to.to_json_string(),
+                   self.__qos_profile_from.to_json_string(),
+                   self.__invokes
+               )
 
 
 class HardwareRequirement(object):
@@ -96,7 +408,7 @@ class SoftwareRequirement(object):
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        return '%s' % self.__name
+        return '\"%s\"' % self.__name
 
 
 class ApplicationLink(object):
@@ -174,10 +486,12 @@ class SoftwareComponent(object):
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        return '\"name\":\"%s\",' \
+        return '{' \
+               '\"name\":\"%s\",' \
                '\"software\":[%s],' \
                '\"hardware\":{%s},' \
-               '\"things\":[%s]' % (
+               '\"things\":[%s]' \
+               '}' % (
                    self.__name,
                    ','.join([s.to_json_string() for s in self.__software]),
                    ','.join([h.to_json_string() for h in self.__hardware]),
@@ -211,10 +525,10 @@ class Application(object):
 
 
 class FogTorch(object):
-    __infrastructure: Infrastructure
+    __infrastructure: FogInfrastructure
     __application: Application
 
-    def __init__(self, infrastructure: Infrastructure,
+    def __init__(self, infrastructure: FogInfrastructure,
                  application: Application):
         """
 
