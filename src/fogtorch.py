@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import List, Union
+from typing import List, Union, Tuple
 
 
 class Thing(object):
@@ -12,11 +12,11 @@ class Thing(object):
     __cost: float
 
     def __init__(self, name: str, thing_type: str, fog_node: str, cost: float,
-                 latitude: float = 0.000000, longitude: float = 0.000000):
+                 x: float = 0.000000, y: float = 0.000000):
         self.__name = name
         self.__thing_type = thing_type
-        self.__latitude = latitude
-        self.__longitude = longitude
+        self.__latitude = x
+        self.__longitude = y
         self.__fog_node = fog_node
         self.__cost = cost
 
@@ -184,18 +184,18 @@ class HardwareConfiguration(object):
 
 class Node(object):
     __name: str
+    __hardware_configuration: HardwareConfiguration
     __latitude: float
     __longitude: float
     __installed_software: List[InstalledSoftware]
-    __hardware_configuration: HardwareConfiguration
+    __vm_types: List[Tuple[str, float]]
 
     def __init__(self, name: str,
                  hardware: HardwareConfiguration,
-                 latitude: float = 0.000000,
-                 longitude: float = 0.000000,
+                 x: float = 0.000000,
+                 y: float = 0.000000,
                  software: List[InstalledSoftware] = None,
-                 tiny = 0.0, small = 0.0, medium = 0.0, large = 0.0,
-                 xlarge = 0.0):
+                 vm_types: List[Tuple[str, float]] = None):
         """
 
         :type name: str
@@ -206,17 +206,15 @@ class Node(object):
         :param hardware:
         """
         self.__name = name
-        self.__latitude = latitude
-        self.__longitude = longitude
+        self.__latitude = x
+        self.__longitude = y
         self.__hardware_configuration = hardware
         if software is None:
             software = []
         self.__installed_software = software
-        self.__tiny = tiny  # TODO fix optional vm types default generation in this object
-        self.__small = small
-        self.__medium = medium
-        self.__large = large
-        self.__xlarge = xlarge
+        if vm_types is None:
+            vm_types = []
+        self.__vm_types = vm_types
 
     def to_json_string(self):
         """"
@@ -228,14 +226,8 @@ class Node(object):
                '\"software\":[%s],' \
                '\"hardware\":{%s},' \
                '\"x\":%.6f,' \
-               '\"y\":%.6f,' \
-               '\"vm_types\":[' \
-               '[\"tiny\",%.1f],' \
-               '[\"small\",%.1f],' \
-               '[\"medium\",%.1f],' \
-               '[\"large\",%.1f],' \
-               '[\"xlarge\",%.1f]' \
-               ']' \
+               '\"y\":%.6f' \
+               '%s' \
                '}' % (
                    self.__name,
                    ','.join(
@@ -243,11 +235,10 @@ class Node(object):
                    self.__hardware_configuration.to_json_string(),
                    self.__latitude,
                    self.__longitude,
-                   self.__tiny,
-                   self.__small,
-                   self.__medium,
-                   self.__large,
-                   self.__xlarge
+                   ',\"vm_types\":[%s]' % (
+                       ','.join(['[\"%s\",%.1f]' % (vm[0], vm[1]) for vm in
+                                 self.__vm_types])) if len(
+                       self.__vm_types) else ''
                )
 
 
@@ -454,7 +445,7 @@ class ApplicationLink(object):
                )
 
 
-class SoftwareComponent(object):
+class ApplicationComponent(object):
     __name: str
     __software: List[SoftwareRequirement]
     __hardware: List[HardwareRequirement]
@@ -499,11 +490,11 @@ class SoftwareComponent(object):
                )
 
 
-class Application(object):
-    __components: List[SoftwareComponent]
+class FogApplication(object):
+    __components: List[ApplicationComponent]
     __links: List[ApplicationLink]
 
-    def __init__(self, components: List[SoftwareComponent] = None,
+    def __init__(self, components: List[ApplicationComponent] = None,
                  links: List[ApplicationLink] = None):
         if links is None:
             links = []
@@ -526,10 +517,10 @@ class Application(object):
 
 class FogTorch(object):
     __infrastructure: FogInfrastructure
-    __application: Application
+    __application: FogApplication
 
     def __init__(self, infrastructure: FogInfrastructure,
-                 application: Application):
+                 application: FogApplication):
         """
 
         :param infrastructure:
@@ -552,9 +543,132 @@ class FogTorch(object):
     @staticmethod
     def from_dict(d: dict) -> object:
         """
-        Compose a new instance of a fogtorch starting from a dict, it sould be
-        tipically used in combinatin with json formatted file reading
+        Compose a new instance of a fogtorch obejct starting from a dict, it
+        should be tipically used in combination with json formatted file reading
         :param d: the dictionary (e.g. using json.loads(filepath)
         :return: a new FogTorch instanced object
         """
-        pass
+        return FogTorch(
+            infrastructure=FogInfrastructure(
+                cloud_nodes=[
+                    Node(
+                        name=cn['name'],
+                        hardware=HardwareConfiguration(
+                            cores=cn['hardware']['cores'],
+                            cores_cost=cn['hardware']['cores_cost'],
+                            ram=cn['hardware']['ram'],
+                            ram_cost=cn['hardware']['ram_cost'],
+                            storage=cn['hardware']['storage'],
+                            storage_cost=cn['hardware']['storage_cost']
+                        ),
+                        x=cn['x'],
+                        y=cn['y'],
+                        software=[
+                            InstalledSoftware(
+                                name=s[0],
+                                cost=s[1]
+                            ) for s in cn['software']
+                        ],
+                        vm_types=[
+                            (vm[0], vm[1]) for vm in cn['vm_types']
+                        ] if 'vm_types' in cn else None
+                    ) for cn in d['infrastructure']['nodes']['cloud']
+                ],
+                fog_nodes=[
+                    Node(
+                        name=fn['name'],
+                        hardware=HardwareConfiguration(
+                            cores=fn['hardware']['cores'],
+                            cores_cost=fn['hardware']['cores_cost'],
+                            ram=fn['hardware']['ram'],
+                            ram_cost=fn['hardware']['ram_cost'],
+                            storage=fn['hardware']['storage'],
+                            storage_cost=fn['hardware']['storage_cost']
+                        ),
+                        x=fn['x'],
+                        y=fn['y'],
+                        software=[
+                            InstalledSoftware(
+                                name=s[0],
+                                cost=s[1]
+                            ) for s in fn['software']
+                        ]
+                    ) for fn in d['infrastructure']['nodes']['fog']
+                ],
+                links=[
+                    InfrastructureLink(
+                        from_node_name=l['from'],
+                        to_node_name=l['to'],
+                        download_requirements=[
+                            LinkRequirement(
+                                qos_profile=QosProfile(
+                                    latency=lr['qos']['latency'],
+                                    bandwidth=lr['qos']['bandwidth']
+                                ),
+                                percentage=lr['percentage']
+                            ) for lr in l['download']
+                        ],
+                        upload_requirements=[
+                            LinkRequirement(
+                                qos_profile=QosProfile(
+                                    latency=lr['qos']['latency'],
+                                    bandwidth=lr['qos']['bandwidth']
+                                ),
+                                percentage=lr['percentage']
+                            ) for lr in l['upload']
+                        ]
+                    ) for l in d['infrastructure']['links']
+                ],
+                things=[
+                    Thing(
+                        name=t['name'],
+                        thing_type=t['type'],
+                        fog_node=t['fog_node'],
+                        cost=t['cost'],
+                        x=t['x'],
+                        y=t['y']
+                    ) for t in d['infrastructure']['things']
+                ]
+            ),
+            application=FogApplication(
+                components=[
+                    ApplicationComponent(
+                        name=c['name'],
+                        software=[
+                            SoftwareRequirement(
+                                name=sr
+                            ) for sr in c['software']
+                        ],
+                        hardware=[
+                            HardwareRequirement(
+                                name=hr,
+                                value=c['hardware'][hr]
+                            ) for hr in c['hardware']
+                        ],
+                        things=[
+                            ThingRequirement(
+                                name=tr['name'],
+                                qos_profile_from=QosProfile(
+                                    latency=tr['qos']['from']['latency'],
+                                    bandwidth=tr['qos']['from']['bandwidth']
+                                ),
+                                qos_profile_to=QosProfile(
+                                    latency=tr['qos']['to']['latency'],
+                                    bandwidth=tr['qos']['to']['bandwidth']
+                                ),
+                                invokes=tr['invokes']
+                            ) for tr in c['things']
+                        ]
+                    ) for c in d['application']['components']
+                ],
+                links=[
+                    ApplicationLink(
+                        from_node=al['from'],
+                        to_node=al['to'],
+                        latency=al['latency'],
+                        upload_bandwidth=al['up'],
+                        download_bandwidth=al['down']
+                    ) for al in d['application']['links']
+                ]
+            )
+        )

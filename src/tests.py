@@ -1,8 +1,8 @@
 import json
 import unittest
 
-from fogtorch import FogTorch, Application, FogInfrastructure, \
-    SoftwareComponent, Node, InstalledSoftware, HardwareConfiguration, \
+from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
+    ApplicationComponent, Node, InstalledSoftware, HardwareConfiguration, \
     InfrastructureLink, LinkRequirement, QosProfile, Thing, ApplicationLink, \
     SoftwareRequirement, HardwareRequirement, ThingRequirement
 from zephyrus import Zephyrus, Location, Resource, Component, \
@@ -11,6 +11,7 @@ from zephyrus import Zephyrus, Location, Resource, Component, \
 
 class TestFogTorch(unittest.TestCase):
 
+    # @unittest.skip
     def test_to_json_string(self):
         fogtorch = FogTorch(
             infrastructure=FogInfrastructure(
@@ -23,8 +24,8 @@ class TestFogTorch(unittest.TestCase):
                             InstalledSoftware(name='mySQL', cost=45.0),
                             InstalledSoftware(name='python', cost=0.0)
                         ],
-                        latitude=52.195097,
-                        longitude=3.0364791,
+                        x=52.195097,
+                        y=3.0364791,
                         hardware=HardwareConfiguration(
                             cores=0,
                             cores_cost=2.0,
@@ -42,8 +43,8 @@ class TestFogTorch(unittest.TestCase):
                             InstalledSoftware(name='mySQL', cost=60.0),
                             InstalledSoftware(name='java', cost=0.0)
                         ],
-                        latitude=44.123896,
-                        longitude=-122.781555,
+                        x=44.123896,
+                        y=-122.781555,
                         hardware=HardwareConfiguration(
                             cores=0,
                             cores_cost=4.0,
@@ -52,11 +53,13 @@ class TestFogTorch(unittest.TestCase):
                             storage=0,
                             storage_cost=1.0
                         ),
-                        tiny=7.0,
-                        small=25.0,
-                        medium=50.0,
-                        large=100.0,
-                        xlarge=200.0
+                        vm_types=[
+                            ('tiny', 7.0),
+                            ('small', 25.0),
+                            ('medium', 50.0),
+                            ('large', 100.0),
+                            ('xlarge', 200.0)
+                        ]
                     )
                 ],
                 fog_nodes=[
@@ -67,8 +70,8 @@ class TestFogTorch(unittest.TestCase):
                             InstalledSoftware(name='php', cost=0.0),
                             InstalledSoftware(name='mySQL', cost=15.0)
                         ],
-                        latitude=43.740186,
-                        longitude=10.364619,
+                        x=43.740186,
+                        y=10.364619,
                         hardware=HardwareConfiguration(
                             cores=2,
                             cores_cost=4.0,
@@ -84,8 +87,8 @@ class TestFogTorch(unittest.TestCase):
                             InstalledSoftware(name='linux', cost=0.0),
                             InstalledSoftware(name='php', cost=0.0),
                         ],
-                        latitude=43.7464449,
-                        longitude=10.4615923,
+                        x=43.7464449,
+                        y=10.4615923,
                         hardware=HardwareConfiguration(
                             cores=2,
                             cores_cost=0.0,
@@ -158,24 +161,24 @@ class TestFogTorch(unittest.TestCase):
                     Thing(
                         name='fire_sensor_1',
                         thing_type='fire',
-                        latitude=43.7464449,
-                        longitude=10.4615923,
+                        x=43.7464449,
+                        y=10.4615923,
                         fog_node='edge1',
                         cost=0.01
                     ),
                     Thing(
                         name='lights_control_1',
                         thing_type='lights_control',
-                        latitude=43.7464449,
-                        longitude=10.4615923,
+                        x=43.7464449,
+                        y=10.4615923,
                         fog_node='edge1',
                         cost=0.03
                     )
                 ]
             ),
-            application=Application(
+            application=FogApplication(
                 components=[
-                    SoftwareComponent(
+                    ApplicationComponent(
                         name='IoTController',
                         software=[
                             SoftwareRequirement(name='linux')
@@ -230,19 +233,22 @@ class TestFogTorch(unittest.TestCase):
                 ]
             )
         )
+        j = fogtorch.to_json_string()
+        # print(j)
         with open('../test/fogtorch_input.json', 'w') as outfile:
-            json.dump(json.loads(fogtorch.to_json_string()), outfile)
+            json.dump(json.loads(j), outfile)
 
-    @unittest.skip
+    # @unittest.skip
     def test_from_dict(self):
         with open('../data/fogtorch_input.json', 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
-        print(ft.to_json_string())
+        # print(ft.to_json_string())
 
 
 class TestZephyrus(unittest.TestCase):
 
+    # @unittest.skip
     def test_to_json_string(self):
         location_cl1 = Location(
             name='LOC_CL1', number=1,
@@ -301,6 +307,7 @@ class TestZephyrus(unittest.TestCase):
         with open('../test/zephyrus_input.json', 'w') as outfile:
             json.dump(json.loads(zephyrus.to_json_string()), outfile)
 
+    # @unittest.skip
     def test_from_dict(self):
         with open('../data/zephyrus_input.json', 'r') as infile:
             z = Zephyrus.from_dict(json.loads(infile.read()))
