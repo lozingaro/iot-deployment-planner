@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import List, Union, Tuple
 
+from zephyrus import Zephyrus
+
 
 class Thing(object):
     __name: str
@@ -494,6 +496,48 @@ class FogApplication(object):
     __components: List[ApplicationComponent]
     __links: List[ApplicationLink]
 
+    class ApplicationLink(object):
+        __from_node: str
+        __to_node: str
+        __latency: int
+        __upload_bandwidth: float
+        __download_bandwidth: float
+
+        def __init__(self, from_node: str, to_node: str, latency: int,
+                     upload_bandwidth: float, download_bandwidth: float):
+            """
+
+            :param from_node:
+            :param to_node:
+            :param latency:
+            :param upload_bandwidth:
+            :param download_bandwidth:
+            """
+            self.__from_node = from_node
+            self.__to_node = to_node
+            self.__latency = latency
+            self.__upload_bandwidth = upload_bandwidth
+            self.__download_bandwidth = download_bandwidth
+
+        def to_json_string(self):
+            """"
+            Represent this object as a JSON string
+            :return: The valid JSON formatted string representation of this object
+            """
+            return '{' \
+                   '\"from\":\"%s\",' \
+                   '\"to\":\"%s\",' \
+                   '\"latency\":%d,' \
+                   '\"up\":%.1f,' \
+                   '\"down\":%.1f' \
+                   '}' % (
+                       self.__from_node,
+                       self.__to_node,
+                       self.__latency,
+                       self.__upload_bandwidth,
+                       self.__download_bandwidth
+                   )
+
     def __init__(self, components: List[ApplicationComponent] = None,
                  links: List[ApplicationLink] = None):
         if links is None:
@@ -541,7 +585,7 @@ class FogTorch(object):
                       self.__application.to_json_string())
 
     @staticmethod
-    def from_dict(d: dict) -> object:
+    def from_dict(d: dict) -> FogTorch:
         """
         Compose a new instance of a fogtorch obejct starting from a dict, it
         should be tipically used in combination with json formatted file reading
@@ -672,3 +716,6 @@ class FogTorch(object):
                 ]
             )
         )
+
+    def map_to_zephyrus(self) -> Zephyrus:
+        pass

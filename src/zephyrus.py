@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import List
 
 
@@ -476,7 +478,7 @@ class Zephyrus(object):
             bind_preferences = []
         self.__bind_preferences = bind_preferences
 
-    def add_component(self, component: Component) -> object:
+    def add_component(self, component: Component) -> Zephyrus:
         """
         Add a new component to this Zephyrus instance
         :param component: The component to be added
@@ -486,7 +488,7 @@ class Zephyrus(object):
             self.__components.append(component)
         return self
 
-    def add_location(self, location: Location) -> object:
+    def add_location(self, location: Location) -> Zephyrus:
         """
         Add a new location to this Zephyrus instance
         :param location: The location to be added
@@ -496,7 +498,7 @@ class Zephyrus(object):
             self.__locations.append(location)
         return self
 
-    def add_bind_preference(self, bind_preference: BindPreference) -> object:
+    def add_bind_preference(self, bind_preference: BindPreference) -> Zephyrus:
         """
         Add a new bind preference to this Zephyrus instance
         :param bind_preference: The bind preference to be added
@@ -506,7 +508,7 @@ class Zephyrus(object):
             self.__bind_preferences.append(bind_preference)
         return self
 
-    def add_option(self, option: Option) -> object:
+    def add_option(self, option: Option) -> Zephyrus:
         """
         Add a new option to this Zephyrus instace
         :param option: The option to be added
@@ -549,7 +551,7 @@ class Zephyrus(object):
                )
 
     @staticmethod
-    def from_dict(d: dict) -> object:
+    def from_dict(d: dict) -> Zephyrus:
         """
         Compose a new instance of a zephyrus starting from a dict, it sould be
         tipically used in combinatin with json formatted file reading

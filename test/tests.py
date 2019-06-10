@@ -8,6 +8,12 @@ from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
 from zephyrus import Zephyrus, Location, Resource, Component, \
     MinimizationFunction, Port, Provide, Require, Option, BindPreference
 
+base_project_path = '/Users/zingaro/Developer/python/foehn'
+fogtorch_input_path = base_project_path + '/data/fogtorch_input.json'
+fogtorch_test_path = base_project_path + '/test/fogtorch_input.json'
+zephyrus_input_path = base_project_path + '../data/zephyrus_input.json'
+zephyrus_test_path = base_project_path + '../test/zephyrus_input.json'
+
 
 class TestFogTorch(unittest.TestCase):
 
@@ -240,7 +246,7 @@ class TestFogTorch(unittest.TestCase):
 
     # @unittest.skip
     def test_from_dict(self):
-        with open('../data/fogtorch_input.json', 'r') as infile:
+        with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
         # print(ft.to_json_string())
@@ -304,12 +310,12 @@ class TestZephyrus(unittest.TestCase):
                 BindPreference(BindPreference.LOCAL)
             ]
         )
-        with open('../test/zephyrus_input.json', 'w') as outfile:
+        with open(zephyrus_test_path, 'w') as outfile:
             json.dump(json.loads(zephyrus.to_json_string()), outfile)
 
     # @unittest.skip
     def test_from_dict(self):
-        with open('../data/zephyrus_input.json', 'r') as infile:
+        with open(zephyrus_input_path, 'r') as infile:
             z = Zephyrus.from_dict(json.loads(infile.read()))
         assert isinstance(z, Zephyrus)
         # print(z.to_json_string())

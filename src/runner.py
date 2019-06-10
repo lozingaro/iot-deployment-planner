@@ -1,15 +1,18 @@
-import Flask as Flask
+from flask import Flask, request, jsonify
+
+from fogtorch import FogTorch
 
 app = Flask(__name__)
 
-base_project_path = '/Users/zingaro/Developer/python/foehn'
-foehn_input_path = base_project_path + '/data/input/fogtorch_input.json'
-zephyrus_input_path = base_project_path + '/data/input/zephyrus_input.json'
+
+@app.route('/api/1.0/plan', methods=['GET', 'POST'])
+@app.route('/plan', methods=['GET', 'POST'])
+def plan():
+    ft = FogTorch.from_dict(request.get_json())
+    z = ft.map_to_zephyrus()
+    z.to_json_string()
+    return jsonify(ft.to_json_string())
 
 
-@app.route('/foehn', methods=['POST'])
-def foehn():
-    with open('../data/zephyrus_input.json', 'r') as infile:
-        z = Zephyrus.from_dict(json.loads(infile.read()))
-    with open('../data/fogtorch_input.json', 'r') as infile:
-        ft = FogTorch.from_dict(json.loads(infile.read()))
+if __name__ == '__main__':
+    app.run(host='127.0.0.1', port=3330, debug=True)

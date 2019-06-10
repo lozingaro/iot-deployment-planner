@@ -5,7 +5,9 @@ COPY requirements.txt /requirements.txt
 RUN pip install --upgrade pip
 RUN pip install -r /requirements.txt
 
-# TODO add src files
+COPY src/zephyrus.py /app/zephyrus.py
+COPY src/fogtorch.py /app/fogtorch.py
+COPY src/foehn.py /app/foehn.py
 COPY src/runner.py /app/runner.py
 COPY src/app.sh /app/app.sh
 WORKDIR /app
