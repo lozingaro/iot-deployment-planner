@@ -3,7 +3,7 @@ import unittest
 
 from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
     ApplicationComponent, Node, InstalledSoftware, HardwareConfiguration, \
-    InfrastructureLink, LinkRequirement, QosProfile, Thing, ApplicationLink, \
+    InfrastructureLink, LinkRequirement, QosProfile, Thing, CommunicationLink, \
     SoftwareRequirement, HardwareRequirement, ThingRequirement
 from zephyrus import Zephyrus, Location, Resource, Component, \
     MinimizationFunction, Port, Provide, Require, Option, BindPreference
@@ -222,14 +222,14 @@ class TestFogTorch(unittest.TestCase):
                     )
                 ],
                 links=[
-                    ApplicationLink(
+                    CommunicationLink(
                         from_node='IoTController',
                         to_node='DataStorage',
                         latency=160,
                         upload_bandwidth=3.5,
                         download_bandwidth=0.5
                     ),
-                    ApplicationLink(
+                    CommunicationLink(
                         from_node='IoTController',
                         to_node='Dashboard',
                         latency=140,

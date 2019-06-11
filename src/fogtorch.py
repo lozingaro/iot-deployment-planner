@@ -244,53 +244,6 @@ class Node(object):
                )
 
 
-class FogInfrastructure(object):
-    __cloud_nodes: List[Node]
-    __fog_nodes: List[Node]
-    __communication_links: List[InfrastructureLink]
-    __things: List[Thing]
-
-    def __init__(self, cloud_nodes: List[Node] = None,
-                 fog_nodes: List[Node] = None,
-                 links: List[InfrastructureLink] = None,
-                 things: List[Thing] = None):
-        """
-        Object representation of the IoT infrastructure, made up of a set of
-        cloud or fog nodes, links, and things
-        :param cloud_nodes: Clouds nodes
-        :param fog_nodes: Fog nodes
-        :param links: Communication links
-        :param things: The set of sensor/actuators devices
-        """
-        if cloud_nodes is None:
-            cloud_nodes = []
-        self.__cloud_nodes = cloud_nodes
-        if fog_nodes is None:
-            fog_nodes = []
-        self.__fog_nodes = fog_nodes
-        if links is None:
-            links = []
-        self.__communication_links = links
-        if things is None:
-            things = []
-        self.__things = things
-
-    def to_json_string(self) -> str:
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '\"nodes\":{\"cloud\":[%s],\"fog\":[%s]},' \
-               '\"links\":[%s],' \
-               '\"things\":[%s]' % (
-                   ','.join([c.to_json_string() for c in self.__cloud_nodes]),
-                   ','.join([f.to_json_string() for f in self.__fog_nodes]),
-                   ','.join([l.to_json_string() for l in
-                             self.__communication_links]),
-                   ','.join([t.to_json_string() for t in self.__things]),
-               )
-
-
 class QosProfile(object):
     __latency: Union[int, str]
     __bandwidth: float
@@ -404,10 +357,11 @@ class SoftwareRequirement(object):
         return '\"%s\"' % self.__name
 
 
-class ApplicationLink(object):
-    __from_node: str
-    __to_node: str
+class CommunicationLink(object):
+    __from_node_name: str
+    __to_node_name: str
     __latency: int
+    __bandwidth: Tuple[float, float]
     __upload_bandwidth: float
     __download_bandwidth: float
 
@@ -421,8 +375,8 @@ class ApplicationLink(object):
         :param upload_bandwidth:
         :param download_bandwidth:
         """
-        self.__from_node = from_node
-        self.__to_node = to_node
+        self.__from_node_name = from_node
+        self.__to_node_name = to_node
         self.__latency = latency
         self.__upload_bandwidth = upload_bandwidth
         self.__download_bandwidth = download_bandwidth
@@ -439,8 +393,8 @@ class ApplicationLink(object):
                '\"up\":%.1f,' \
                '\"down\":%.1f' \
                '}' % (
-                   self.__from_node,
-                   self.__to_node,
+                   self.__from_node_name,
+                   self.__to_node_name,
                    self.__latency,
                    self.__upload_bandwidth,
                    self.__download_bandwidth
@@ -492,9 +446,56 @@ class ApplicationComponent(object):
                )
 
 
+class FogInfrastructure(object):
+    __cloud_nodes: List[Node]
+    __fog_nodes: List[Node]
+    __communication_links: List[InfrastructureLink]
+    __things: List[Thing]
+
+    def __init__(self, cloud_nodes: List[Node] = None,
+                 fog_nodes: List[Node] = None,
+                 links: List[InfrastructureLink] = None,
+                 things: List[Thing] = None):
+        """
+        Object representation of the IoT infrastructure, made up of a set of
+        cloud or fog nodes, links, and things
+        :param cloud_nodes: Clouds nodes
+        :param fog_nodes: Fog nodes
+        :param links: Communication links
+        :param things: The set of sensor/actuators devices
+        """
+        if cloud_nodes is None:
+            cloud_nodes = []
+        self.__cloud_nodes = cloud_nodes
+        if fog_nodes is None:
+            fog_nodes = []
+        self.__fog_nodes = fog_nodes
+        if links is None:
+            links = []
+        self.__communication_links = links
+        if things is None:
+            things = []
+        self.__things = things
+
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '\"nodes\":{\"cloud\":[%s],\"fog\":[%s]},' \
+               '\"links\":[%s],' \
+               '\"things\":[%s]' % (
+                   ','.join([c.to_json_string() for c in self.__cloud_nodes]),
+                   ','.join([f.to_json_string() for f in self.__fog_nodes]),
+                   ','.join([l.to_json_string() for l in
+                             self.__communication_links]),
+                   ','.join([t.to_json_string() for t in self.__things]),
+               )
+
+
 class FogApplication(object):
     __components: List[ApplicationComponent]
-    __links: List[ApplicationLink]
+    __links: List[CommunicationLink]
 
     class ApplicationLink(object):
         __from_node: str
@@ -585,137 +586,143 @@ class FogTorch(object):
                       self.__application.to_json_string())
 
     @staticmethod
-    def from_dict(d: dict) -> FogTorch:
+    def from_dict(d: dict) -> Union[FogTorch, dict]:
         """
         Compose a new instance of a fogtorch obejct starting from a dict, it
         should be tipically used in combination with json formatted file reading
         :param d: the dictionary (e.g. using json.loads(filepath)
         :return: a new FogTorch instanced object
         """
-        return FogTorch(
-            infrastructure=FogInfrastructure(
-                cloud_nodes=[
-                    Node(
-                        name=cn['name'],
-                        hardware=HardwareConfiguration(
-                            cores=cn['hardware']['cores'],
-                            cores_cost=cn['hardware']['cores_cost'],
-                            ram=cn['hardware']['ram'],
-                            ram_cost=cn['hardware']['ram_cost'],
-                            storage=cn['hardware']['storage'],
-                            storage_cost=cn['hardware']['storage_cost']
-                        ),
-                        x=cn['x'],
-                        y=cn['y'],
-                        software=[
-                            InstalledSoftware(
-                                name=s[0],
-                                cost=s[1]
-                            ) for s in cn['software']
-                        ],
-                        vm_types=[
-                            (vm[0], vm[1]) for vm in cn['vm_types']
-                        ] if 'vm_types' in cn else None
-                    ) for cn in d['infrastructure']['nodes']['cloud']
-                ],
-                fog_nodes=[
-                    Node(
-                        name=fn['name'],
-                        hardware=HardwareConfiguration(
-                            cores=fn['hardware']['cores'],
-                            cores_cost=fn['hardware']['cores_cost'],
-                            ram=fn['hardware']['ram'],
-                            ram_cost=fn['hardware']['ram_cost'],
-                            storage=fn['hardware']['storage'],
-                            storage_cost=fn['hardware']['storage_cost']
-                        ),
-                        x=fn['x'],
-                        y=fn['y'],
-                        software=[
-                            InstalledSoftware(
-                                name=s[0],
-                                cost=s[1]
-                            ) for s in fn['software']
-                        ]
-                    ) for fn in d['infrastructure']['nodes']['fog']
-                ],
-                links=[
-                    InfrastructureLink(
-                        from_node_name=l['from'],
-                        to_node_name=l['to'],
-                        download_requirements=[
-                            LinkRequirement(
-                                qos_profile=QosProfile(
-                                    latency=lr['qos']['latency'],
-                                    bandwidth=lr['qos']['bandwidth']
-                                ),
-                                percentage=lr['percentage']
-                            ) for lr in l['download']
-                        ],
-                        upload_requirements=[
-                            LinkRequirement(
-                                qos_profile=QosProfile(
-                                    latency=lr['qos']['latency'],
-                                    bandwidth=lr['qos']['bandwidth']
-                                ),
-                                percentage=lr['percentage']
-                            ) for lr in l['upload']
-                        ]
-                    ) for l in d['infrastructure']['links']
-                ],
-                things=[
-                    Thing(
-                        name=t['name'],
-                        thing_type=t['type'],
-                        fog_node=t['fog_node'],
-                        cost=t['cost'],
-                        x=t['x'],
-                        y=t['y']
-                    ) for t in d['infrastructure']['things']
-                ]
-            ),
-            application=FogApplication(
-                components=[
-                    ApplicationComponent(
-                        name=c['name'],
-                        software=[
-                            SoftwareRequirement(
-                                name=sr
-                            ) for sr in c['software']
-                        ],
-                        hardware=[
-                            HardwareRequirement(
-                                name=hr,
-                                value=c['hardware'][hr]
-                            ) for hr in c['hardware']
-                        ],
-                        things=[
-                            ThingRequirement(
-                                name=tr['name'],
-                                qos_profile_from=QosProfile(
-                                    latency=tr['qos']['from']['latency'],
-                                    bandwidth=tr['qos']['from']['bandwidth']
-                                ),
-                                qos_profile_to=QosProfile(
-                                    latency=tr['qos']['to']['latency'],
-                                    bandwidth=tr['qos']['to']['bandwidth']
-                                ),
-                                invokes=tr['invokes']
-                            ) for tr in c['things']
-                        ]
-                    ) for c in d['application']['components']
-                ],
-                links=[
-                    ApplicationLink(
-                        from_node=al['from'],
-                        to_node=al['to'],
-                        latency=al['latency'],
-                        upload_bandwidth=al['up'],
-                        download_bandwidth=al['down']
-                    ) for al in d['application']['links']
-                ]
+        try:
+            return FogTorch(
+                infrastructure=FogInfrastructure(
+                    cloud_nodes=[
+                        Node(
+                            name=cn['name'],
+                            hardware=HardwareConfiguration(
+                                cores=cn['hardware']['cores'],
+                                cores_cost=cn['hardware']['cores_cost'],
+                                ram=cn['hardware']['ram'],
+                                ram_cost=cn['hardware']['ram_cost'],
+                                storage=cn['hardware']['storage'],
+                                storage_cost=cn['hardware']['storage_cost']
+                            ),
+                            x=cn['x'],
+                            y=cn['y'],
+                            software=[
+                                InstalledSoftware(
+                                    name=s[0],
+                                    cost=s[1]
+                                ) for s in cn['software']
+                            ],
+                            vm_types=[
+                                (vm[0], vm[1]) for vm in cn['vm_types']
+                            ] if 'vm_types' in cn else None
+                        ) for cn in d['infrastructure']['nodes']['cloud']
+                    ],
+                    fog_nodes=[
+                        Node(
+                            name=fn['name'],
+                            hardware=HardwareConfiguration(
+                                cores=fn['hardware']['cores'],
+                                cores_cost=fn['hardware']['cores_cost'],
+                                ram=fn['hardware']['ram'],
+                                ram_cost=fn['hardware']['ram_cost'],
+                                storage=fn['hardware']['storage'],
+                                storage_cost=fn['hardware']['storage_cost']
+                            ),
+                            x=fn['x'],
+                            y=fn['y'],
+                            software=[
+                                InstalledSoftware(
+                                    name=s[0],
+                                    cost=s[1]
+                                ) for s in fn['software']
+                            ]
+                        ) for fn in d['infrastructure']['nodes']['fog']
+                    ],
+                    links=[
+                        InfrastructureLink(
+                            from_node_name=l['from'],
+                            to_node_name=l['to'],
+                            download_requirements=[
+                                LinkRequirement(
+                                    qos_profile=QosProfile(
+                                        latency=lr['qos']['latency'],
+                                        bandwidth=lr['qos']['bandwidth']
+                                    ),
+                                    percentage=lr['percentage']
+                                ) for lr in l['download']
+                            ],
+                            upload_requirements=[
+                                LinkRequirement(
+                                    qos_profile=QosProfile(
+                                        latency=lr['qos']['latency'],
+                                        bandwidth=lr['qos']['bandwidth']
+                                    ),
+                                    percentage=lr['percentage']
+                                ) for lr in l['upload']
+                            ]
+                        ) for l in d['infrastructure']['links']
+                    ],
+                    things=[
+                        Thing(
+                            name=t['name'],
+                            thing_type=t['type'],
+                            fog_node=t['fog_node'],
+                            cost=t['cost'],
+                            x=t['x'],
+                            y=t['y']
+                        ) for t in d['infrastructure']['things']
+                    ]
+                ),
+                application=FogApplication(
+                    components=[
+                        ApplicationComponent(
+                            name=c['name'],
+                            software=[
+                                SoftwareRequirement(
+                                    name=sr
+                                ) for sr in c['software']
+                            ],
+                            hardware=[
+                                HardwareRequirement(
+                                    name=hr,
+                                    value=c['hardware'][hr]
+                                ) for hr in c['hardware']
+                            ],
+                            things=[
+                                ThingRequirement(
+                                    name=tr['name'],
+                                    qos_profile_from=QosProfile(
+                                        latency=tr['qos']['from']['latency'],
+                                        bandwidth=tr['qos']['from']['bandwidth']
+                                    ),
+                                    qos_profile_to=QosProfile(
+                                        latency=tr['qos']['to']['latency'],
+                                        bandwidth=tr['qos']['to']['bandwidth']
+                                    ),
+                                    invokes=tr['invokes']
+                                ) for tr in c['things']
+                            ]
+                        ) for c in d['application']['components']
+                    ],
+                    links=[
+                        CommunicationLink(
+                            from_node=al['from'],
+                            to_node=al['to'],
+                            latency=al['latency'],
+                            upload_bandwidth=al['up'],
+                            download_bandwidth=al['down']
+                        ) for al in d['application']['links']
+                    ]
+                )
             )
-        )
+        except TypeError:
+            return {'code': 501, 'message': 'Not a FogTorch input!'}
 
     def map_to_zephyrus(self) -> Zephyrus:
-        pass
+        """
+        Map a FogTorch instance into a Zephyrus one
+        :return: A new Zephyrus instanced object
+        """
