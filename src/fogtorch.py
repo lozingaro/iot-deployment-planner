@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from typing import List, Union, Tuple
 
-from zephyrus import Zephyrus
+from foehn import CommunicationLink, NonConsumableResource, ConsumableResource, \
+    Node
 
 
 class Thing(object):
@@ -184,66 +185,6 @@ class HardwareConfiguration(object):
                )
 
 
-class Node(object):
-    __name: str
-    __hardware_configuration: HardwareConfiguration
-    __latitude: float
-    __longitude: float
-    __installed_software: List[InstalledSoftware]
-    __vm_types: List[Tuple[str, float]]
-
-    def __init__(self, name: str,
-                 hardware: HardwareConfiguration,
-                 x: float = 0.000000,
-                 y: float = 0.000000,
-                 software: List[InstalledSoftware] = None,
-                 vm_types: List[Tuple[str, float]] = None):
-        """
-
-        :type name: str
-        :type software: List[InstalledSoftware]
-        :type hardware: HardwareConfiguration
-        :param name:
-        :param software:
-        :param hardware:
-        """
-        self.__name = name
-        self.__latitude = x
-        self.__longitude = y
-        self.__hardware_configuration = hardware
-        if software is None:
-            software = []
-        self.__installed_software = software
-        if vm_types is None:
-            vm_types = []
-        self.__vm_types = vm_types
-
-    def to_json_string(self):
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '{' \
-               '\"name\":\"%s\",' \
-               '\"software\":[%s],' \
-               '\"hardware\":{%s},' \
-               '\"x\":%.6f,' \
-               '\"y\":%.6f' \
-               '%s' \
-               '}' % (
-                   self.__name,
-                   ','.join(
-                       [s.to_json_string() for s in self.__installed_software]),
-                   self.__hardware_configuration.to_json_string(),
-                   self.__latitude,
-                   self.__longitude,
-                   ',\"vm_types\":[%s]' % (
-                       ','.join(['[\"%s\",%.1f]' % (vm[0], vm[1]) for vm in
-                                 self.__vm_types])) if len(
-                       self.__vm_types) else ''
-               )
-
-
 class QosProfile(object):
     __latency: Union[int, str]
     __bandwidth: float
@@ -357,29 +298,27 @@ class SoftwareRequirement(object):
         return '\"%s\"' % self.__name
 
 
-class CommunicationLink(object):
-    __from_node_name: str
-    __to_node_name: str
-    __latency: int
-    __bandwidth: Tuple[float, float]
-    __upload_bandwidth: float
-    __download_bandwidth: float
+class CloudNode(Node):
+    __hardware_configuration: HardwareConfiguration
+    __latitude: float
+    __longitude: float
+    __installed_software: List[InstalledSoftware]
+    __vm_types: List[Tuple[str, float]]
 
-    def __init__(self, from_node: str, to_node: str, latency: int,
-                 upload_bandwidth: float, download_bandwidth: float):
-        """
-
-        :param from_node:
-        :param to_node:
-        :param latency:
-        :param upload_bandwidth:
-        :param download_bandwidth:
-        """
-        self.__from_node_name = from_node
-        self.__to_node_name = to_node
-        self.__latency = latency
-        self.__upload_bandwidth = upload_bandwidth
-        self.__download_bandwidth = download_bandwidth
+    def __init__(self, name: str, hardware: HardwareConfiguration,
+                 x: float = 0.000000, y: float = 0.000000,
+                 software: List[InstalledSoftware] = None,
+                 vm_types: List[Tuple[str, float]] = None):
+        super().__init__(name)
+        self.__latitude = x
+        self.__longitude = y
+        self.__hardware_configuration = hardware
+        if software is None:
+            software = []
+        self.__installed_software = software
+        if vm_types is None:
+            vm_types = []
+        self.__vm_types = vm_types
 
     def to_json_string(self):
         """"
@@ -387,17 +326,62 @@ class CommunicationLink(object):
         :return: The valid JSON formatted string representation of this object
         """
         return '{' \
-               '\"from\":\"%s\",' \
-               '\"to\":\"%s\",' \
-               '\"latency\":%d,' \
-               '\"up\":%.1f,' \
-               '\"down\":%.1f' \
+               '\"name\":\"%s\",' \
+               '\"software\":[%s],' \
+               '\"hardware\":{%s},' \
+               '\"x\":%.6f,' \
+               '\"y\":%.6f' \
+               '%s' \
                '}' % (
-                   self.__from_node_name,
-                   self.__to_node_name,
-                   self.__latency,
-                   self.__upload_bandwidth,
-                   self.__download_bandwidth
+                   self._name,
+                   ','.join(
+                       [s.to_json_string() for s in self.__installed_software]),
+                   self.__hardware_configuration.to_json_string(),
+                   self.__latitude,
+                   self.__longitude,
+                   ',\"vm_types\":[%s]' % (
+                       ','.join(['[\"%s\",%.1f]' % (vm[0], vm[1]) for vm in
+                                 self.__vm_types])) if len(
+                       self.__vm_types) else ''
+               )
+
+
+class FogNode(Node):
+    __hardware_configuration: HardwareConfiguration
+    __latitude: float
+    __longitude: float
+    __installed_software: List[InstalledSoftware]
+
+    def __init__(self, name: str, hardware: HardwareConfiguration,
+                 x: float = 0.000000,
+                 y: float = 0.000000,
+                 software: List[InstalledSoftware] = None):
+        super().__init__(name)
+        self.__latitude = x
+        self.__longitude = y
+        self.__hardware_configuration = hardware
+        if software is None:
+            software = []
+        self.__installed_software = software
+
+    def to_json_string(self):
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"name\":\"%s\",' \
+               '\"software\":[%s],' \
+               '\"hardware\":{%s},' \
+               '\"x\":%.6f,' \
+               '\"y\":%.6f' \
+               '}' % (
+                   self._name,
+                   ','.join(
+                       [s.to_json_string() for s in self.__installed_software]),
+                   self.__hardware_configuration.to_json_string(),
+                   self.__latitude,
+                   self.__longitude
                )
 
 
@@ -447,8 +431,8 @@ class ApplicationComponent(object):
 
 
 class FogInfrastructure(object):
-    __cloud_nodes: List[Node]
-    __fog_nodes: List[Node]
+    __cloud_nodes: List[CloudNode]
+    __fog_nodes: List[FogNode]
     __communication_links: List[InfrastructureLink]
     __things: List[Thing]
 
@@ -493,54 +477,63 @@ class FogInfrastructure(object):
                )
 
 
+class Bandwidth(object):
+    upload: Union[str, int, float]
+    download: Union[str, int, float]
+
+    def __init__(self, upload: Union[str, int, float],
+                 download: Union[str, int, float]):
+        self.upload = upload
+        self.download = download
+
+
+class FogApplicationLink(CommunicationLink):
+    __latency: int
+    __bandwidth: Bandwidth
+
+    def __init__(self, from_node: Node, to_node: Node, latency: int,
+                 bandwidth: Bandwidth):
+        self.__latency = latency
+        self.__bandwidth = bandwidth
+        super().__init__(
+            from_node,
+            to_node,
+            resources=[
+                NonConsumableResource(name='latency', min_value=0,
+                                      max_value=self.__latency),
+                ConsumableResource(name='upload_bandwidth',
+                                   value=self.__bandwidth.upload),
+                ConsumableResource(name='download_bandwidth',
+                                   value=self.__bandwidth.download)
+            ]
+        )
+
+    def to_json_string(self):
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"from\":\"%s\",' \
+               '\"to\":\"%s\",' \
+               '\"latency\":%d,' \
+               '\"up\":%.1f,' \
+               '\"down\":%.1f' \
+               '}' % (
+                   self._from.get_name(),
+                   self._to.get_name(),
+                   self.__latency,
+                   self.__bandwidth.download,
+                   self.__bandwidth.upload
+               )
+
+
 class FogApplication(object):
     __components: List[ApplicationComponent]
-    __links: List[CommunicationLink]
-
-    class ApplicationLink(object):
-        __from_node: str
-        __to_node: str
-        __latency: int
-        __upload_bandwidth: float
-        __download_bandwidth: float
-
-        def __init__(self, from_node: str, to_node: str, latency: int,
-                     upload_bandwidth: float, download_bandwidth: float):
-            """
-
-            :param from_node:
-            :param to_node:
-            :param latency:
-            :param upload_bandwidth:
-            :param download_bandwidth:
-            """
-            self.__from_node = from_node
-            self.__to_node = to_node
-            self.__latency = latency
-            self.__upload_bandwidth = upload_bandwidth
-            self.__download_bandwidth = download_bandwidth
-
-        def to_json_string(self):
-            """"
-            Represent this object as a JSON string
-            :return: The valid JSON formatted string representation of this object
-            """
-            return '{' \
-                   '\"from\":\"%s\",' \
-                   '\"to\":\"%s\",' \
-                   '\"latency\":%d,' \
-                   '\"up\":%.1f,' \
-                   '\"down\":%.1f' \
-                   '}' % (
-                       self.__from_node,
-                       self.__to_node,
-                       self.__latency,
-                       self.__upload_bandwidth,
-                       self.__download_bandwidth
-                   )
+    __links: List[FogApplicationLink]
 
     def __init__(self, components: List[ApplicationComponent] = None,
-                 links: List[ApplicationLink] = None):
+                 links: List[FogApplicationLink] = None):
         if links is None:
             links = []
         self.__links = links
@@ -586,7 +579,7 @@ class FogTorch(object):
                       self.__application.to_json_string())
 
     @staticmethod
-    def from_dict(d: dict) -> Union[FogTorch, dict]:
+    def from_dict(d: dict) -> Union[FogTorch, str]:
         """
         Compose a new instance of a fogtorch obejct starting from a dict, it
         should be tipically used in combination with json formatted file reading
@@ -597,7 +590,7 @@ class FogTorch(object):
             return FogTorch(
                 infrastructure=FogInfrastructure(
                     cloud_nodes=[
-                        Node(
+                        CloudNode(
                             name=cn['name'],
                             hardware=HardwareConfiguration(
                                 cores=cn['hardware']['cores'],
@@ -621,7 +614,7 @@ class FogTorch(object):
                         ) for cn in d['infrastructure']['nodes']['cloud']
                     ],
                     fog_nodes=[
-                        Node(
+                        FogNode(
                             name=fn['name'],
                             hardware=HardwareConfiguration(
                                 cores=fn['hardware']['cores'],
@@ -708,21 +701,15 @@ class FogTorch(object):
                         ) for c in d['application']['components']
                     ],
                     links=[
-                        CommunicationLink(
-                            from_node=al['from'],
-                            to_node=al['to'],
-                            latency=al['latency'],
-                            upload_bandwidth=al['up'],
-                            download_bandwidth=al['down']
-                        ) for al in d['application']['links']
+                        FogApplicationLink(
+                            from_node=cl['from'],
+                            to_node=cl['to'],
+                            latency=cl['latency'],
+                            bandwidth=Bandwidth(float(cl['up']),
+                                                float(cl['down']))
+                        ) for cl in d['application']['links']
                     ]
                 )
             )
         except TypeError:
-            return {'code': 501, 'message': 'Not a FogTorch input!'}
-
-    def map_to_zephyrus(self) -> Zephyrus:
-        """
-        Map a FogTorch instance into a Zephyrus one
-        :return: A new Zephyrus instanced object
-        """
+            return 'Not a FogTorch input!'

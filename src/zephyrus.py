@@ -2,55 +2,7 @@ from __future__ import annotations
 
 from typing import List
 
-
-class Resource(object):
-    __name: str
-    __value: int
-
-    def __init__(self, name: str, value: int):
-        """
-        The object representation of a resource
-        :param name: The label for this object
-        :param value: The value of this peculiar resource
-        """
-        self.__name = name
-        self.__value = value
-
-    def __eq__(self, other):
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
-        return False
-
-    def __ne__(self, other):
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__name != other.get_name()
-
-    def to_json_string(self) -> str:
-        """
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '\"%s\":%s' % (
-            self.__name,
-            self.__value
-        )
-
-    def get_name(self) -> str:
-        """
-        Method to access private attribute
-        :return: The label associated with this obejct
-        """
-        return self.__name
+from foehn import Resource, ConsumableResource
 
 
 class Location(object):
@@ -433,8 +385,8 @@ class BindPreference(object):
 class MinimizationFunction(object):
     __value: str
 
-    TOTAL_COST = 'cost'  # TODO should this become a method returning the instance of the object with value 'cost'?
-    SUM_COMPONENTS = '(sum ?y in components: ?y)'  # TODO the same applies for this one
+    TOTAL_COST = 'cost'
+    SUM_COMPONENTS = '(sum ?y in components: ?y)'
 
     def __init__(self, value: str):
         self.__value = value
@@ -498,7 +450,8 @@ class Zephyrus(object):
             self.__locations.append(location)
         return self
 
-    def add_bind_preference(self, bind_preference: BindPreference) -> Zephyrus:
+    def add_bind_preference(self,
+                            bind_preference: BindPreference) -> Zephyrus:
         """
         Add a new bind preference to this Zephyrus instance
         :param bind_preference: The bind preference to be added
@@ -563,7 +516,8 @@ class Zephyrus(object):
                 name=name,
                 number=d['locations'][name]['num'],
                 resources=[
-                    Resource(
+                    # zephyrus input contains only consumable resources
+                    ConsumableResource(
                         res,
                         d['locations'][name]['resources'][res]
                     ) for res in d['locations'][name]['resources']
@@ -576,7 +530,8 @@ class Zephyrus(object):
                 Component(
                     name=str(name),
                     resources=[
-                        Resource(
+                        # zephyrus input contains only consumable resources
+                        ConsumableResource(
                             res,
                             d['components'][name]['resources'][res]
                         ) for res in d['components'][name]['resources']
