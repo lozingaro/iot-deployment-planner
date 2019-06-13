@@ -2,8 +2,37 @@ from __future__ import annotations
 
 from typing import List, Union, Tuple
 
-from foehn import CommunicationLink, NonConsumableResource, ConsumableResource, \
-    Node
+from foehn import NonConsumableResource, ConsumableResource
+
+
+class Node(object):
+    _name: str
+
+    def __init__(self, name: str):
+        self._name = name
+
+    def get_name(self):
+        return self._name
+
+
+class CommunicationLink(object):
+    _from: Node
+    _to: Node
+    _resources: List[ConsumableResource]
+
+    def __init__(self, from_node: Node, to_node: Node,
+                 resources: List[ConsumableResource]):
+        """
+        A communication link is a directed edge between two nodes,
+        with its associated set of resources, e.g. a link from node A to
+        node B is different from a link from node B to node A
+        :param from_node: The node where the communication starts
+        :param to_node: The arrival node of the communication
+        :param resources: The resources consumed by the communication
+        """
+        self._from = from_node
+        self._to = to_node
+        self._resources = resources
 
 
 class Thing(object):

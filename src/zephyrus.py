@@ -2,14 +2,143 @@ from __future__ import annotations
 
 from typing import List
 
-from foehn import Resource, ConsumableResource
+from foehn import FunctionalProvisioning, FunctionalRequirement, \
+    NonFunctionalRequirement, Value
+
+
+class Require(object):
+    __port: FunctionalRequirement
+    __number: int
+
+    def __init__(self, port: FunctionalRequirement, number: int = -1):
+        """
+        Provide (multi)ports
+        :param ports: List of provide components
+        :param number: Number associated to a provide port (-1 for infinite)
+        """
+        self.__port = port
+        self.__number = number
+
+    def __eq__(self, other) -> bool:
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__port.get_name() == other.get_port().get_name()
+        return False
+
+    def __ne__(self, other) -> bool:
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__port.get_name() != other.get_port().get_name()
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '\"%s\":%d' % (
+            self.__port.get_name(),
+            self.__number
+        )
+
+    def get_port(self):
+        """
+
+        :return:
+        """
+        return self.__port
+
+
+class Provide(object):
+    __number: int
+    __ports: List[FunctionalProvisioning]
+
+    def __init__(self, ports: List[FunctionalProvisioning], num: int = -1):
+        """
+        Provide (multi)ports
+        :param ports: List of provide components
+        :param num: Number associated to a provide port (-1 for infinite)
+        """
+        self.__number = num
+        self.__ports = ports
+
+    def add_port(self, port: FunctionalProvisioning) -> Provide:
+        """
+        Add a port to this provide object
+        :param port: The port to be added
+        :return: The provide instance with new port
+        """
+        if port not in self.__ports:
+            self.__ports.append(port)
+        return self
+
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{\"num\":%d,\"ports\":[%s]}' % (
+            self.__number,
+            ','.join([f'\"{p.get_name()}\"' for p in self.__ports])
+        )
+
+
+class Conflict(object):
+    __port: FunctionalRequirement
+
+    def __init__(self, port: FunctionalRequirement):
+        """
+
+        :param port:
+        """
+        self.__port = port
+
+    def __eq__(self, other) -> bool:
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self.__port.get_name() == other.get_port().get_name()
+        return False
+
+    def __ne__(self, other) -> bool:
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self.__port.get_name() != other.get_port().get_name()
+
+    def to_json_string(self):
+        """
+
+        :return:
+        """
+        return '\"%s\"' % self.__port.get_name()
+
+    def get_port(self):
+        """
+
+        :return:
+        """
+        return self.__port
 
 
 class Location(object):
     __name: str
     __number: int
-    __resources: List[Resource]
-    __cost: int  # TODO where do I put the converter to float?
+    __resources: List[NonFunctionalRequirement]
+    __cost: int
 
     def __init__(self, name: str, number: int = 1,
                  resources: List[Resource] = None,
@@ -77,143 +206,23 @@ class Location(object):
         return self.__name
 
 
-class Require(object):
-    __name: str
-    __value: int
-
-    def __init__(self, name: str, value: int = -1):
-        """
-        Require port (a -1 is used by the bind optimizer to add optional
-        bindings)
-        :param name: the label for this requirement
-        :param value: -1 indicates an optional value for the requirement
-        """
-        self.__name = name
-        self.__value = value
-
-    def __eq__(self, other):
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
-        return False
-
-    def __ne__(self, other):
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__name != other.get_name()
-
-    def to_json_string(self) -> str:
-        """
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '\"%s\":%s' % (
-            self.__name,
-            self.__value
-        )
-
-    def get_name(self) -> str:
-        """
-        Method to access private attribute
-        :return: The label associated with this obejct
-        """
-        return self.__name
-
-
-class Port(object):
-    __name: str
-
-    def __init__(self, name: str):
-        self.__name = name
-
-    def __eq__(self, other):
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
-        return False
-
-    def __ne__(self, other):
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__name != other.get_name()
-
-    def to_json_string(self) -> str:
-        """
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '\"%s\"' % self.__name
-
-    def get_name(self) -> str:
-        return self.__name
-
-
-class Provide(object):
-    __number: int
-    __ports: List[Port]
-
-    def __init__(self, ports: List[Port], num: int = -1):
-        """
-        Provide (multi)ports
-        :param ports: List of provide components
-        :param num: Number associated to a provide port (-1 for infinite)
-        """
-        self.__number = num
-        self.__ports = ports
-
-    def add_port(self, port: Port) -> object:
-        """
-        Add a port to this provide object
-        :param port: The port to be added
-        :return: The provide instance with new port
-        """
-        if port not in self.__ports:
-            self.__ports.append(port)
-        return self
-
-    def to_json_string(self) -> str:
-        """
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '{\"num\":%d,\"ports\":[%s]}' % (
-            self.__number,
-            ','.join([p.to_json_string() for p in self.__ports])
-        )
-
-
 class Component(object):
     __name: str
+    __resources: List[NonFunctionalRequirement]
     __provides: List[Provide]
     __requires: List[Require]
-    __conflicts: List[Port]
-    __resources: List[Resource]
+    __conflicts: List[Conflict]
 
-    def __init__(self, name: str, resources: List[Resource],
+    def __init__(self, name: str, resources: List[NonFunctionalRequirement],
                  provides: List[Provide] = None, requires: List[Require] = None,
-                 conflicts: List[Port] = None):
+                 conflicts: List[Conflict] = None):
         """
 
         :param name: The label for this component
         :param resources: Resources consumed by the component
         """
         self.__name = name
+        self.__resources = resources
         if provides is None:
             provides = []
         self.__provides = provides
@@ -223,7 +232,6 @@ class Component(object):
         if conflicts is None:
             conflicts = []
         self.__conflicts = conflicts
-        self.__resources = resources
 
     def __eq__(self, other) -> bool:
         """
@@ -263,7 +271,7 @@ class Component(object):
             self.__requires.append(require)
         return self
 
-    def add_conflict(self, conflict: Port) -> Component:
+    def add_conflict(self, conflict: Conflict) -> Component:
         """
         Add a conflict to this component
         :param conflict: The conflict label
@@ -273,7 +281,7 @@ class Component(object):
             self.__conflicts.append(conflict)
         return self
 
-    def add_resource(self, resource: Resource) -> Component:
+    def add_resource(self, resource: NonFunctionalRequirement) -> Component:
         """
 
         :param resource:
@@ -309,103 +317,22 @@ class Component(object):
         return self.__name
 
 
-class Option(object):
-    __value: str
-
+class Option(Value):
     RUN_ONLY_ZEPHYRUS: str = '--run-only-zephyrus'
     NO_SIMMETRY_BREAKING: str = '--no-simmetry-breaking'
     SOLVER_LEX_GECODE: str = '--solver lex-gecode'
 
-    def __init__(self, value: str):
-        """
 
-        :param value: The value for this option
-        """
-        self.__value = value
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__value == other.get_value()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__value != other.get_value()
-
-    def get_value(self) -> str:
-        """
-        Method to access private attribute
-        :return: The label associated with this obejct
-        """
-        return self.__value
-
-
-class BindPreference(object):
-    __value: str
-
+class BindPreference(Value):
     LOCAL: str = 'local'
 
-    def __init__(self, value: str):
-        """
 
-        :param value: The preference in string format
-        """
-        self.__value = value
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__value == other.get_value()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__value != other.get_value()
-
-    def get_value(self) -> str:
-        """
-        Method to access private attribute
-        :return: The label associated with this obejct
-        """
-        return self.__value
-
-
-class MinimizationFunction(object):
-    __value: str
-
+class MinimizationFunction(Value):
     TOTAL_COST = 'cost'
     SUM_COMPONENTS = '(sum ?y in components: ?y)'
 
-    def __init__(self, value: str):
-        self.__value = value
 
-    def get_value(self) -> str:
-        """
-        Method to access private attribute
-        :return: The label associated with this obejct
-        """
-        return self.__value
-
-
+# TODO from dict need to be fixed
 class Zephyrus(object):
     __components: List[Component]
     __locations: List[Location]

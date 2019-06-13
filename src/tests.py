@@ -10,7 +10,8 @@ from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
 from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
     MinimizationFunction, Port, Provide, Require, Option, BindPreference
 
-base_project_path = '/Users/zingaro/Developer/python/foehn'
+base_project_path = '/home/spz/Developer/foehn'
+# base_project_path = '/Users/zingaro/Developer/python/foehn'
 fogtorch_input_path = base_project_path + '/data/fogtorch_input.json'
 fogtorch_test_path = base_project_path + '/test/fogtorch_input.json'
 zephyrus_input_path = base_project_path + '/data/zephyrus_input.json'
@@ -276,7 +277,7 @@ class TestZephyrus(unittest.TestCase):
             ],
             requires=[Require(name='storage', value=1),
                       Require(name='controller', value=1)],
-            conflicts=['cl2', 'cl3']
+            conflicts=[Port(name='cl2'), Port(name='cl3')]
         )
         component_cl2 = Component(
             name='CL2',
@@ -288,7 +289,7 @@ class TestZephyrus(unittest.TestCase):
             ],
             requires=[Require(name='storage', value=1),
                       Require(name='controller', value=1)],
-            conflicts=['cl1', 'cl3']
+            conflicts=[Port(name='cl1'), Port(name='cl3')]
         )
         zephyrus = Zephyrus(
             locations=[location_cl1, location_cl2],
