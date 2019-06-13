@@ -1,14 +1,15 @@
 import json
 import unittest
 
-from foehn import NonConsumableResource
+from foehn import ProvideNonConsumableResource, RequireNonConsumableResource
 from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
     ApplicationComponent, Node, InstalledSoftware, HardwareConfiguration, \
     InfrastructureLink, LinkRequirement, QosProfile, Thing, SoftwareRequirement, \
     HardwareRequirement, ThingRequirement, \
     FogApplicationLink, FogNode, CloudNode, Bandwidth
 from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
-    MinimizationFunction, Port, Provide, Require, Option, BindPreference
+    MinimizationFunction, Port, Provide, Require, Option, BindPreference, \
+    Conflict
 
 base_project_path = '/home/spz/Developer/foehn'
 # base_project_path = '/Users/zingaro/Developer/python/foehn'
@@ -257,39 +258,63 @@ class TestZephyrus(unittest.TestCase):
     def test_to_json_string(self):
         location_cl1 = Location(
             name='LOC_CL1', number=1,
-            resources=[NonConsumableResource('LT', min_value=0, max_value=5000),
-                       ConsumableResource('DDTR', 100)],
+            resources=[
+                ProvideNonConsumableResource(
+                    name='LT',
+                    max_value=5000,
+                    step=1500,
+                    number=10
+                ),
+                ConsumableResource(name='DDTR', value=100)
+            ],
             cost=0
         )
         location_cl2 = Location(
             name='LOC_CL2', number=1,
-            resources=[NonConsumableResource('LT', min_value=0, max_value=100),
-                       ConsumableResource('DDTR', 100)],
+            resources=[
+                ProvideNonConsumableResource(
+                    name='LT',
+                    max_value=100,
+                    step=25,
+                    number=10
+                ),
+                ConsumableResource(name='DDTR', value=100)
+            ],
             cost=0
         )
         component_cl1 = Component(
             name='CL1',
-            resources=[NonConsumableResource('LT', min_value=0, max_value=5000),
-                       ConsumableResource('DDTR', 100)],
+            resources=[
+                RequireNonConsumableResource(name='LT', value=5000),
+                ConsumableResource(name='DDTR', value=100)
+            ],
             provides=[
                 Provide(ports=[Port('cl1_a'), Port('cl1_b')]),
                 Provide(ports=[Port('cl1_c'), Port('cl1_d')]),
             ],
-            requires=[Require(name='storage', value=1),
-                      Require(name='controller', value=1)],
-            conflicts=[Port(name='cl2'), Port(name='cl3')]
+            requires=[Require(Port(name='storage'), number=1),
+                      Require(Port(name='controller'), number=1)],
+            conflicts=[
+                Conflict(port=Port(name='cl2')),
+                Conflict(port=Port(name='cl3'))
+            ]
         )
         component_cl2 = Component(
             name='CL2',
-            resources=[NonConsumableResource('LT', min_value=0, max_value=100),
-                       ConsumableResource('DDTR', 100)],
+            resources=[
+                RequireNonConsumableResource(name='LT', value=100),
+                ConsumableResource(name='DDTR', value=100)
+            ],
             provides=[
                 Provide(ports=[Port('cl2_a'), Port('cl2_b')]),
                 Provide(ports=[Port('cl2_c'), Port('cl2_d')]),
             ],
-            requires=[Require(name='storage', value=1),
-                      Require(name='controller', value=1)],
-            conflicts=[Port(name='cl1'), Port(name='cl3')]
+            requires=[Require(Port(name='storage'), number=1),
+                      Require(Port(name='controller'), number=1)],
+            conflicts=[
+                Conflict(port=Port(name='cl1')),
+                Conflict(port=Port(name='cl3'))
+            ]
         )
         zephyrus = Zephyrus(
             locations=[location_cl1, location_cl2],

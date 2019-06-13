@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import List, Union, Tuple
 
-from foehn import NonConsumableResource, ConsumableResource
+from foehn import ProvideNonConsumableResource, ConsumableResource
 
 
 class Node(object):
@@ -528,8 +528,8 @@ class FogApplicationLink(CommunicationLink):
             from_node,
             to_node,
             resources=[
-                NonConsumableResource(name='latency', min_value=0,
-                                      max_value=self.__latency),
+                ProvideNonConsumableResource(name='latency', min_value=0,
+                                             max_value=self.__latency),
                 ConsumableResource(name='upload_bandwidth',
                                    value=self.__bandwidth.upload),
                 ConsumableResource(name='download_bandwidth',

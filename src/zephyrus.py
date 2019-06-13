@@ -1,19 +1,19 @@
 from __future__ import annotations
 
-from typing import List
+from typing import List, Union
 
-from foehn import FunctionalProvisioning, FunctionalRequirement, \
-    NonFunctionalRequirement, Value
+from foehn import Port, Value, ConsumableResource, ProvideNonConsumableResource, \
+    RequireNonConsumableResource
 
 
 class Require(object):
-    __port: FunctionalRequirement
+    __port: Port
     __number: int
 
-    def __init__(self, port: FunctionalRequirement, number: int = -1):
+    def __init__(self, port: Port, number: int = -1):
         """
         Provide (multi)ports
-        :param ports: List of provide components
+        :param port: provide port component
         :param number: Number associated to a provide port (-1 for infinite)
         """
         self.__port = port
@@ -58,9 +58,9 @@ class Require(object):
 
 class Provide(object):
     __number: int
-    __ports: List[FunctionalProvisioning]
+    __ports: List[Port]
 
-    def __init__(self, ports: List[FunctionalProvisioning], num: int = -1):
+    def __init__(self, ports: List[Port], num: int = -1):
         """
         Provide (multi)ports
         :param ports: List of provide components
@@ -69,7 +69,7 @@ class Provide(object):
         self.__number = num
         self.__ports = ports
 
-    def add_port(self, port: FunctionalProvisioning) -> Provide:
+    def add_port(self, port: Port) -> Provide:
         """
         Add a port to this provide object
         :param port: The port to be added
@@ -91,9 +91,9 @@ class Provide(object):
 
 
 class Conflict(object):
-    __port: FunctionalRequirement
+    __port: Port
 
-    def __init__(self, port: FunctionalRequirement):
+    def __init__(self, port: Port):
         """
 
         :param port:
@@ -137,11 +137,13 @@ class Conflict(object):
 class Location(object):
     __name: str
     __number: int
-    __resources: List[NonFunctionalRequirement]
+    __resources: List[Union[ConsumableResource, ProvideNonConsumableResource]]
     __cost: int
 
     def __init__(self, name: str, number: int = 1,
-                 resources: List[Resource] = None,
+                 resources: List[
+                     Union[
+                         ConsumableResource, ProvideNonConsumableResource]] = None,
                  cost: int = 0):
         """
         The Location object representasion
@@ -176,7 +178,8 @@ class Location(object):
         """
         return self.__name != other.get_name()
 
-    def add_resource(self, resource: Resource) -> object:
+    def add_resource(self, resource: Union[ConsumableResource,
+                                           ProvideNonConsumableResource]) -> object:
         """
         Add a resource to this location if not present
         :param resource:
@@ -208,13 +211,15 @@ class Location(object):
 
 class Component(object):
     __name: str
-    __resources: List[NonFunctionalRequirement]
+    __resources: List[Union[ConsumableResource, RequireNonConsumableResource]]
     __provides: List[Provide]
     __requires: List[Require]
     __conflicts: List[Conflict]
 
-    def __init__(self, name: str, resources: List[NonFunctionalRequirement],
-                 provides: List[Provide] = None, requires: List[Require] = None,
+    def __init__(self, name: str, resources: List[Union[
+        ConsumableResource,
+        RequireNonConsumableResource]], provides: List[Provide] = None,
+                 requires: List[Require] = None,
                  conflicts: List[Conflict] = None):
         """
 
@@ -281,7 +286,9 @@ class Component(object):
             self.__conflicts.append(conflict)
         return self
 
-    def add_resource(self, resource: NonFunctionalRequirement) -> Component:
+    def add_resource(self, resource: Union[ConsumableResource,
+                                           RequireNonConsumableResource]
+                     ) -> Component:
         """
 
         :param resource:
@@ -306,7 +313,8 @@ class Component(object):
                    ','.join([p.to_json_string() for p in self.__provides]),
                    ','.join([req.to_json_string() for req in self.__requires]),
                    ','.join([c.to_json_string() for c in self.__conflicts]),
-                   ','.join([res.to_json_string() for res in self.__resources])
+                   ','.join([res.to_json_string() for res in
+                             self.__resources])
                )
 
     def get_name(self) -> str:
@@ -332,7 +340,6 @@ class MinimizationFunction(Value):
     SUM_COMPONENTS = '(sum ?y in components: ?y)'
 
 
-# TODO from dict need to be fixed
 class Zephyrus(object):
     __components: List[Component]
     __locations: List[Location]
@@ -480,8 +487,8 @@ class Zephyrus(object):
                             num=d['components'][name]['provides'][p]['num']
                         ) for p in range(len(d['components'][name]['provides']))
                     ] if 'provides' in d['components'][name] else [],
-                    requires=[Require(name=req,
-                                      value=d['components'][name]['requires'][
+                    requires=[Require(port=Port(name=req),
+                                      number=d['components'][name]['requires'][
                                           req]) for req in
                               d['components'][name][
                                   'requires']] if 'requires' in d['components'][
