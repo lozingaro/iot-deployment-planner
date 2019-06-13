@@ -153,6 +153,13 @@ class Port(object):
         """
         return self.__name != other.get_name()
 
+    def to_json_string(self) -> str:
+        """
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '\"%s\"' % self.__name
+
     def get_name(self) -> str:
         return self.__name
 
@@ -187,7 +194,7 @@ class Provide(object):
         """
         return '{\"num\":%d,\"ports\":[%s]}' % (
             self.__number,
-            ','.join(['\"%s\"' % p.get_name() for p in self.__ports])
+            ','.join([p.to_json_string() for p in self.__ports])
         )
 
 
@@ -195,12 +202,12 @@ class Component(object):
     __name: str
     __provides: List[Provide]
     __requires: List[Require]
-    __conflicts: List[str]
+    __conflicts: List[Port]
     __resources: List[Resource]
 
     def __init__(self, name: str, resources: List[Resource],
                  provides: List[Provide] = None, requires: List[Require] = None,
-                 conflicts: List[str] = None):
+                 conflicts: List[Port] = None):
         """
 
         :param name: The label for this component
@@ -218,7 +225,7 @@ class Component(object):
         self.__conflicts = conflicts
         self.__resources = resources
 
-    def __eq__(self, other):
+    def __eq__(self, other) -> bool:
         """
         Override the default Equals behavior
         :param other: The object to compare
@@ -228,7 +235,7 @@ class Component(object):
             return self.__name == other.get_name()
         return False
 
-    def __ne__(self, other):
+    def __ne__(self, other) -> bool:
         """
         Override the default Unequal behavior
         :param other: The object to compare
@@ -237,7 +244,7 @@ class Component(object):
         """
         return self.__name != other.get_name()
 
-    def add_provide(self, provide: Provide) -> object:
+    def add_provide(self, provide: Provide) -> Component:
         """
         Add a provide to this component
         :param provide: The provide object
@@ -246,7 +253,7 @@ class Component(object):
         self.__provides.append(provide)
         return self
 
-    def add_require(self, require: Require) -> object:
+    def add_require(self, require: Require) -> Component:
         """
         Add a requirement to this component
         :param require: The require object
@@ -256,7 +263,7 @@ class Component(object):
             self.__requires.append(require)
         return self
 
-    def add_conflict(self, conflict: str) -> object:
+    def add_conflict(self, conflict: Port) -> Component:
         """
         Add a conflict to this component
         :param conflict: The conflict label
@@ -266,7 +273,7 @@ class Component(object):
             self.__conflicts.append(conflict)
         return self
 
-    def add_resource(self, resource: Resource) -> object:
+    def add_resource(self, resource: Resource) -> Component:
         """
 
         :param resource:
@@ -290,7 +297,7 @@ class Component(object):
                    self.__name,
                    ','.join([p.to_json_string() for p in self.__provides]),
                    ','.join([req.to_json_string() for req in self.__requires]),
-                   ','.join(['\"%s\"' % c for c in self.__conflicts]),
+                   ','.join([c.to_json_string() for c in self.__conflicts]),
                    ','.join([res.to_json_string() for res in self.__resources])
                )
 
