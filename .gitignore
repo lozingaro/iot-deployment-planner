@@ -47,8 +47,6 @@
 
 # User-specific stuff
 .idea/**/workspace.xml
-.idea/**/shelf
-
 # Generated files
 # Sensitive or high-churn files
 # Gradle

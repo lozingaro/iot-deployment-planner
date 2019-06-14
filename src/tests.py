@@ -1,15 +1,14 @@
 import json
 import unittest
 
-from foehn import ProvideNonConsumableResource, RequireNonConsumableResource
 from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
     ApplicationComponent, Node, InstalledSoftware, HardwareConfiguration, \
-    InfrastructureLink, LinkRequirement, QosProfile, Thing, SoftwareRequirement, \
-    HardwareRequirement, ThingRequirement, \
+    InfrastructureLink, LinkRequirement, QosProfile, Thing, ThingRequirement, \
     FogApplicationLink, FogNode, CloudNode, Bandwidth
 from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
     MinimizationFunction, Port, Provide, Require, Option, BindPreference, \
-    Conflict
+    Conflict, NonConsumableResourceProvide, NonConsumableResourceRequire, \
+    ConsumableResourceRequire
 
 base_project_path = '/home/spz/Developer/foehn'
 # base_project_path = '/Users/zingaro/Developer/python/foehn'
@@ -189,11 +188,12 @@ class TestFogTorch(unittest.TestCase):
                     ApplicationComponent(
                         name='IoTController',
                         software=[
-                            SoftwareRequirement(name='linux')
+                            Port(name='linux')
                         ],
                         hardware=[
-                            HardwareRequirement(name='vm_type', value='tiny'),
-                            HardwareRequirement(name='cost', value=0.0)
+                            NonConsumableResourceRequire(name='vm_type',
+                                                         value='tiny'),
+                            ConsumableResourceRequire(name='cost', value=0.0)
                         ],
                         things=[
                             ThingRequirement(
@@ -239,17 +239,18 @@ class TestFogTorch(unittest.TestCase):
                 ]
             )
         )
-        j = fogtorch.to_json_string()
+        _ = fogtorch.to_json_string()
         # print(j)
-        with open('../test/fogtorch_input.json', 'w') as outfile:
-            json.dump(json.loads(j), outfile)
+        # with open(fogtorch_test_path, 'w') as outfile:
+        #    json.dump(json.loads(j), outfile)
 
     # @unittest.skip
     def test_from_dict(self):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
-        # print(ft.to_json_string())
+        with open(zephyrus_test_path, 'w') as outfile:
+            json.dump(json.loads(ft.to_json_string()), outfile)
 
 
 class TestZephyrus(unittest.TestCase):
@@ -259,10 +260,9 @@ class TestZephyrus(unittest.TestCase):
         location_cl1 = Location(
             name='LOC_CL1', number=1,
             resources=[
-                ProvideNonConsumableResource(
+                NonConsumableResourceProvide(
                     name='LT',
-                    max_value=5000,
-                    step=1500,
+                    values=['high'],
                     number=10
                 ),
                 ConsumableResource(name='DDTR', value=100)
@@ -272,10 +272,9 @@ class TestZephyrus(unittest.TestCase):
         location_cl2 = Location(
             name='LOC_CL2', number=1,
             resources=[
-                ProvideNonConsumableResource(
+                NonConsumableResourceProvide(
                     name='LT',
-                    max_value=100,
-                    step=25,
+                    values=['medium', 'high'],
                     number=10
                 ),
                 ConsumableResource(name='DDTR', value=100)
@@ -285,7 +284,7 @@ class TestZephyrus(unittest.TestCase):
         component_cl1 = Component(
             name='CL1',
             resources=[
-                RequireNonConsumableResource(name='LT', value=5000),
+                NonConsumableResourceRequire(name='LT', value='high'),
                 ConsumableResource(name='DDTR', value=100)
             ],
             provides=[
@@ -302,7 +301,7 @@ class TestZephyrus(unittest.TestCase):
         component_cl2 = Component(
             name='CL2',
             resources=[
-                RequireNonConsumableResource(name='LT', value=100),
+                NonConsumableResourceRequire(name='LT', value='medium'),
                 ConsumableResource(name='DDTR', value=100)
             ],
             provides=[
@@ -336,8 +335,10 @@ class TestZephyrus(unittest.TestCase):
                 BindPreference(BindPreference.LOCAL)
             ]
         )
-        with open(zephyrus_test_path, 'w') as outfile:
-            json.dump(json.loads(zephyrus.to_json_string()), outfile)
+        _ = zephyrus.to_json_string()
+        # print(j)
+        # with open(zephyrus_test_path, 'w') as outfile:
+        #     json.dump(json.loads(j), outfile)
 
     # @unittest.skip
     def test_from_dict(self):
