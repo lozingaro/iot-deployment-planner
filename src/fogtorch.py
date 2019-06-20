@@ -76,6 +76,39 @@ class Thing(object):
                )
 
 
+class QosProfile(object):
+    __latency: Union[int, str]
+    __bandwidth: float
+
+    def __init__(self, latency: Union[int, str], bandwidth: float):
+        """
+        A Quality of Service profile defines minimum latency and bandwitdh
+        available for a specific service
+        :param latency: The connection link medium latency
+        :param bandwidth: The connection link data transer rate
+        """
+        self.__latency = latency
+        self.__bandwidth = bandwidth
+
+    def to_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        if isinstance(self.__latency, int):
+            return '\"latency\":%d,' \
+                   '\"bandwidth\":%.1f' % (
+                       self.__latency,
+                       self.__bandwidth
+                   )
+        else:
+            return '\"latency\":\"%s\",' \
+                   '\"bandwidth\":%.1f' % (
+                       self.__latency,
+                       self.__bandwidth
+                   )
+
+
 class LinkRequirement(object):
     __qos_profile: QosProfile
     __percentage: float
@@ -213,85 +246,6 @@ class HardwareConfiguration(object):
                    self.__ram_cost,
                    self.__storage,
                    self.__storage_cost
-               )
-
-
-class QosProfile(object):
-    __latency: NonConsumableResourceRequire
-    __bandwidth: ConsumableResourceRequire
-
-    def __init__(self, latency: Union[int, str], bandwidth: float):
-        """
-        A Quality of Service profile defines minimum latency and bandwitdh
-        available for a specific service
-        :param latency: The connection link medium latency
-        :param bandwidth: The connection link data transer rate
-        """
-        self.__latency = NonConsumableResourceRequire(
-            name='latency',
-            value=latency
-        )
-        self.__bandwidth = ConsumableResourceRequire(
-            name='bandwidth',
-            value=bandwidth
-        )
-
-    def to_json_string(self) -> str:
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '%s,%s' % (
-            self.__latency.to_json_string(),
-            self.__bandwidth.to_json_string()
-        )
-
-
-class ThingComponent(Component):
-    __name: str
-    __qos_profile_to: QosProfile
-    __qos_profile_from: QosProfile
-    __invokes: ConsumableResourceRequire
-
-    def __init__(self, name: str, qos_profile_to: QosProfile,
-                 qos_profile_from: QosProfile, invokes: int = 0):
-        """
-        The object representation of a thing requirement
-        :param name: The name for this requirement (must be univoque)
-        :param qos_profile_to: The upload QoS profile
-        :param qos_profile_from: The download QoS profile
-        :param invokes: The number of invocations per day
-        """
-
-        self.__name = name
-        self.__qos_profile_to = qos_profile_to
-        self.__qos_profile_from = qos_profile_from
-        self.__invokes = ConsumableResourceRequire(
-            name='invokes',
-            value=invokes
-        )
-        super().__init__(
-            name=name,
-            resources=[self.__invokes],
-            provides=[FunctionalProvide(ports=[Port(name=self.__name)], num=1)],
-            requires=[FunctionalRequire()],
-            conflicts=[]
-        )
-
-    def get_json_string(self) -> str:
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '{' \
-               '\"name\":\"%s\",' \
-               '\"qos\":{\"to\":{%s},\"from\":{%s}},' \
-               '\"invokes\":%d' \
-               '}' % (
-                   self.__name,
-                   self.__qos_profile_to.to_json_string(),
-                   self.__qos_profile_from.to_json_string(),
-                   self.__invokes
                )
 
 
@@ -477,6 +431,96 @@ class FogApplicationLink(CommunicationLink):
                    self.__latency,
                    self.__bandwidth.download,
                    self.__bandwidth.upload
+               )
+
+
+class LinkComponent(Component):
+    __port: Port
+    __resources: List[Union[ConsumableResourceRequire,
+                            NonConsumableResourceRequire]]
+
+    def __init__(self, name: str,
+                 to_latency: Union[int, str],
+                 from_latency: Union[int, str],
+                 to_bandwidth: float,
+                 from_bandwidth: float):
+        self.__port = Port(name=self.__name)
+        self.__resources = [
+            NonConsumableResourceRequire(
+                name='to_latency',
+                value=to_latency
+            ),
+            ConsumableResourceRequire(
+                name='to_bandwidth',
+                value=to_bandwidth
+            ),
+            NonConsumableResourceRequire(
+                name='from_latency',
+                value=from_latency
+            ),
+            ConsumableResourceRequire(
+                name='from_bandwidth',
+                value=from_bandwidth
+            )
+        ]
+        super().__init__(
+            name=name,
+            resources=self.__resources,
+            provides=[FunctionalProvide(ports=[self.__port], num=1)]
+        )
+
+    def get_port(self):
+        return self.__port
+
+    def get_resources(self):
+        return self.__resources
+
+
+class ThingComponent(Component):
+    __name: str
+    __link: LinkComponent
+    __resources: List[ConsumableResourceRequire]
+    __port: Port
+
+    def __init__(self, name: str, link: LinkComponent, invokes: int = 0):
+        self.__name = name
+        self.__link = link
+        self.__resources = [
+            ConsumableResourceRequire(
+                name='invokes',
+                value=invokes
+            )
+        ]
+        self.__port = Port(name=self.__name)
+        super().__init__(
+            name=name,
+            resources=self.__resources,
+            provides=[FunctionalProvide(ports=[self.__port], num=1)],
+            requires=[FunctionalRequire(port=self.__link.get_port(), num=1)]
+        )
+
+    def get_json_string(self) -> str:
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"name\":\"%s\",' \
+               '\"qos\":{\"to\":{' \
+               '\"latency\":%s,' \
+               '\"bandwidth\":%s' \
+               '},\"from\":{' \
+               '\"latency\":%s,' \
+               '\"bandwidth\":%s' \
+               '}},' \
+               '\"invokes\":%d' \
+               '}' % (
+                   self.__name,
+                   self.__link.get_resources()[0].get_value(),
+                   self.__link.get_resources()[1].get_value(),
+                   self.__link.get_resources()[2].get_value(),
+                   self.__link.get_resources()[3].get_value(),
+                   self.__resources[0].get_value()
                )
 
 
@@ -702,13 +746,13 @@ class FogTorch(object):
                         things=[
                             ThingComponent(
                                 name=tr['name'],
-                                qos_profile_from=QosProfile(
-                                    latency=tr['qos']['from']['latency'],
-                                    bandwidth=tr['qos']['from']['bandwidth']
-                                ),
-                                qos_profile_to=QosProfile(
-                                    latency=tr['qos']['to']['latency'],
-                                    bandwidth=tr['qos']['to']['bandwidth']
+                                link=LinkComponent(
+                                    name=f"{tr['name']}_link",
+                                    to_latency=tr['qos']['to']['latency'],
+                                    from_latency=tr['qos']['from']['latency'],
+                                    to_bandwidth=tr['qos']['to']['bandwidth'],
+                                    from_bandwidth=tr['qos']['from'][
+                                        'bandwidth']
                                 ),
                                 invokes=tr['invokes']
                             ) for tr in c['things']
