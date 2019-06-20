@@ -3,7 +3,8 @@ from __future__ import annotations
 from typing import List, Union, Tuple
 
 from zephyrus import NonConsumableResourceProvide, ConsumableResource, Port, \
-    NonConsumableResourceRequire, ConsumableResourceProvide
+    NonConsumableResourceRequire, ConsumableResourceProvide, Zephyrus, \
+    Component, ConsumableResourceRequire, FunctionalProvide, FunctionalRequire
 
 
 class Node(object):
@@ -216,8 +217,8 @@ class HardwareConfiguration(object):
 
 
 class QosProfile(object):
-    __latency: Union[int, str]
-    __bandwidth: float
+    __latency: NonConsumableResourceRequire
+    __bandwidth: ConsumableResourceRequire
 
     def __init__(self, latency: Union[int, str], bandwidth: float):
         """
@@ -226,33 +227,31 @@ class QosProfile(object):
         :param latency: The connection link medium latency
         :param bandwidth: The connection link data transer rate
         """
-        self.__latency = latency
-        self.__bandwidth = bandwidth
+        self.__latency = NonConsumableResourceRequire(
+            name='latency',
+            value=latency
+        )
+        self.__bandwidth = ConsumableResourceRequire(
+            name='bandwidth',
+            value=bandwidth
+        )
 
     def to_json_string(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        if isinstance(self.__latency, int):
-            return '\"latency\":%d,' \
-                   '\"bandwidth\":%.1f' % (
-                       self.__latency,
-                       self.__bandwidth
-                   )
-        else:
-            return '\"latency\":\"%s\",' \
-                   '\"bandwidth\":%.1f' % (
-                       self.__latency,
-                       self.__bandwidth
-                   )
+        return '%s,%s' % (
+            self.__latency.to_json_string(),
+            self.__bandwidth.to_json_string()
+        )
 
 
-class ThingRequirement(object):
+class ThingComponent(Component):
     __name: str
     __qos_profile_to: QosProfile
     __qos_profile_from: QosProfile
-    __invokes: int
+    __invokes: ConsumableResourceRequire
 
     def __init__(self, name: str, qos_profile_to: QosProfile,
                  qos_profile_from: QosProfile, invokes: int = 0):
@@ -263,10 +262,21 @@ class ThingRequirement(object):
         :param qos_profile_from: The download QoS profile
         :param invokes: The number of invocations per day
         """
+
         self.__name = name
         self.__qos_profile_to = qos_profile_to
         self.__qos_profile_from = qos_profile_from
-        self.__invokes = invokes
+        self.__invokes = ConsumableResourceRequire(
+            name='invokes',
+            value=invokes
+        )
+        super().__init__(
+            name=name,
+            resources=[self.__invokes],
+            provides=[FunctionalProvide(ports=[Port(name=self.__name)], num=1)],
+            requires=[FunctionalRequire()],
+            conflicts=[]
+        )
 
     def get_json_string(self) -> str:
         """"
@@ -470,16 +480,17 @@ class FogApplicationLink(CommunicationLink):
                )
 
 
-class ApplicationComponent(object):
+class FogComponent(Component):
     __name: str
     __software: List[Port]
-    __hardware: List[Union[ConsumableResource, NonConsumableResourceRequire]]
-    __things: List[ThingRequirement]
+    __hardware: List[
+        Union[ConsumableResourceRequire, NonConsumableResourceRequire]]
+    __things: List[ThingComponent]
 
     def __init__(self, name: str, software: List[Port] = None,
                  hardware: List[Union[ConsumableResource,
                                       NonConsumableResourceRequire]] = None,
-                 things: List[ThingRequirement] = None):
+                 things: List[ThingComponent] = None):
         """
 
         :param name:
@@ -497,6 +508,19 @@ class ApplicationComponent(object):
         if things is None:
             things = []
         self.__things = things
+        super().__init__(
+            name=name,
+            resources=self.__hardware,
+            provides=[FunctionalProvide(ports=[Port(name=self.__name)], num=1)],
+            requires=[
+                         FunctionalRequire(port=s, num=1) for s in
+                         self.__software
+                     ] + [
+                         FunctionalRequire(port=Port(name=t.get_name()), num=1)
+                         for t in self.__things
+                     ],
+            conflicts=[]
+        )
 
     def to_json_string(self) -> str:
         """"
@@ -517,10 +541,10 @@ class ApplicationComponent(object):
 
 
 class FogApplication(object):
-    __components: List[ApplicationComponent]
+    __components: List[FogComponent]
     __links: List[FogApplicationLink]
 
-    def __init__(self, components: List[ApplicationComponent] = None,
+    def __init__(self, components: List[FogComponent] = None,
                  links: List[FogApplicationLink] = None):
         if links is None:
             links = []
@@ -658,7 +682,7 @@ class FogTorch(object):
             ),
             application=FogApplication(
                 components=[
-                    ApplicationComponent(
+                    FogComponent(
                         name=c['name'],
                         software=[
                             Port(
@@ -676,7 +700,7 @@ class FogTorch(object):
                             )
                         ],
                         things=[
-                            ThingRequirement(
+                            ThingComponent(
                                 name=tr['name'],
                                 qos_profile_from=QosProfile(
                                     latency=tr['qos']['from']['latency'],
@@ -701,4 +725,20 @@ class FogTorch(object):
                     ) for cl in d['application']['links']
                 ]
             )
+        )
+
+    @staticmethod
+    def to_zephyrus(d: dict) -> Zephyrus:
+        """
+        Compose a new instance of a Zephyrus obejct starting from a dict, it
+        should be tipically used in combination with json formatted file reading
+        :param d: the dictionary (e.g. using json.loads(filepath)
+        :return: a new Zephyrus instanced object
+        """
+        return Zephyrus(
+            locations=[],
+            specification=[],
+            components=[],
+            options=[],
+            bind_preferences=[]
         )

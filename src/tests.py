@@ -2,13 +2,14 @@ import json
 import unittest
 
 from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
-    ApplicationComponent, Node, InstalledSoftware, HardwareConfiguration, \
-    InfrastructureLink, LinkRequirement, QosProfile, Thing, ThingRequirement, \
+    FogComponent, Node, InstalledSoftware, HardwareConfiguration, \
+    InfrastructureLink, LinkRequirement, QosProfile, Thing, ThingComponent, \
     FogApplicationLink, FogNode, CloudNode, Bandwidth
 from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
-    MinimizationFunction, Port, Provide, Require, Option, BindPreference, \
+    Instructions, FunctionalProvide, FunctionalRequire, Option, \
+    BindPreference, \
     Conflict, NonConsumableResourceProvide, NonConsumableResourceRequire, \
-    ConsumableResourceRequire
+    ConsumableResourceRequire, Port
 
 base_project_path = '/home/spz/Developer/foehn'
 # base_project_path = '/Users/zingaro/Developer/python/foehn'
@@ -185,7 +186,7 @@ class TestFogTorch(unittest.TestCase):
             ),
             application=FogApplication(
                 components=[
-                    ApplicationComponent(
+                    FogComponent(
                         name='IoTController',
                         software=[
                             Port(name='linux')
@@ -196,7 +197,7 @@ class TestFogTorch(unittest.TestCase):
                             ConsumableResourceRequire(name='cost', value=0.0)
                         ],
                         things=[
-                            ThingRequirement(
+                            ThingComponent(
                                 name='fire_sensor_1',
                                 qos_profile_to=QosProfile(
                                     latency=100,
@@ -208,7 +209,7 @@ class TestFogTorch(unittest.TestCase):
                                 ),
                                 invokes=43200
                             ),
-                            ThingRequirement(
+                            ThingComponent(
                                 name='lights_control_1',
                                 qos_profile_to=QosProfile(
                                     latency=200,
@@ -249,8 +250,14 @@ class TestFogTorch(unittest.TestCase):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
+
+    # @unittest.skip
+    def test_to_zephyrus(self):
+        with open(fogtorch_input_path, 'r') as infile:
+            ft = FogTorch.from_dict(json.loads(infile.read()))
+        z = ft.to_zephyrus()
         with open(zephyrus_test_path, 'w') as outfile:
-            json.dump(json.loads(ft.to_json_string()), outfile)
+            json.dump(json.loads(z.to_json_string()), outfile)
 
 
 class TestZephyrus(unittest.TestCase):
@@ -288,11 +295,11 @@ class TestZephyrus(unittest.TestCase):
                 ConsumableResource(name='DDTR', value=100)
             ],
             provides=[
-                Provide(ports=[Port('cl1_a'), Port('cl1_b')]),
-                Provide(ports=[Port('cl1_c'), Port('cl1_d')]),
+                FunctionalProvide(ports=[Port('cl1_a'), Port('cl1_b')]),
+                FunctionalProvide(ports=[Port('cl1_c'), Port('cl1_d')]),
             ],
-            requires=[Require(Port(name='storage'), number=1),
-                      Require(Port(name='controller'), number=1)],
+            requires=[FunctionalRequire(Port(name='storage'), num=1),
+                      FunctionalRequire(Port(name='controller'), num=1)],
             conflicts=[
                 Conflict(port=Port(name='cl2')),
                 Conflict(port=Port(name='cl3'))
@@ -305,11 +312,11 @@ class TestZephyrus(unittest.TestCase):
                 ConsumableResource(name='DDTR', value=100)
             ],
             provides=[
-                Provide(ports=[Port('cl2_a'), Port('cl2_b')]),
-                Provide(ports=[Port('cl2_c'), Port('cl2_d')]),
+                FunctionalProvide(ports=[Port('cl2_a'), Port('cl2_b')]),
+                FunctionalProvide(ports=[Port('cl2_c'), Port('cl2_d')]),
             ],
-            requires=[Require(Port(name='storage'), number=1),
-                      Require(Port(name='controller'), number=1)],
+            requires=[FunctionalRequire(Port(name='storage'), num=1),
+                      FunctionalRequire(Port(name='controller'), num=1)],
             conflicts=[
                 Conflict(port=Port(name='cl1')),
                 Conflict(port=Port(name='cl3'))
@@ -318,12 +325,12 @@ class TestZephyrus(unittest.TestCase):
         zephyrus = Zephyrus(
             locations=[location_cl1, location_cl2],
             specification=[
-                MinimizationFunction(
+                Instructions(
                     '(Controller=1 and Collector=1)'),
-                MinimizationFunction(
-                    MinimizationFunction.TOTAL_COST),
-                MinimizationFunction(
-                    MinimizationFunction.SUM_COMPONENTS)
+                Instructions(
+                    Instructions.TOTAL_COST),
+                Instructions(
+                    Instructions.SUM_COMPONENTS)
             ],
             components=[component_cl1, component_cl2],
             options=[

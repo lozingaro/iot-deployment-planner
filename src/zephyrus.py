@@ -43,14 +43,6 @@ class Port(object):
         return self.__name
 
 
-class FunctionalRequire(Port):
-    pass
-
-
-class FunctionalProvide(Port):
-    pass
-
-
 class ConsumableResource(object):
     _label: str
     _value: int
@@ -215,18 +207,19 @@ class Value(object):
         return self.__value
 
 
-class Require(object):
-    __port: FunctionalRequire
+class FunctionalRequire(object):
+    __port: Port
     __number: int
 
-    def __init__(self, port: FunctionalRequire, number: int = -1):
+    def __init__(self, port: Port, num: int = -1):
         """
-        Provide (multi)ports
-        :param port: provide port component
-        :param number: Number associated to a provide port (-1 for infinite)
+        Require ports, a -1 is used by the bind optimizer to add optional
+        bindings
+        :param port: required port component
+        :param num: Number associated to a require port
         """
         self.__port = port
-        self.__number = number
+        self.__number = num
 
     def __eq__(self, other) -> bool:
         """
@@ -265,11 +258,11 @@ class Require(object):
         return self.__port
 
 
-class Provide(object):
+class FunctionalProvide(object):
     __number: int
-    __ports: List[FunctionalProvide]
+    __ports: List[Port]
 
-    def __init__(self, ports: List[FunctionalProvide], num: int = -1):
+    def __init__(self, ports: List[Port], num: int = -1):
         """
         Provide (multi)ports
         :param ports: List of provide components
@@ -278,7 +271,7 @@ class Provide(object):
         self.__number = num
         self.__ports = ports
 
-    def add_port(self, port: FunctionalProvide) -> Provide:
+    def add_port(self, port: Port) -> FunctionalProvide:
         """
         Add a port to this provide object
         :param port: The port to be added
@@ -300,9 +293,9 @@ class Provide(object):
 
 
 class Conflict(object):
-    __port: FunctionalRequire
+    __port: Port
 
-    def __init__(self, port: FunctionalRequire):
+    def __init__(self, port: Port):
         """
 
         :param port:
@@ -419,15 +412,17 @@ class Location(object):
 
 class Component(object):
     __name: str
-    __resources: List[Union[ConsumableResource, NonConsumableResourceRequire]]
-    __provides: List[Provide]
-    __requires: List[Require]
+    __resources: List[
+        Union[ConsumableResourceRequire, NonConsumableResourceRequire]]
+    __provides: List[FunctionalProvide]
+    __requires: List[FunctionalRequire]
     __conflicts: List[Conflict]
 
     def __init__(self, name: str, resources: List[Union[
         ConsumableResource,
-        NonConsumableResourceRequire]], provides: List[Provide] = None,
-                 requires: List[Require] = None,
+        NonConsumableResourceRequire]],
+                 provides: List[FunctionalProvide] = None,
+                 requires: List[FunctionalRequire] = None,
                  conflicts: List[Conflict] = None):
         """
 
@@ -465,7 +460,7 @@ class Component(object):
         """
         return self.__name != other.get_name()
 
-    def add_provide(self, provide: Provide) -> Component:
+    def add_provide(self, provide: FunctionalProvide) -> Component:
         """
         Add a provide to this component
         :param provide: The provide object
@@ -474,7 +469,7 @@ class Component(object):
         self.__provides.append(provide)
         return self
 
-    def add_require(self, require: Require) -> Component:
+    def add_require(self, require: FunctionalRequire) -> Component:
         """
         Add a requirement to this component
         :param require: The require object
@@ -543,7 +538,7 @@ class BindPreference(Value):
     LOCAL: str = 'local'
 
 
-class MinimizationFunction(Value):
+class Instructions(Value):
     TOTAL_COST = 'cost'
     SUM_COMPONENTS = '(sum ?y in components: ?y)'
 
@@ -551,12 +546,12 @@ class MinimizationFunction(Value):
 class Zephyrus(object):
     __components: List[Component]
     __locations: List[Location]
-    __specification: List[MinimizationFunction]
+    __specification: List[Instructions]
     __options: List[Option]
     __bind_preferences: List[BindPreference]
 
     def __init__(self, locations: List[Location],
-                 specification: List[MinimizationFunction],
+                 specification: List[Instructions],
                  components: List[Component], options: List[Option] = None,
                  bind_preferences: List[BindPreference] = None):
         """
@@ -620,7 +615,7 @@ class Zephyrus(object):
             self.__options.append(option)
         return self
 
-    def add_function(self, function: MinimizationFunction) -> object:
+    def add_function(self, function: Instructions) -> object:
         """
         Add a new function to minimize
         :param function: The function to be minimized
@@ -673,7 +668,7 @@ class Zephyrus(object):
                 ],
                 cost=d['locations'][name]['cost']
             ) for name in d['locations']],
-            specification=[MinimizationFunction(f) for f in
+            specification=[Instructions(f) for f in
                            d['specification'].split(';')],
             components=[
                 Component(
@@ -686,18 +681,19 @@ class Zephyrus(object):
                         ) for res in d['components'][name]['resources']
                     ],
                     provides=[
-                        Provide(
+                        FunctionalProvide(
                             ports=[
-                                FunctionalProvide(name=str(i))
+                                Port(name=str(i))
                                 for i in
                                 d['components'][name]['provides'][p]['ports']
                             ],
                             num=d['components'][name]['provides'][p]['num']
                         ) for p in range(len(d['components'][name]['provides']))
                     ] if 'provides' in d['components'][name] else [],
-                    requires=[Require(port=FunctionalRequire(name=req),
-                                      number=d['components'][name]['requires'][
-                                          req]) for req in
+                    requires=[FunctionalRequire(port=Port(name=req),
+                                                num=d['components'][name][
+                                                    'requires'][
+                                                    req]) for req in
                               d['components'][name][
                                   'requires']] if 'requires' in d['components'][
                         name] else [],
