@@ -2,11 +2,11 @@ import json
 import unittest
 
 from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
-    FogComponent, Node, InstalledSoftware, HardwareConfiguration, \
+    FogComponent, Port, InstalledSoftware, HardwareConfiguration, \
     InfrastructureLink, LinkRequirement, QosProfile, Thing, ThingComponent, \
-    FogApplicationLink, FogNode, CloudNode, Bandwidth
+    FogApplicationLink, FogPort, CloudPort, Bandwidth, LinkComponent
 from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
-    Instructions, FunctionalProvide, FunctionalRequire, Option, \
+    Specification, FunctionalProvide, FunctionalRequire, Option, \
     BindPreference, \
     Conflict, NonConsumableResourceProvide, NonConsumableResourceRequire, \
     ConsumableResourceRequire, Port
@@ -23,7 +23,7 @@ class TestFogTorch(unittest.TestCase):
 
     # @unittest.skip
     def test_to_json_string(self):
-        cloud1 = CloudNode(
+        cloud1 = CloudPort(
             name='cloud1',
             software=[
                 InstalledSoftware(name='linux', cost=0.0),
@@ -42,7 +42,7 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=1.0
             )
         )
-        cloud2 = CloudNode(
+        cloud2 = CloudPort(
             name='cloud2',
             software=[
                 InstalledSoftware(name='linux', cost=50.0),
@@ -68,7 +68,7 @@ class TestFogTorch(unittest.TestCase):
                 ('xlarge', 200.0)
             ]
         )
-        edge1 = FogNode(
+        edge1 = FogPort(
             name='edge1',
             software=[
                 InstalledSoftware(name='linux', cost=0.0),
@@ -86,7 +86,7 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=3.0
             )
         )
-        edge2 = FogNode(
+        edge2 = FogPort(
             name='edge2',
             software=[
                 InstalledSoftware(name='linux', cost=0.0),
@@ -199,25 +199,23 @@ class TestFogTorch(unittest.TestCase):
                         things=[
                             ThingComponent(
                                 name='fire_sensor_1',
-                                qos_profile_to=QosProfile(
-                                    latency=100,
-                                    bandwidth=0.1
-                                ),
-                                qos_profile_from=QosProfile(
-                                    latency=100,
-                                    bandwidth=0.5
+                                link=LinkComponent(
+                                    name='fire_sensor_1_link',
+                                    to_latency=100,
+                                    to_bandwidth=0.1,
+                                    from_latency=100,
+                                    from_bandwidth=0.5
                                 ),
                                 invokes=43200
                             ),
                             ThingComponent(
                                 name='lights_control_1',
-                                qos_profile_to=QosProfile(
-                                    latency=200,
-                                    bandwidth=0.9
-                                ),
-                                qos_profile_from=QosProfile(
-                                    latency=200,
-                                    bandwidth=1.0
+                                link=LinkComponent(
+                                    name='lights_control_1_link',
+                                    to_latency=200,
+                                    to_bandwidth=0.9,
+                                    from_latency=200,
+                                    from_bandwidth=1.0
                                 ),
                                 invokes=2160
                             )
@@ -226,14 +224,14 @@ class TestFogTorch(unittest.TestCase):
                 ],
                 links=[
                     FogApplicationLink(
-                        from_node=Node(name='IoTController'),
-                        to_node=Node(name='DataStorage'),
+                        from_node=Port(name='IoTController'),
+                        to_node=Port(name='DataStorage'),
                         latency=160,
                         bandwidth=Bandwidth(3.5, 0.5)
                     ),
                     FogApplicationLink(
-                        from_node=Node(name='IoTController'),
-                        to_node=Node('Dashboard'),
+                        from_node=Port(name='IoTController'),
+                        to_node=Port('Dashboard'),
                         latency=140,
                         bandwidth=Bandwidth(0.9, 0.4)
                     )
@@ -241,15 +239,17 @@ class TestFogTorch(unittest.TestCase):
             )
         )
         _ = fogtorch.to_json_string()
-        # print(j)
         # with open(fogtorch_test_path, 'w') as outfile:
-        #    json.dump(json.loads(j), outfile)
+        #     json.dump(json.loads(j), outfile)
 
     # @unittest.skip
     def test_from_dict(self):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
+        j = ft.to_json_string()
+        with open(fogtorch_test_path, 'w') as outfile:
+            json.dump(json.loads(j), outfile)
 
     # @unittest.skip
     def test_to_zephyrus(self):
@@ -325,12 +325,12 @@ class TestZephyrus(unittest.TestCase):
         zephyrus = Zephyrus(
             locations=[location_cl1, location_cl2],
             specification=[
-                Instructions(
+                Specification(
                     '(Controller=1 and Collector=1)'),
-                Instructions(
-                    Instructions.TOTAL_COST),
-                Instructions(
-                    Instructions.SUM_COMPONENTS)
+                Specification(
+                    Specification.TOTAL_COST),
+                Specification(
+                    Specification.SUM_COMPONENTS)
             ],
             components=[component_cl1, component_cl2],
             options=[

@@ -165,6 +165,9 @@ class NonConsumableResourceRequire(object):
     def get_label(self) -> str:
         return self._label
 
+    def get_value(self):
+        return self._value
+
     def to_json_string(self):
         """
         A JSON formatted string representation of this object
@@ -208,6 +211,9 @@ class Value(object):
         :return: The label associated with this obejct
         """
         return self.__value
+
+    def to_json_string(self) -> str:
+        return f'\"{self.__value}\"'
 
 
 class FunctionalRequire(object):
@@ -541,7 +547,7 @@ class BindPreference(Value):
     LOCAL: str = 'local'
 
 
-class Instructions(Value):
+class Specification(Value):
     TOTAL_COST = 'cost'
     SUM_COMPONENTS = '(sum ?y in components: ?y)'
 
@@ -549,13 +555,14 @@ class Instructions(Value):
 class Zephyrus(object):
     __components: List[Component]
     __locations: List[Location]
-    __specification: List[Instructions]
+    __specifications: List[Specification]
     __options: List[Option]
     __bind_preferences: List[BindPreference]
 
-    def __init__(self, locations: List[Location],
-                 specification: List[Instructions],
-                 components: List[Component], options: List[Option] = None,
+    def __init__(self, locations: List[Location] = None,
+                 specification: List[Specification] = None,
+                 components: List[Component] = None,
+                 options: List[Option] = None,
                  bind_preferences: List[BindPreference] = None):
         """
         The Zephyrus object rapresentation
@@ -567,9 +574,15 @@ class Zephyrus(object):
         zephyrus and the binding optimizer
         :param bind_preferences: Declarative specification of the preferences
         """
+        if components is None:
+            components = []
         self.__components = components
+        if locations is None:
+            locations = []
         self.__locations = locations
-        self.__specification = specification
+        if specification is None:
+            specification = []
+        self.__specifications = specification
         if options is None:
             options = []
         self.__options = options
@@ -618,14 +631,14 @@ class Zephyrus(object):
             self.__options.append(option)
         return self
 
-    def add_function(self, function: Instructions) -> object:
+    def add_specification(self, specification: Specification) -> Zephyrus:
         """
         Add a new function to minimize
-        :param function: The function to be minimized
+        :param specification: The function to be minimized
         :return: The Zephyrus instace with the new function
         """
-        if function not in self.__specification:
-            self.__specification.append(function)
+        if specification not in self.__specifications:
+            self.__specifications.append(specification)
         return self
 
     def to_json_string(self) -> str:
@@ -643,11 +656,10 @@ class Zephyrus(object):
                    ','.join([c.to_json_string() for c in self.__components]),
                    ','.join([l.to_json_string() for l in self.__locations]),
                    ';'.join(
-                       [spec.get_value() for spec in self.__specification]),
+                       [s.to_json_string() for s in self.__specifications]),
+                   ','.join([o.to_json_string() for o in self.__options]),
                    ','.join(
-                       ['\"%s\"' % o.get_value() for o in self.__options]),
-                   ','.join(['\"%s\"' % b.get_value() for b in
-                             self.__bind_preferences])
+                       [b.to_json_string() for b in self.__bind_preferences])
                )
 
     @staticmethod
@@ -671,7 +683,7 @@ class Zephyrus(object):
                 ],
                 cost=d['locations'][name]['cost']
             ) for name in d['locations']],
-            specification=[Instructions(f) for f in
+            specification=[Specification(f) for f in
                            d['specification'].split(';')],
             components=[
                 Component(

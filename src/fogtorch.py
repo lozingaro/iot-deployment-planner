@@ -4,37 +4,8 @@ from typing import List, Union, Tuple
 
 from zephyrus import NonConsumableResourceProvide, ConsumableResource, Port, \
     NonConsumableResourceRequire, ConsumableResourceProvide, Zephyrus, \
-    Component, ConsumableResourceRequire, FunctionalProvide, FunctionalRequire
-
-
-class Node(object):
-    _name: str
-
-    def __init__(self, name: str):
-        self._name = name
-
-    def get_name(self):
-        return self._name
-
-
-class CommunicationLink(object):
-    _from: Node
-    _to: Node
-    _resources: List[ConsumableResource]
-
-    def __init__(self, from_node: Node, to_node: Node,
-                 resources: List[ConsumableResource]):
-        """
-        A communication link is a directed edge between two nodes,
-        with its associated set of resources, e.g. a link from node A to
-        node B is different from a link from node B to node A
-        :param from_node: The node where the communication starts
-        :param to_node: The arrival node of the communication
-        :param resources: The resources consumed by the communication
-        """
-        self._from = from_node
-        self._to = to_node
-        self._resources = resources
+    Component, ConsumableResourceRequire, FunctionalProvide, FunctionalRequire, \
+    BindPreference, Option, Specification
 
 
 class Thing(object):
@@ -249,7 +220,7 @@ class HardwareConfiguration(object):
                )
 
 
-class CloudNode(Node):
+class CloudPort(Port):
     __hardware_configuration: HardwareConfiguration
     __latitude: float
     __longitude: float
@@ -284,7 +255,7 @@ class CloudNode(Node):
                '\"y\":%.6f' \
                '%s' \
                '}' % (
-                   self._name,
+                   self.get_name(),
                    ','.join(
                        [s.to_json_string() for s in self.__installed_software]),
                    self.__hardware_configuration.to_json_string(),
@@ -297,7 +268,7 @@ class CloudNode(Node):
                )
 
 
-class FogNode(Node):
+class FogPort(Port):
     __hardware_configuration: HardwareConfiguration
     __latitude: float
     __longitude: float
@@ -327,7 +298,7 @@ class FogNode(Node):
                '\"x\":%.6f,' \
                '\"y\":%.6f' \
                '}' % (
-                   self._name,
+                   self.get_name(),
                    ','.join(
                        [s.to_json_string() for s in self.__installed_software]),
                    self.__hardware_configuration.to_json_string(),
@@ -337,13 +308,13 @@ class FogNode(Node):
 
 
 class FogInfrastructure(object):
-    __cloud_nodes: List[CloudNode]
-    __fog_nodes: List[FogNode]
+    __cloud_nodes: List[CloudPort]
+    __fog_nodes: List[FogPort]
     __communication_links: List[InfrastructureLink]
     __things: List[Thing]
 
-    def __init__(self, cloud_nodes: List[Node] = None,
-                 fog_nodes: List[Node] = None,
+    def __init__(self, cloud_nodes: List[Port] = None,
+                 fog_nodes: List[Port] = None,
                  links: List[InfrastructureLink] = None,
                  things: List[Thing] = None):
         """
@@ -393,11 +364,31 @@ class Bandwidth(object):
         self.download = download
 
 
+class CommunicationLink(object):
+    _from: Port
+    _to: Port
+    _resources: List[ConsumableResource]
+
+    def __init__(self, from_node: Port, to_node: Port,
+                 resources: List[ConsumableResource]):
+        """
+        A communication link is a directed edge between two nodes,
+        with its associated set of resources, e.g. a link from node A to
+        node B is different from a link from node B to node A
+        :param from_node: The node where the communication starts
+        :param to_node: The arrival node of the communication
+        :param resources: The resources consumed by the communication
+        """
+        self._from = from_node
+        self._to = to_node
+        self._resources = resources
+
+
 class FogApplicationLink(CommunicationLink):
     __latency: int
     __bandwidth: Bandwidth
 
-    def __init__(self, from_node: Node, to_node: Node, latency: int,
+    def __init__(self, from_node: Port, to_node: Port, latency: int,
                  bandwidth: Bandwidth):
         self.__latency = latency
         self.__bandwidth = bandwidth
@@ -429,8 +420,8 @@ class FogApplicationLink(CommunicationLink):
                    self._from.get_name(),
                    self._to.get_name(),
                    self.__latency,
-                   self.__bandwidth.download,
-                   self.__bandwidth.upload
+                   self.__bandwidth.upload,
+                   self.__bandwidth.download
                )
 
 
@@ -443,8 +434,10 @@ class LinkComponent(Component):
                  to_latency: Union[int, str],
                  from_latency: Union[int, str],
                  to_bandwidth: float,
-                 from_bandwidth: float):
-        self.__port = Port(name=self.__name)
+                 from_bandwidth: float,
+                 from_node: Port,
+                 to_node: Port):
+        self.__port = Port(name=name)
         self.__resources = [
             NonConsumableResourceRequire(
                 name='to_latency',
@@ -466,7 +459,8 @@ class LinkComponent(Component):
         super().__init__(
             name=name,
             resources=self.__resources,
-            provides=[FunctionalProvide(ports=[self.__port], num=1)]
+            provides=[FunctionalProvide(ports=[self.__port], num=1)],
+            requires=[]
         )
 
     def get_port(self):
@@ -522,6 +516,9 @@ class ThingComponent(Component):
                    self.__link.get_resources()[3].get_value(),
                    self.__resources[0].get_value()
                )
+
+    def get_link(self) -> LinkComponent:
+        return self.__link
 
 
 class FogComponent(Component):
@@ -583,13 +580,16 @@ class FogComponent(Component):
                    ','.join([t.get_json_string() for t in self.__things])
                )
 
+    def get_things(self) -> List[ThingComponent]:
+        return self.__things
+
 
 class FogApplication(object):
     __components: List[FogComponent]
-    __links: List[FogApplicationLink]
+    __links: List[LinkComponent]
 
     def __init__(self, components: List[FogComponent] = None,
-                 links: List[FogApplicationLink] = None):
+                 links: List[LinkComponent] = None):
         if links is None:
             links = []
         self.__links = links
@@ -607,6 +607,12 @@ class FogApplication(object):
                    ','.join([c.to_json_string() for c in self.__components]),
                    ','.join([l.to_json_string() for l in self.__links])
                )
+
+    def get_links(self) -> List[LinkComponent]:
+        return self.__links
+
+    def get_fog_components(self) -> List[FogComponent]:
+        return self.__components
 
 
 class FogTorch(object):
@@ -634,6 +640,30 @@ class FogTorch(object):
                '}' % (self.__infrastructure.to_json_string(),
                       self.__application.to_json_string())
 
+    def to_zephyrus(self) -> Zephyrus:
+        z = Zephyrus(
+            specification=[
+                Specification(Specification.TOTAL_COST),
+                Specification(Specification.SUM_COMPONENTS)
+            ],
+            options=[
+                Option(Option.RUN_ONLY_ZEPHYRUS),
+                Option(Option.SOLVER_LEX_GECODE),
+                Option(Option.NO_SIMMETRY_BREAKING)
+            ],
+            bind_preferences=[
+                BindPreference(BindPreference.LOCAL)
+            ]
+        )
+        fog_components = self.__application.get_fog_components()
+        for i in fog_components:
+            z.add_component(i)
+            for j in i.get_things():
+                z.add_component(j)
+                z.add_component(j.get_link())
+
+        return z
+
     @staticmethod
     def from_dict(d: dict) -> FogTorch:
         """
@@ -645,7 +675,7 @@ class FogTorch(object):
         return FogTorch(
             infrastructure=FogInfrastructure(
                 cloud_nodes=[
-                    CloudNode(
+                    CloudPort(
                         name=cn['name'],
                         hardware=HardwareConfiguration(
                             cores=cn['hardware']['cores'],
@@ -669,7 +699,7 @@ class FogTorch(object):
                     ) for cn in d['infrastructure']['nodes']['cloud']
                 ],
                 fog_nodes=[
-                    FogNode(
+                    FogPort(
                         name=fn['name'],
                         hardware=HardwareConfiguration(
                             cores=fn['hardware']['cores'],
@@ -760,29 +790,17 @@ class FogTorch(object):
                     ) for c in d['application']['components']
                 ],
                 links=[
-                    FogApplicationLink(
-                        from_node=Node(name=cl['from']),
-                        to_node=Node(name=cl['to']),
-                        latency=cl['latency'],
-                        bandwidth=Bandwidth(float(cl['up']),
-                                            float(cl['down']))
-                    ) for cl in d['application']['links']
+                    LinkComponent(
+                        # name=,
+
+                    )
+                    # FogApplicationLink(
+                    #     from_node=Node(name=cl['from']),
+                    #     to_node=Node(name=cl['to']),
+                    #     latency=cl['latency'],
+                    #     bandwidth=Bandwidth(float(cl['up']),
+                    #                         float(cl['down']))
+                    # ) for cl in d['application']['links']
                 ]
             )
-        )
-
-    @staticmethod
-    def to_zephyrus(d: dict) -> Zephyrus:
-        """
-        Compose a new instance of a Zephyrus obejct starting from a dict, it
-        should be tipically used in combination with json formatted file reading
-        :param d: the dictionary (e.g. using json.loads(filepath)
-        :return: a new Zephyrus instanced object
-        """
-        return Zephyrus(
-            locations=[],
-            specification=[],
-            components=[],
-            options=[],
-            bind_preferences=[]
         )
