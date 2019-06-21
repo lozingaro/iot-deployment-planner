@@ -653,7 +653,6 @@ class FogTorch(object):
             ],
             bind_preferences=[
                 BindPreference(BindPreference.LOCAL)
-            ]
         )
         fog_components = self.__application.get_fog_components()
         for i in fog_components:
