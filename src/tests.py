@@ -188,15 +188,15 @@ class TestFogTorch(unittest.TestCase):
                 components=[
                     FogComponent(
                         name='IoTController',
-                        software=[
+                        software_require=[
                             Port(name='linux')
                         ],
-                        hardware=[
+                        hardware_require=[
                             NonConsumableResourceRequire(name='vm_type',
                                                          value='tiny'),
                             ConsumableResourceRequire(name='cost', value=0.0)
                         ],
-                        things=[
+                        things_require=[
                             ThingComponent(
                                 name='fire_sensor_1',
                                 link=LinkComponent(
@@ -250,7 +250,7 @@ class TestFogTorch(unittest.TestCase):
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
         j = ft.to_json_string()
-        print(j)
+        # print(j)
         with open(fogtorch_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
 
@@ -260,7 +260,7 @@ class TestFogTorch(unittest.TestCase):
             ft = FogTorch.from_dict(json.loads(infile.read()))
         z = ft.to_zephyrus()
         j = z.to_json_string()
-        print(j)
+        # print(j)
         with open(zephyrus_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
 

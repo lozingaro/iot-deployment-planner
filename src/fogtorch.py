@@ -366,8 +366,8 @@ class LinkComponent(zephyrus.Component):
                  from_latency: Union[int, str],
                  to_bandwidth: float,
                  from_bandwidth: float):
-        self.__from_node = name.strip('_')[0]
-        self.__to_node = name.strip('_')[1]
+        self.__from_node = name.strip().split('_')[0]
+        self.__to_node = name.strip().split('_')[1]
         self.__from_bandwidth = from_bandwidth
         self.__to_bandwidth = to_bandwidth
         self.__to_latency = to_latency
@@ -477,47 +477,48 @@ class ThingComponent(zephyrus.Component):
 
 class FogComponent(zephyrus.Component):
     __name: str
-    __software: List[zephyrus.Port]
-    __hardware: List[
-        Union[
-            zephyrus.ConsumableResourceRequire,
-            zephyrus.NonConsumableResourceRequire]]
-    __things: List[ThingComponent]
+    __software_require: List[zephyrus.Port]
+    __hardware_require: List[Union[zephyrus.ConsumableResourceRequire,
+                                   zephyrus.NonConsumableResourceRequire]]
+    __things_require: List[ThingComponent]
 
-    def __init__(self, name: str, software: List[zephyrus.Port] = None,
-                 hardware:
+    def __init__(self, name: str, software_require: List[zephyrus.Port] = None,
+                 hardware_require:
                  List[Union[zephyrus.ConsumableResource,
                             zephyrus.NonConsumableResourceRequire]] = None,
-                 things: List[ThingComponent] = None):
+                 things_require: List[ThingComponent] = None):
         """
-
-        :param name:
-        :param software:
-        :param hardware:
-        :param things:
+        Specification of a component with specific functional (ports) and 
+        non-functional (consumable and non-consumable) requirements. 
+        In addition to a component, a fog component is connected to a set of 
+        things (component themselves).
+        :param name: The name of this component, unique identifier for it
+        :param software_require: The softeare (functional requirements) 
+        :param hardware_require:  
+        :param things_require: 
         """
         self.__name = name
-        if software is None:
-            software = []
-        self.__software = software
-        if hardware is None:
-            hardware = []
-        self.__hardware = hardware
-        if things is None:
-            things = []
-        self.__things = things
+        if software_require is None:
+            software_require = []
+        self.__software_require = software_require
+        if hardware_require is None:
+            hardware_require = []
+        self.__hardware_require = hardware_require
+        if things_require is None:
+            things_require = []
+        self.__things_require = things_require
         super().__init__(
             name=name,
-            resources=self.__hardware,
+            resources=self.__hardware_require,
             provides=[zephyrus.FunctionalProvide(
                 ports=[zephyrus.Port(name=self.__name)], num=1)],
             requires=[
                          zephyrus.FunctionalRequire(port=s, num=1) for s in
-                         self.__software
+                         self.__software_require
                      ] + [
                          zephyrus.FunctionalRequire(
                              port=zephyrus.Port(name=t.get_name()), num=1)
-                         for t in self.__things
+                         for t in self.__things_require
                      ],
             conflicts=[]
         )
@@ -534,14 +535,17 @@ class FogComponent(zephyrus.Component):
                '\"things\":[%s]' \
                '}' % (
                    self.__name,
-                   ','.join([s.to_json_string() for s in self.__software]),
-                   ','.join([h.to_json_string() for h in self.__hardware]),
                    ','.join(
-                       [t.get_fogtorch_json_string() for t in self.__things])
+                       [s.to_json_string() for s in self.__software_require]),
+                   ','.join([h.to_json_string() for h in
+                             self.__hardware_require]),
+                   ','.join(
+                       [t.get_fogtorch_json_string() for t in
+                        self.__things_require])
                )
 
     def get_things(self) -> List[ThingComponent]:
-        return self.__things
+        return self.__things_require
 
 
 class FogApplication(object):
@@ -718,12 +722,12 @@ class FogTorch(object):
                 components=[
                     FogComponent(
                         name=c['name'],
-                        software=[
+                        software_require=[
                             zephyrus.Port(
                                 name=sr
                             ) for sr in c['software']
                         ],
-                        hardware=[
+                        hardware_require=[
                             zephyrus.NonConsumableResourceRequire(
                                 name='vm_type',
                                 value=c['hardware']['vm_type']
@@ -733,7 +737,7 @@ class FogTorch(object):
                                 value=c['hardware']['cost']
                             )
                         ],
-                        things=[
+                        things_require=[
                             ThingComponent(
                                 name=tc['name'],
                                 link=LinkComponent(
