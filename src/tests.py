@@ -2,9 +2,9 @@ import json
 import unittest
 
 from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
-    FogComponent, Port, InstalledSoftware, HardwareConfiguration, \
+    FogComponent, InstalledSoftware, HardwareConfiguration, \
     InfrastructureLink, LinkRequirement, QosProfile, Thing, ThingComponent, \
-    FogApplicationLink, FogPort, CloudPort, Bandwidth, LinkComponent
+    FogPort, CloudPort, LinkComponent
 from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
     Specification, FunctionalProvide, FunctionalRequire, Option, \
     BindPreference, \
@@ -223,17 +223,19 @@ class TestFogTorch(unittest.TestCase):
                     )
                 ],
                 links=[
-                    FogApplicationLink(
-                        from_node=Port(name='IoTController'),
-                        to_node=Port(name='DataStorage'),
-                        latency=160,
-                        bandwidth=Bandwidth(3.5, 0.5)
+                    LinkComponent(
+                        name='IoTController_DataStorage_link',
+                        to_latency=160,
+                        from_latency=160,
+                        to_bandwidth=3.5,
+                        from_bandwidth=0.5
                     ),
-                    FogApplicationLink(
-                        from_node=Port(name='IoTController'),
-                        to_node=Port('Dashboard'),
-                        latency=140,
-                        bandwidth=Bandwidth(0.9, 0.4)
+                    LinkComponent(
+                        name='IoTController_Dashboard_link',
+                        to_latency=140,
+                        from_latency=140,
+                        to_bandwidth=0.9,
+                        from_bandwidth=0.4
                     )
                 ]
             )
@@ -248,6 +250,7 @@ class TestFogTorch(unittest.TestCase):
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
         j = ft.to_json_string()
+        print(j)
         with open(fogtorch_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
 
@@ -256,8 +259,10 @@ class TestFogTorch(unittest.TestCase):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         z = ft.to_zephyrus()
+        j = z.to_json_string()
+        print(j)
         with open(zephyrus_test_path, 'w') as outfile:
-            json.dump(json.loads(z.to_json_string()), outfile)
+            json.dump(json.loads(j), outfile)
 
 
 class TestZephyrus(unittest.TestCase):
@@ -324,7 +329,7 @@ class TestZephyrus(unittest.TestCase):
         )
         zephyrus = Zephyrus(
             locations=[location_cl1, location_cl2],
-            specification=[
+            specifications=[
                 Specification(
                     '(Controller=1 and Collector=1)'),
                 Specification(

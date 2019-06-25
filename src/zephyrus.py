@@ -212,8 +212,8 @@ class Value(object):
         """
         return self.__value
 
-    def to_json_string(self) -> str:
-        return f'\"{self.__value}\"'
+    def to_json_string(self, sep = '\"') -> str:
+        return f'{sep}{self.__value}{sep}'
 
 
 class FunctionalRequire(object):
@@ -560,14 +560,14 @@ class Zephyrus(object):
     __bind_preferences: List[BindPreference]
 
     def __init__(self, locations: List[Location] = None,
-                 specification: List[Specification] = None,
+                 specifications: List[Specification] = None,
                  components: List[Component] = None,
                  options: List[Option] = None,
                  bind_preferences: List[BindPreference] = None):
         """
         The Zephyrus object rapresentation
         :param locations: List of the locations
-        :param specification: Declarative specification, list of the functions
+        :param specifications: Declarative specification, list of the functions
         to be minimized by the optimizer
         :param components: List of the possible components
         :param options: Optional options to pass to the script run.py that runs
@@ -580,9 +580,9 @@ class Zephyrus(object):
         if locations is None:
             locations = []
         self.__locations = locations
-        if specification is None:
-            specification = []
-        self.__specifications = specification
+        if specifications is None:
+            specifications = []
+        self.__specifications = specifications
         if options is None:
             options = []
         self.__options = options
@@ -656,7 +656,8 @@ class Zephyrus(object):
                    ','.join([c.to_json_string() for c in self.__components]),
                    ','.join([l.to_json_string() for l in self.__locations]),
                    ';'.join(
-                       [s.to_json_string() for s in self.__specifications]),
+                       [s.to_json_string(sep='') for s in
+                        self.__specifications]),
                    ','.join([o.to_json_string() for o in self.__options]),
                    ','.join(
                        [b.to_json_string() for b in self.__bind_preferences])
@@ -683,8 +684,8 @@ class Zephyrus(object):
                 ],
                 cost=d['locations'][name]['cost']
             ) for name in d['locations']],
-            specification=[Specification(f) for f in
-                           d['specification'].split(';')],
+            specifications=[Specification(f) for f in
+                            d['specification'].split(';')],
             components=[
                 Component(
                     name=str(name),

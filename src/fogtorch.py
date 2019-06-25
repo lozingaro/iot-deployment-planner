@@ -2,10 +2,7 @@ from __future__ import annotations
 
 from typing import List, Union, Tuple
 
-from zephyrus import NonConsumableResourceProvide, ConsumableResource, Port, \
-    NonConsumableResourceRequire, ConsumableResourceProvide, Zephyrus, \
-    Component, ConsumableResourceRequire, FunctionalProvide, \
-    FunctionalRequire, BindPreference, Option, Specification
+import zephyrus
 
 
 class Thing(object):
@@ -220,7 +217,7 @@ class HardwareConfiguration(object):
                )
 
 
-class CloudPort(Port):
+class CloudPort(zephyrus.Port):
     __hardware_configuration: HardwareConfiguration
     __latitude: float
     __longitude: float
@@ -268,7 +265,7 @@ class CloudPort(Port):
                )
 
 
-class FogPort(Port):
+class FogPort(zephyrus.Port):
     __hardware_configuration: HardwareConfiguration
     __latitude: float
     __longitude: float
@@ -313,8 +310,8 @@ class FogInfrastructure(object):
     __communication_links: List[InfrastructureLink]
     __things: List[Thing]
 
-    def __init__(self, cloud_nodes: List[Port] = None,
-                 fog_nodes: List[Port] = None,
+    def __init__(self, cloud_nodes: List[zephyrus.Port] = None,
+                 fog_nodes: List[zephyrus.Port] = None,
                  links: List[InfrastructureLink] = None,
                  things: List[Thing] = None):
         """
@@ -338,7 +335,7 @@ class FogInfrastructure(object):
             things = []
         self.__things = things
 
-    def to_json_string(self) -> str:
+    def to_fogtorch_json_string(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -354,31 +351,41 @@ class FogInfrastructure(object):
                )
 
 
-class LinkComponent(Component):
-    __port: Port
-    __resources: List[Union[ConsumableResourceRequire,
-                            NonConsumableResourceRequire]]
+class LinkComponent(zephyrus.Component):
+    __port: zephyrus.Port
+    __resources: List[Union[zephyrus.ConsumableResourceRequire,
+                            zephyrus.NonConsumableResourceRequire]]
+    __to_latency: Union[int, str]
+    __to_bandwidth: float
+    __from_bandwidth: float
+    __from_node: str
+    __to_node: str
 
     def __init__(self, name: str,
                  to_latency: Union[int, str],
                  from_latency: Union[int, str],
                  to_bandwidth: float,
                  from_bandwidth: float):
-        self.__port = Port(name=name)
+        self.__from_node = name.strip('_')[0]
+        self.__to_node = name.strip('_')[1]
+        self.__from_bandwidth = from_bandwidth
+        self.__to_bandwidth = to_bandwidth
+        self.__to_latency = to_latency
+        self.__port = zephyrus.Port(name=name)
         self.__resources = [
-            NonConsumableResourceRequire(
+            zephyrus.NonConsumableResourceRequire(
                 name='to_latency',
                 value=to_latency
             ),
-            ConsumableResourceRequire(
+            zephyrus.ConsumableResourceRequire(
                 name='to_bandwidth',
                 value=to_bandwidth
             ),
-            NonConsumableResourceRequire(
+            zephyrus.NonConsumableResourceRequire(
                 name='from_latency',
                 value=from_latency
             ),
-            ConsumableResourceRequire(
+            zephyrus.ConsumableResourceRequire(
                 name='from_bandwidth',
                 value=from_bandwidth
             )
@@ -386,7 +393,7 @@ class LinkComponent(Component):
         super().__init__(
             name=name,
             resources=self.__resources,
-            provides=[FunctionalProvide(ports=[self.__port], num=1)],
+            provides=[zephyrus.FunctionalProvide(ports=[self.__port], num=1)],
             requires=[]
         )
 
@@ -396,31 +403,51 @@ class LinkComponent(Component):
     def get_resources(self):
         return self.__resources
 
+    def to_fogtorch_json_string(self):
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"from\":\"%s\",' \
+               '\"to\":\"%s\",' \
+               '\"latency\":%d,' \
+               '\"up\":%.1f,' \
+               '\"down\":%.1f' \
+               '}' % (
+                   self.__from_node,
+                   self.__to_node,
+                   self.__to_latency,
+                   self.__to_bandwidth,
+                   self.__from_bandwidth
+               )
 
-class ThingComponent(Component):
+
+class ThingComponent(zephyrus.Component):
     __name: str
     __link: LinkComponent
-    __resources: List[ConsumableResourceRequire]
-    __port: Port
+    __resources: List[zephyrus.ConsumableResourceRequire]
+    __port: zephyrus.Port
 
     def __init__(self, name: str, link: LinkComponent, invokes: int = 0):
         self.__name = name
         self.__link = link
         self.__resources = [
-            ConsumableResourceRequire(
+            zephyrus.ConsumableResourceRequire(
                 name='invokes',
                 value=invokes
             )
         ]
-        self.__port = Port(name=self.__name)
+        self.__port = zephyrus.Port(name=self.__name)
         super().__init__(
             name=name,
             resources=self.__resources,
-            provides=[FunctionalProvide(ports=[self.__port], num=1)],
-            requires=[FunctionalRequire(port=self.__link.get_port(), num=1)]
+            provides=[zephyrus.FunctionalProvide(ports=[self.__port], num=1)],
+            requires=[
+                zephyrus.FunctionalRequire(port=self.__link.get_port(), num=1)]
         )
 
-    def get_json_string(self) -> str:
+    def get_fogtorch_json_string(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -428,11 +455,11 @@ class ThingComponent(Component):
         return '{' \
                '\"name\":\"%s\",' \
                '\"qos\":{\"to\":{' \
-               '\"latency\":%s,' \
-               '\"bandwidth\":%s' \
+               '\"latency\":%d,' \
+               '\"bandwidth\":%d' \
                '},\"from\":{' \
-               '\"latency\":%s,' \
-               '\"bandwidth\":%s' \
+               '\"latency\":%d,' \
+               '\"bandwidth\":%d' \
                '}},' \
                '\"invokes\":%d' \
                '}' % (
@@ -448,16 +475,19 @@ class ThingComponent(Component):
         return self.__link
 
 
-class FogComponent(Component):
+class FogComponent(zephyrus.Component):
     __name: str
-    __software: List[Port]
+    __software: List[zephyrus.Port]
     __hardware: List[
-        Union[ConsumableResourceRequire, NonConsumableResourceRequire]]
+        Union[
+            zephyrus.ConsumableResourceRequire,
+            zephyrus.NonConsumableResourceRequire]]
     __things: List[ThingComponent]
 
-    def __init__(self, name: str, software: List[Port] = None,
-                 hardware: List[Union[ConsumableResource,
-                                      NonConsumableResourceRequire]] = None,
+    def __init__(self, name: str, software: List[zephyrus.Port] = None,
+                 hardware:
+                 List[Union[zephyrus.ConsumableResource,
+                            zephyrus.NonConsumableResourceRequire]] = None,
                  things: List[ThingComponent] = None):
         """
 
@@ -479,18 +509,20 @@ class FogComponent(Component):
         super().__init__(
             name=name,
             resources=self.__hardware,
-            provides=[FunctionalProvide(ports=[Port(name=self.__name)], num=1)],
+            provides=[zephyrus.FunctionalProvide(
+                ports=[zephyrus.Port(name=self.__name)], num=1)],
             requires=[
-                         FunctionalRequire(port=s, num=1) for s in
+                         zephyrus.FunctionalRequire(port=s, num=1) for s in
                          self.__software
                      ] + [
-                         FunctionalRequire(port=Port(name=t.get_name()), num=1)
+                         zephyrus.FunctionalRequire(
+                             port=zephyrus.Port(name=t.get_name()), num=1)
                          for t in self.__things
                      ],
             conflicts=[]
         )
 
-    def to_json_string(self) -> str:
+    def to_fogtorch_json_string(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -504,7 +536,8 @@ class FogComponent(Component):
                    self.__name,
                    ','.join([s.to_json_string() for s in self.__software]),
                    ','.join([h.to_json_string() for h in self.__hardware]),
-                   ','.join([t.get_json_string() for t in self.__things])
+                   ','.join(
+                       [t.get_fogtorch_json_string() for t in self.__things])
                )
 
     def get_things(self) -> List[ThingComponent]:
@@ -524,15 +557,16 @@ class FogApplication(object):
             components = []
         self.__components = components
 
-    def to_json_string(self) -> str:
+    def to_fogtorch_json_string(self) -> str:
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
         return '\"components\":[%s],' \
                '\"links\":[%s]' % (
-                   ','.join([c.to_json_string() for c in self.__components]),
-                   ','.join([l.to_json_string() for l in self.__links])
+                   ','.join([c.to_fogtorch_json_string() for c in
+                             self.__components]),
+                   ','.join([l.to_fogtorch_json_string() for l in self.__links])
                )
 
     def get_links(self) -> List[LinkComponent]:
@@ -564,22 +598,22 @@ class FogTorch(object):
         return '{' \
                '\"infrastructure\":{%s},' \
                '\"application\":{%s}' \
-               '}' % (self.__infrastructure.to_json_string(),
-                      self.__application.to_json_string())
+               '}' % (self.__infrastructure.to_fogtorch_json_string(),
+                      self.__application.to_fogtorch_json_string())
 
-    def to_zephyrus(self) -> Zephyrus:
-        z = Zephyrus(
-            specification=[
-                Specification(Specification.TOTAL_COST),
-                Specification(Specification.SUM_COMPONENTS)
+    def to_zephyrus(self) -> zephyrus.Zephyrus:
+        z = zephyrus.Zephyrus(
+            specifications=[
+                zephyrus.Specification(zephyrus.Specification.TOTAL_COST),
+                zephyrus.Specification(zephyrus.Specification.SUM_COMPONENTS)
             ],
             options=[
-                Option(Option.RUN_ONLY_ZEPHYRUS),
-                Option(Option.SOLVER_LEX_GECODE),
-                Option(Option.NO_SIMMETRY_BREAKING)
+                zephyrus.Option(zephyrus.Option.RUN_ONLY_ZEPHYRUS),
+                zephyrus.Option(zephyrus.Option.SOLVER_LEX_GECODE),
+                zephyrus.Option(zephyrus.Option.NO_SIMMETRY_BREAKING)
             ],
             bind_preferences=[
-                BindPreference(BindPreference.LOCAL)
+                zephyrus.BindPreference(zephyrus.BindPreference.LOCAL)
             ]
         )
         for i in self.__application.get_fog_components():
@@ -685,16 +719,16 @@ class FogTorch(object):
                     FogComponent(
                         name=c['name'],
                         software=[
-                            Port(
+                            zephyrus.Port(
                                 name=sr
                             ) for sr in c['software']
                         ],
                         hardware=[
-                            NonConsumableResourceRequire(
+                            zephyrus.NonConsumableResourceRequire(
                                 name='vm_type',
                                 value=c['hardware']['vm_type']
                             ),
-                            ConsumableResource(
+                            zephyrus.ConsumableResource(
                                 name='cost',
                                 value=c['hardware']['cost']
                             )

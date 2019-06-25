@@ -1,1 +1,250 @@
-{"components": {}, "locations": {}, "specification": "cost;(sum ?y in components: ?y)", "options": ["--run-only-zephyrus", "--solver lex-gecode", "--no-simmetry-breaking"], "bind preferences": ["local"]}
+{
+  "components": {
+    "IoTController": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "IoTController"
+          ]
+        }
+      ],
+      "requires": {
+        "linux": 1,
+        "fire_sensor_1": 1,
+        "lights_control_1": 1,
+        "thermostate_1": 1,
+        "videocamera_1": 1,
+        "alarm_3": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "vm_type_tiny": 1,
+        "cost": 0
+      }
+    },
+    "fire_sensor_1": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "fire_sensor_1"
+          ]
+        }
+      ],
+      "requires": {
+        "IoTController_fire_sensor_1_link": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "IoTController_fire_sensor_1_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "IoTController_fire_sensor_1_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "to_latency_100": 1,
+        "to_bandwidth": 1,
+        "from_latency_100": 1,
+        "from_bandwidth": 5
+      }
+    },
+    "lights_control_1": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "lights_control_1"
+          ]
+        }
+      ],
+      "requires": {
+        "IoTController_lights_control_1_link": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "invokes": 2160
+      }
+    },
+    "IoTController_lights_control_1_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "IoTController_lights_control_1_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "to_latency_200": 1,
+        "to_bandwidth": 9,
+        "from_latency_200": 1,
+        "from_bandwidth": 10
+      }
+    },
+    "thermostate_1": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "thermostate_1"
+          ]
+        }
+      ],
+      "requires": {
+        "IoTController_thermostate_1_link": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "invokes": 1440
+      }
+    },
+    "IoTController_thermostate_1_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "IoTController_thermostate_1_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "to_latency_2000": 1,
+        "to_bandwidth": 1,
+        "from_latency_2000": 1,
+        "from_bandwidth": 1
+      }
+    },
+    "videocamera_1": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "videocamera_1"
+          ]
+        }
+      ],
+      "requires": {
+        "IoTController_videocamera_1_link": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "invokes": 1
+      }
+    },
+    "IoTController_videocamera_1_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "IoTController_videocamera_1_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "to_latency_50": 1,
+        "to_bandwidth": 1,
+        "from_latency_50": 1,
+        "from_bandwidth": 22
+      }
+    },
+    "alarm_3": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "alarm_3"
+          ]
+        }
+      ],
+      "requires": {
+        "IoTController_alarm_3_link": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "invokes": 150
+      }
+    },
+    "IoTController_alarm_3_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "IoTController_alarm_3_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "to_latency_5000": 1,
+        "to_bandwidth": 1,
+        "from_latency_5000": 1,
+        "from_bandwidth": 5
+      }
+    },
+    "DataStorage": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "DataStorage"
+          ]
+        }
+      ],
+      "requires": {
+        "linux": 1,
+        "mySQL": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "vm_type_xlarge": 1,
+        "cost": 0
+      }
+    },
+    "Dashboard": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "Dashboard"
+          ]
+        }
+      ],
+      "requires": {
+        "linux": 1,
+        "php": 1
+      },
+      "conflicts": [],
+      "resources": {
+        "vm_type_small": 1,
+        "cost": 0
+      }
+    }
+  },
+  "locations": {},
+  "specification": "cost;(sum ?y in components: ?y)",
+  "options": [
+    "--run-only-zephyrus",
+    "--solver lex-gecode",
+    "--no-simmetry-breaking"
+  ],
+  "bind preferences": [
+    "local"
+  ]
+}
