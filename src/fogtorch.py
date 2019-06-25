@@ -4,8 +4,8 @@ from typing import List, Union, Tuple
 
 from zephyrus import NonConsumableResourceProvide, ConsumableResource, Port, \
     NonConsumableResourceRequire, ConsumableResourceProvide, Zephyrus, \
-    Component, ConsumableResourceRequire, FunctionalProvide, FunctionalRequire, \
-    BindPreference, Option, Specification
+    Component, ConsumableResourceRequire, FunctionalProvide, \
+    FunctionalRequire, BindPreference, Option, Specification
 
 
 class Thing(object):
@@ -354,77 +354,6 @@ class FogInfrastructure(object):
                )
 
 
-class Bandwidth(object):
-    upload: Union[str, int, float]
-    download: Union[str, int, float]
-
-    def __init__(self, upload: Union[str, int, float],
-                 download: Union[str, int, float]):
-        self.upload = upload
-        self.download = download
-
-
-class CommunicationLink(object):
-    _from: Port
-    _to: Port
-    _resources: List[ConsumableResource]
-
-    def __init__(self, from_node: Port, to_node: Port,
-                 resources: List[ConsumableResource]):
-        """
-        A communication link is a directed edge between two nodes,
-        with its associated set of resources, e.g. a link from node A to
-        node B is different from a link from node B to node A
-        :param from_node: The node where the communication starts
-        :param to_node: The arrival node of the communication
-        :param resources: The resources consumed by the communication
-        """
-        self._from = from_node
-        self._to = to_node
-        self._resources = resources
-
-
-class FogApplicationLink(CommunicationLink):
-    __latency: int
-    __bandwidth: Bandwidth
-
-    def __init__(self, from_node: Port, to_node: Port, latency: int,
-                 bandwidth: Bandwidth):
-        self.__latency = latency
-        self.__bandwidth = bandwidth
-        super().__init__(
-            from_node,
-            to_node,
-            resources=[
-                NonConsumableResourceProvide(name='latency',
-                                             values=['low', 'medium', 'high']),
-                ConsumableResourceProvide(name='upload_bandwidth',
-                                          value=self.__bandwidth.upload),
-                ConsumableResourceProvide(name='download_bandwidth',
-                                          value=self.__bandwidth.download)
-            ]
-        )
-
-    def to_json_string(self):
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '{' \
-               '\"from\":\"%s\",' \
-               '\"to\":\"%s\",' \
-               '\"latency\":%d,' \
-               '\"up\":%.1f,' \
-               '\"down\":%.1f' \
-               '}' % (
-                   self._from.get_name(),
-                   self._to.get_name(),
-                   self.__latency,
-                   self.__bandwidth.upload,
-                   self.__bandwidth.download
-               )
-
-
 class LinkComponent(Component):
     __port: Port
     __resources: List[Union[ConsumableResourceRequire,
@@ -434,9 +363,7 @@ class LinkComponent(Component):
                  to_latency: Union[int, str],
                  from_latency: Union[int, str],
                  to_bandwidth: float,
-                 from_bandwidth: float,
-                 from_node: Port,
-                 to_node: Port):
+                 from_bandwidth: float):
         self.__port = Port(name=name)
         self.__resources = [
             NonConsumableResourceRequire(
@@ -653,9 +580,9 @@ class FogTorch(object):
             ],
             bind_preferences=[
                 BindPreference(BindPreference.LOCAL)
+            ]
         )
-        fog_components = self.__application.get_fog_components()
-        for i in fog_components:
+        for i in self.__application.get_fog_components():
             z.add_component(i)
             for j in i.get_things():
                 z.add_component(j)
@@ -774,32 +701,28 @@ class FogTorch(object):
                         ],
                         things=[
                             ThingComponent(
-                                name=tr['name'],
+                                name=tc['name'],
                                 link=LinkComponent(
-                                    name=f"{tr['name']}_link",
-                                    to_latency=tr['qos']['to']['latency'],
-                                    from_latency=tr['qos']['from']['latency'],
-                                    to_bandwidth=tr['qos']['to']['bandwidth'],
-                                    from_bandwidth=tr['qos']['from'][
+                                    name=f"{c['name']}_{tc['name']}_link",
+                                    to_latency=tc['qos']['to']['latency'],
+                                    from_latency=tc['qos']['from']['latency'],
+                                    to_bandwidth=tc['qos']['to']['bandwidth'],
+                                    from_bandwidth=tc['qos']['from'][
                                         'bandwidth']
                                 ),
-                                invokes=tr['invokes']
-                            ) for tr in c['things']
+                                invokes=tc['invokes']
+                            ) for tc in c['things']
                         ]
                     ) for c in d['application']['components']
                 ],
                 links=[
                     LinkComponent(
-                        # name=,
-
-                    )
-                    # FogApplicationLink(
-                    #     from_node=Node(name=cl['from']),
-                    #     to_node=Node(name=cl['to']),
-                    #     latency=cl['latency'],
-                    #     bandwidth=Bandwidth(float(cl['up']),
-                    #                         float(cl['down']))
-                    # ) for cl in d['application']['links']
+                        name=f"{lc['from']}_{lc['to']}_link",
+                        to_latency=lc['latency'],
+                        from_latency=lc['latency'],
+                        to_bandwidth=lc['up'],
+                        from_bandwidth=lc['down']
+                    ) for lc in d['application']['links']
                 ]
             )
         )
