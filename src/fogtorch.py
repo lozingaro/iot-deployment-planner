@@ -475,50 +475,100 @@ class ThingComponent(zephyrus.Component):
         return self.__link
 
 
+class FogComponentHardwareRequirement(object):
+    __vm_type: str
+    __cost: float
+
+    def __init__(self, vm_type: str, cost: float):
+        self.__vm_type = vm_type
+        self.__cost = cost
+
+    def get_vm_type(self):
+        return self.__vm_type
+
+    def get_cost(self):
+        return self.__cost
+
+    def to_fogtorch_json_string(self):
+        return '\"vm_type\":\"%s\",' \
+               '\"cost\":%.1f' % (
+                   self.__vm_type,
+                   self.__cost
+               )
+
+
+class FogSoftwareComponent(zephyrus.Port):
+    pass
+
+
 class FogComponent(zephyrus.Component):
     __name: str
-    __software_require: List[zephyrus.Port]
-    __hardware_require: List[Union[zephyrus.ConsumableResourceRequire,
-                                   zephyrus.NonConsumableResourceRequire]]
-    __things_require: List[ThingComponent]
+    __softwares_required: List[FogSoftwareComponent]
+    __hardware_required: FogComponentHardwareRequirement
+    __things_required: List[ThingComponent]
 
-    def __init__(self, name: str, software_require: List[zephyrus.Port] = None,
-                 hardware_require:
-                 List[Union[zephyrus.ConsumableResource,
-                            zephyrus.NonConsumableResourceRequire]] = None,
-                 things_require: List[ThingComponent] = None):
+    def __init__(
+            self,
+            name: str,
+            hardware_required: FogComponentHardwareRequirement,
+            softwares_required: List[zephyrus.Port] = None,
+            things_required: List[ThingComponent] = None
+    ):
         """
         Specification of a component with specific functional (ports) and 
         non-functional (consumable and non-consumable) requirements. 
         In addition to a component, a fog component is connected to a set of 
         things (component themselves).
         :param name: The name of this component, unique identifier for it
-        :param software_require: The softeare (functional requirements) 
-        :param hardware_require:  
-        :param things_require: 
+        :param softwares_required: The software (functional requirements) 
+        required by this component to run, provided as additional ports' names
+        :param hardware_required:  
+        :param things_required: 
         """
         self.__name = name
-        if software_require is None:
-            software_require = []
-        self.__software_require = software_require
-        if hardware_require is None:
-            hardware_require = []
-        self.__hardware_require = hardware_require
-        if things_require is None:
-            things_require = []
-        self.__things_require = things_require
+        self.__hardware_required = hardware_required
+        if softwares_required is None:
+            softwares_required = []
+        self.__softwares_required = softwares_required
+        if things_required is None:
+            things_required = []
+        self.__things_required = things_required
         super().__init__(
             name=name,
-            resources=self.__hardware_require,
+            resources=[
+                zephyrus.ConsumableResourceRequire(
+                    name='vCPUs',
+                    value=8 if hardware_required.get_vm_type() == 'xlarge'
+                    else 4 if hardware_required.get_vm_type() == 'large'
+                    else 2 if hardware_required.get_vm_type() == 'medium'
+                    else 1
+                ),
+                zephyrus.ConsumableResourceRequire(
+                    name='RAM',
+                    value=16 if hardware_required.get_vm_type() == 'xlarge'
+                    else 8 if hardware_required.get_vm_type() == 'large'
+                    else 4 if hardware_required.get_vm_type() == 'medium'
+                    else 2 if hardware_required.get_vm_type() == 'small'
+                    else 1
+                ),
+                zephyrus.ConsumableResourceRequire(
+                    name='HDD',
+                    value=160 if hardware_required.get_vm_type() == 'xlarge'
+                    else 80 if hardware_required.get_vm_type() == 'large'
+                    else 40 if hardware_required.get_vm_type() == 'medium'
+                    else 20 if hardware_required.get_vm_type() == 'small'
+                    else 10
+                )
+            ],
             provides=[zephyrus.FunctionalProvide(
                 ports=[zephyrus.Port(name=self.__name)], num=1)],
             requires=[
                          zephyrus.FunctionalRequire(port=s, num=1) for s in
-                         self.__software_require
+                         self.__softwares_required
                      ] + [
                          zephyrus.FunctionalRequire(
                              port=zephyrus.Port(name=t.get_name()), num=1)
-                         for t in self.__things_require
+                         for t in self.__things_required
                      ],
             conflicts=[]
         )
@@ -536,16 +586,14 @@ class FogComponent(zephyrus.Component):
                '}' % (
                    self.__name,
                    ','.join(
-                       [s.to_json_string() for s in self.__software_require]),
-                   ','.join([h.to_json_string() for h in
-                             self.__hardware_require]),
-                   ','.join(
-                       [t.get_fogtorch_json_string() for t in
-                        self.__things_require])
+                       [s.to_json_string() for s in self.__softwares_required]),
+                   self.__hardware_required.to_fogtorch_json_string(),
+                   ','.join([t.get_fogtorch_json_string() for t in
+                             self.__things_required])
                )
 
     def get_things(self) -> List[ThingComponent]:
-        return self.__things_require
+        return self.__things_required
 
 
 class FogApplication(object):
@@ -602,8 +650,10 @@ class FogTorch(object):
         return '{' \
                '\"infrastructure\":{%s},' \
                '\"application\":{%s}' \
-               '}' % (self.__infrastructure.to_fogtorch_json_string(),
-                      self.__application.to_fogtorch_json_string())
+               '}' % (
+                   self.__infrastructure.to_fogtorch_json_string(),
+                   self.__application.to_fogtorch_json_string()
+               )
 
     def to_zephyrus(self) -> zephyrus.Zephyrus:
         z = zephyrus.Zephyrus(
@@ -722,22 +772,16 @@ class FogTorch(object):
                 components=[
                     FogComponent(
                         name=c['name'],
-                        software_require=[
+                        softwares_required=[
                             zephyrus.Port(
                                 name=sr
                             ) for sr in c['software']
                         ],
-                        hardware_require=[
-                            zephyrus.NonConsumableResourceRequire(
-                                name='vm_type',
-                                value=c['hardware']['vm_type']
-                            ),
-                            zephyrus.ConsumableResource(
-                                name='cost',
-                                value=c['hardware']['cost']
-                            )
-                        ],
-                        things_require=[
+                        hardware_required=FogComponentHardwareRequirement(
+                            vm_type=c['hardware']['vm_type'],
+                            cost=c['hardware']['cost']
+                        ),
+                        things_required=[
                             ThingComponent(
                                 name=tc['name'],
                                 link=LinkComponent(

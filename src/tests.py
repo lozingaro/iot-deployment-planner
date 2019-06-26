@@ -1,15 +1,8 @@
 import json
 import unittest
 
-from fogtorch import FogTorch, FogApplication, FogInfrastructure, \
-    FogComponent, InstalledSoftware, HardwareConfiguration, \
-    InfrastructureLink, LinkRequirement, QosProfile, Thing, ThingComponent, \
-    FogPort, CloudPort, LinkComponent
-from zephyrus import Zephyrus, Location, ConsumableResource, Component, \
-    Specification, FunctionalProvide, FunctionalRequire, Option, \
-    BindPreference, \
-    Conflict, NonConsumableResourceProvide, NonConsumableResourceRequire, \
-    ConsumableResourceRequire, Port
+import fogtorch
+import zephyrus
 
 base_project_path = '/home/spz/Developer/foehn'
 # base_project_path = '/Users/zingaro/Developer/python/foehn'
@@ -23,17 +16,17 @@ class TestFogTorch(unittest.TestCase):
 
     # @unittest.skip
     def test_to_json_string(self):
-        cloud1 = CloudPort(
+        cloud1 = fogtorch.CloudPort(
             name='cloud1',
             software=[
-                InstalledSoftware(name='linux', cost=0.0),
-                InstalledSoftware(name='php', cost=0.0),
-                InstalledSoftware(name='mySQL', cost=45.0),
-                InstalledSoftware(name='python', cost=0.0)
+                fogtorch.InstalledSoftware(name='linux', cost=0.0),
+                fogtorch.InstalledSoftware(name='php', cost=0.0),
+                fogtorch.InstalledSoftware(name='mySQL', cost=45.0),
+                fogtorch.InstalledSoftware(name='python', cost=0.0)
             ],
             x=52.195097,
             y=3.0364791,
-            hardware=HardwareConfiguration(
+            hardware=fogtorch.HardwareConfiguration(
                 cores=0,
                 cores_cost=2.0,
                 ram=0,
@@ -42,17 +35,17 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=1.0
             )
         )
-        cloud2 = CloudPort(
+        cloud2 = fogtorch.CloudPort(
             name='cloud2',
             software=[
-                InstalledSoftware(name='linux', cost=50.0),
-                InstalledSoftware(name='php', cost=0.0),
-                InstalledSoftware(name='mySQL', cost=60.0),
-                InstalledSoftware(name='java', cost=0.0)
+                fogtorch.InstalledSoftware(name='linux', cost=50.0),
+                fogtorch.InstalledSoftware(name='php', cost=0.0),
+                fogtorch.InstalledSoftware(name='mySQL', cost=60.0),
+                fogtorch.InstalledSoftware(name='java', cost=0.0)
             ],
             x=44.123896,
             y=-122.781555,
-            hardware=HardwareConfiguration(
+            hardware=fogtorch.HardwareConfiguration(
                 cores=0,
                 cores_cost=4.0,
                 ram=0,
@@ -68,16 +61,16 @@ class TestFogTorch(unittest.TestCase):
                 ('xlarge', 200.0)
             ]
         )
-        edge1 = FogPort(
+        edge1 = fogtorch.FogPort(
             name='edge1',
             software=[
-                InstalledSoftware(name='linux', cost=0.0),
-                InstalledSoftware(name='php', cost=0.0),
-                InstalledSoftware(name='mySQL', cost=15.0)
+                fogtorch.InstalledSoftware(name='linux', cost=0.0),
+                fogtorch.InstalledSoftware(name='php', cost=0.0),
+                fogtorch.InstalledSoftware(name='mySQL', cost=15.0)
             ],
             x=43.740186,
             y=10.364619,
-            hardware=HardwareConfiguration(
+            hardware=fogtorch.HardwareConfiguration(
                 cores=2,
                 cores_cost=4.0,
                 ram=4,
@@ -86,15 +79,15 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=3.0
             )
         )
-        edge2 = FogPort(
+        edge2 = fogtorch.FogPort(
             name='edge2',
             software=[
-                InstalledSoftware(name='linux', cost=0.0),
-                InstalledSoftware(name='php', cost=0.0),
+                fogtorch.InstalledSoftware(name='linux', cost=0.0),
+                fogtorch.InstalledSoftware(name='php', cost=0.0),
             ],
             x=43.7464449,
             y=10.4615923,
-            hardware=HardwareConfiguration(
+            hardware=fogtorch.HardwareConfiguration(
                 cores=2,
                 cores_cost=0.0,
                 ram=4,
@@ -103,70 +96,74 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=0.0
             )
         )
-        fogtorch = FogTorch(
-            infrastructure=FogInfrastructure(
+        ft = fogtorch.FogTorch(
+            infrastructure=fogtorch.FogInfrastructure(
                 cloud_nodes=[cloud1, cloud2],
                 fog_nodes=[edge1, edge2],
                 links=[
-                    InfrastructureLink(
+                    fogtorch.InfrastructureLink(
                         from_node_name='edge1',
                         to_node_name='cloud1',
                         download_requirements=[
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency=40,
-                                                       bandwidth=5.25),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(latency=40,
+                                                                bandwidth=5.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency="MAX_INT",
-                                                       bandwidth=0.00),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(
+                                    latency="MAX_INT",
+                                    bandwidth=0.00),
                                 percentage=0.02
                             )
                         ],
                         upload_requirements=[
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency=40,
-                                                       bandwidth=2.25),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(latency=40,
+                                                                bandwidth=2.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency="MAX_INT",
-                                                       bandwidth=0.00),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(
+                                    latency="MAX_INT",
+                                    bandwidth=0.00),
                                 percentage=0.02
                             )
                         ]
                     ),
-                    InfrastructureLink(
+                    fogtorch.InfrastructureLink(
                         from_node_name='edge1',
                         to_node_name='cloud2',
                         download_requirements=[
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency=40,
-                                                       bandwidth=5.25),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(latency=40,
+                                                                bandwidth=5.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency="MAX_INT",
-                                                       bandwidth=0.00),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(
+                                    latency="MAX_INT",
+                                    bandwidth=0.00),
                                 percentage=0.02
                             )
                         ],
                         upload_requirements=[
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency=40,
-                                                       bandwidth=2.25),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(latency=40,
+                                                                bandwidth=2.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
-                                qos_profile=QosProfile(latency="MAX_INT",
-                                                       bandwidth=0.00),
+                            fogtorch.LinkRequirement(
+                                qos_profile=fogtorch.QosProfile(
+                                    latency="MAX_INT",
+                                    bandwidth=0.00),
                                 percentage=0.02
                             )
                         ]
                     )
                 ],
                 things=[
-                    Thing(
+                    fogtorch.Thing(
                         name='fire_sensor_1',
                         thing_type='fire',
                         x=43.7464449,
@@ -174,7 +171,7 @@ class TestFogTorch(unittest.TestCase):
                         fog_node='edge1',
                         cost=0.01
                     ),
-                    Thing(
+                    fogtorch.Thing(
                         name='lights_control_1',
                         thing_type='lights_control',
                         x=43.7464449,
@@ -184,22 +181,22 @@ class TestFogTorch(unittest.TestCase):
                     )
                 ]
             ),
-            application=FogApplication(
+            application=fogtorch.FogApplication(
                 components=[
-                    FogComponent(
+                    fogtorch.FogComponent(
                         name='IoTController',
-                        software_require=[
-                            Port(name='linux')
+                        softwares_required=[
+                            zephyrus.Port(name='linux')
                         ],
-                        hardware_require=[
-                            NonConsumableResourceRequire(name='vm_type',
-                                                         value='tiny'),
-                            ConsumableResourceRequire(name='cost', value=0.0)
-                        ],
-                        things_require=[
-                            ThingComponent(
+                        hardware_required=
+                        fogtorch.FogComponentHardwareRequirement(
+                            vm_type='tiny',
+                            cost=0.0
+                        ),
+                        things_required=[
+                            fogtorch.ThingComponent(
                                 name='fire_sensor_1',
-                                link=LinkComponent(
+                                link=fogtorch.LinkComponent(
                                     name='fire_sensor_1_link',
                                     to_latency=100,
                                     to_bandwidth=0.1,
@@ -208,9 +205,9 @@ class TestFogTorch(unittest.TestCase):
                                 ),
                                 invokes=43200
                             ),
-                            ThingComponent(
+                            fogtorch.ThingComponent(
                                 name='lights_control_1',
-                                link=LinkComponent(
+                                link=fogtorch.LinkComponent(
                                     name='lights_control_1_link',
                                     to_latency=200,
                                     to_bandwidth=0.9,
@@ -223,14 +220,14 @@ class TestFogTorch(unittest.TestCase):
                     )
                 ],
                 links=[
-                    LinkComponent(
+                    fogtorch.LinkComponent(
                         name='IoTController_DataStorage_link',
                         to_latency=160,
                         from_latency=160,
                         to_bandwidth=3.5,
                         from_bandwidth=0.5
                     ),
-                    LinkComponent(
+                    fogtorch.LinkComponent(
                         name='IoTController_Dashboard_link',
                         to_latency=140,
                         from_latency=140,
@@ -240,15 +237,15 @@ class TestFogTorch(unittest.TestCase):
                 ]
             )
         )
-        _ = fogtorch.to_json_string()
+        _ = ft.to_json_string()
         # with open(fogtorch_test_path, 'w') as outfile:
         #     json.dump(json.loads(j), outfile)
 
     # @unittest.skip
     def test_from_dict(self):
         with open(fogtorch_input_path, 'r') as infile:
-            ft = FogTorch.from_dict(json.loads(infile.read()))
-        assert isinstance(ft, FogTorch)
+            ft = fogtorch.FogTorch.from_dict(json.loads(infile.read()))
+        assert isinstance(ft, fogtorch.FogTorch)
         j = ft.to_json_string()
         # print(j)
         with open(fogtorch_test_path, 'w') as outfile:
@@ -257,7 +254,7 @@ class TestFogTorch(unittest.TestCase):
     # @unittest.skip
     def test_to_zephyrus(self):
         with open(fogtorch_input_path, 'r') as infile:
-            ft = FogTorch.from_dict(json.loads(infile.read()))
+            ft = fogtorch.FogTorch.from_dict(json.loads(infile.read()))
         z = ft.to_zephyrus()
         j = z.to_json_string()
         # print(j)
@@ -269,85 +266,104 @@ class TestZephyrus(unittest.TestCase):
 
     # @unittest.skip
     def test_to_json_string(self):
-        location_cl1 = Location(
+        location_cl1 = zephyrus.Location(
             name='LOC_CL1', number=1,
             resources=[
-                NonConsumableResourceProvide(
+                zephyrus.NonConsumableResourceProvide(
                     name='LT',
                     values=['high'],
                     number=10
                 ),
-                ConsumableResource(name='DDTR', value=100)
+                zephyrus.ConsumableResource(name='DDTR', value=100)
             ],
             cost=0
         )
-        location_cl2 = Location(
+        location_cl2 = zephyrus.Location(
             name='LOC_CL2', number=1,
             resources=[
-                NonConsumableResourceProvide(
+                zephyrus.NonConsumableResourceProvide(
                     name='LT',
                     values=['medium', 'high'],
                     number=10
                 ),
-                ConsumableResource(name='DDTR', value=100)
+                zephyrus.ConsumableResource(name='DDTR', value=100)
             ],
             cost=0
         )
-        component_cl1 = Component(
+        component_cl1 = zephyrus.Component(
             name='CL1',
             resources=[
-                NonConsumableResourceRequire(name='LT', value='high'),
-                ConsumableResource(name='DDTR', value=100)
+                zephyrus.NonConsumableResourceRequire(name='LT', value='high'),
+                zephyrus.ConsumableResource(name='DDTR', value=100)
             ],
             provides=[
-                FunctionalProvide(ports=[Port('cl1_a'), Port('cl1_b')]),
-                FunctionalProvide(ports=[Port('cl1_c'), Port('cl1_d')]),
+                zephyrus.FunctionalProvide(ports=[
+                    zephyrus.Port('cl1_a'),
+                    zephyrus.Port('cl1_b')
+                ]),
+                zephyrus.FunctionalProvide(
+                    ports=[
+                        zephyrus.Port('cl1_c'),
+                        zephyrus.Port('cl1_d')
+                    ]),
             ],
-            requires=[FunctionalRequire(Port(name='storage'), num=1),
-                      FunctionalRequire(Port(name='controller'), num=1)],
+            requires=[zephyrus.FunctionalRequire(zephyrus.Port(name='storage'),
+                                                 num=1),
+                      zephyrus.FunctionalRequire(
+                          zephyrus.Port(name='controller'), num=1)],
             conflicts=[
-                Conflict(port=Port(name='cl2')),
-                Conflict(port=Port(name='cl3'))
+                zephyrus.Conflict(port=zephyrus.Port(name='cl2')),
+                zephyrus.Conflict(port=zephyrus.Port(name='cl3'))
             ]
         )
-        component_cl2 = Component(
+        component_cl2 = zephyrus.Component(
             name='CL2',
             resources=[
-                NonConsumableResourceRequire(name='LT', value='medium'),
-                ConsumableResource(name='DDTR', value=100)
+                zephyrus.NonConsumableResourceRequire(name='LT',
+                                                      value='medium'),
+                zephyrus.ConsumableResource(name='DDTR', value=100)
             ],
             provides=[
-                FunctionalProvide(ports=[Port('cl2_a'), Port('cl2_b')]),
-                FunctionalProvide(ports=[Port('cl2_c'), Port('cl2_d')]),
+                zephyrus.FunctionalProvide(ports=[
+                    zephyrus.Port('cl2_a'),
+                    zephyrus.Port('cl2_b')
+                ]),
+                zephyrus.FunctionalProvide(ports=[
+                    zephyrus.Port('cl2_c'),
+                    zephyrus.Port('cl2_d')
+                ]),
             ],
-            requires=[FunctionalRequire(Port(name='storage'), num=1),
-                      FunctionalRequire(Port(name='controller'), num=1)],
+            requires=[
+                zephyrus.FunctionalRequire(
+                    zephyrus.Port(name='storage'), num=1),
+                zephyrus.FunctionalRequire(
+                    zephyrus.Port(name='controller'), num=1)],
             conflicts=[
-                Conflict(port=Port(name='cl1')),
-                Conflict(port=Port(name='cl3'))
+                zephyrus.Conflict(port=zephyrus.Port(name='cl1')),
+                zephyrus.Conflict(port=zephyrus.Port(name='cl3'))
             ]
         )
-        zephyrus = Zephyrus(
+        z = zephyrus.Zephyrus(
             locations=[location_cl1, location_cl2],
             specifications=[
-                Specification(
+                zephyrus.Specification(
                     '(Controller=1 and Collector=1)'),
-                Specification(
-                    Specification.TOTAL_COST),
-                Specification(
-                    Specification.SUM_COMPONENTS)
+                zephyrus.Specification(
+                    zephyrus.Specification.TOTAL_COST),
+                zephyrus.Specification(
+                    zephyrus.Specification.SUM_COMPONENTS)
             ],
             components=[component_cl1, component_cl2],
             options=[
-                Option(Option.NO_SIMMETRY_BREAKING),
-                Option(Option.RUN_ONLY_ZEPHYRUS),
-                Option(Option.SOLVER_LEX_GECODE)
+                zephyrus.Option(zephyrus.Option.NO_SIMMETRY_BREAKING),
+                zephyrus.Option(zephyrus.Option.RUN_ONLY_ZEPHYRUS),
+                zephyrus.Option(zephyrus.Option.SOLVER_LEX_GECODE)
             ],
             bind_preferences=[
-                BindPreference(BindPreference.LOCAL)
+                zephyrus.BindPreference(zephyrus.BindPreference.LOCAL)
             ]
         )
-        _ = zephyrus.to_json_string()
+        _ = z.to_json_string()
         # print(j)
         # with open(zephyrus_test_path, 'w') as outfile:
         #     json.dump(json.loads(j), outfile)
@@ -355,8 +371,8 @@ class TestZephyrus(unittest.TestCase):
     # @unittest.skip
     def test_from_dict(self):
         with open(zephyrus_input_path, 'r') as infile:
-            z = Zephyrus.from_dict(json.loads(infile.read()))
-        assert isinstance(z, Zephyrus)
+            z = zephyrus.Zephyrus.from_dict(json.loads(infile.read()))
+        assert isinstance(z, zephyrus.Zephyrus)
         # print(z.to_json_string())
 
 
