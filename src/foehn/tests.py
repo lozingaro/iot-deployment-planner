@@ -1,13 +1,13 @@
 import json
 import unittest
 
-from foehn import CloudNode, FogNode, InstalledSoftware, HardwareConfiguration, \
-    FogTorch, FogInfrastructure, InfrastructureLink, QosProfile, \
-    LinkRequirement, LinkComponent, ThingNode, FogApplication, FogComponent, \
-    FogComponentHardwareRequirement, ThingComponent
-from foehn.zephyrus.zephyrus import Port, FunctionalProvide, ConsumableResource, Zephyrus, \
-    Specification, FunctionalRequire, NonConsumableResourceRequire, Conflict, \
-    NonConsumableResourceProvide, Option, Component, BindPreference, Location
+from foehn import FogTorch, Port, FunctionalRequire, SoftwareProvide, \
+    ThingLocation, Component, StringValue, QosProfile, \
+    FogComponentHardwareRequirement, FunctionalProvide, ConsumableResource, \
+    Zephyrus, FogLocation, FogApplication, LinkRequire, \
+    NonConsumableResourceRequire, FogInfrastructure, FogComponent, \
+    LinkLocation, HardwareProvide, LinkComponent, \
+    NonConsumableResourceProvide, CloudLocation, ThingComponent, Location
 
 base_project_path = '/home/spz/Developer/foehn'
 # base_project_path = '/Users/zingaro/Developer/python/foehn'
@@ -20,18 +20,18 @@ zephyrus_test_path = base_project_path + '/test/zephyrus_input.json'
 class TestFogTorch(unittest.TestCase):
 
     # @unittest.skip
-    def test_to_json_string(self):
-        cloud1 = CloudNode(
+    def test_fogtorch_json(self):
+        cloud1 = CloudLocation(
             name='cloud1',
             software=[
-                InstalledSoftware(name='linux', cost=0.0),
-                InstalledSoftware(name='php', cost=0.0),
-                InstalledSoftware(name='mySQL', cost=45.0),
-                InstalledSoftware(name='python', cost=0.0)
+                SoftwareProvide(name='linux', cost=0.0),
+                SoftwareProvide(name='php', cost=0.0),
+                SoftwareProvide(name='mySQL', cost=45.0),
+                SoftwareProvide(name='python', cost=0.0)
             ],
             x=52.195097,
             y=3.0364791,
-            hardware=HardwareConfiguration(
+            hardware=HardwareProvide(
                 cores=0,
                 cores_cost=2.0,
                 ram=0,
@@ -40,17 +40,17 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=1.0
             )
         )
-        cloud2 = CloudNode(
+        cloud2 = CloudLocation(
             name='cloud2',
             software=[
-                InstalledSoftware(name='linux', cost=50.0),
-                InstalledSoftware(name='php', cost=0.0),
-                InstalledSoftware(name='mySQL', cost=60.0),
-                InstalledSoftware(name='java', cost=0.0)
+                SoftwareProvide(name='linux', cost=50.0),
+                SoftwareProvide(name='php', cost=0.0),
+                SoftwareProvide(name='mySQL', cost=60.0),
+                SoftwareProvide(name='java', cost=0.0)
             ],
             x=44.123896,
             y=-122.781555,
-            hardware=HardwareConfiguration(
+            hardware=HardwareProvide(
                 cores=0,
                 cores_cost=4.0,
                 ram=0,
@@ -66,16 +66,16 @@ class TestFogTorch(unittest.TestCase):
                 ('xlarge', 200.0)
             ]
         )
-        edge1 = FogNode(
+        edge1 = FogLocation(
             name='edge1',
             software=[
-                InstalledSoftware(name='linux', cost=0.0),
-                InstalledSoftware(name='php', cost=0.0),
-                InstalledSoftware(name='mySQL', cost=15.0)
+                SoftwareProvide(name='linux', cost=0.0),
+                SoftwareProvide(name='php', cost=0.0),
+                SoftwareProvide(name='mySQL', cost=15.0)
             ],
             x=43.740186,
             y=10.364619,
-            hardware=HardwareConfiguration(
+            hardware=HardwareProvide(
                 cores=2,
                 cores_cost=4.0,
                 ram=4,
@@ -84,15 +84,15 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=3.0
             )
         )
-        edge2 = FogNode(
+        edge2 = FogLocation(
             name='edge2',
             software=[
-                InstalledSoftware(name='linux', cost=0.0),
-                InstalledSoftware(name='php', cost=0.0),
+                SoftwareProvide(name='linux', cost=0.0),
+                SoftwareProvide(name='php', cost=0.0),
             ],
             x=43.7464449,
             y=10.4615923,
-            hardware=HardwareConfiguration(
+            hardware=HardwareProvide(
                 cores=2,
                 cores_cost=0.0,
                 ram=4,
@@ -102,20 +102,20 @@ class TestFogTorch(unittest.TestCase):
             )
         )
         ft = FogTorch(
-            infrastructure=FogInfrastructure(
-                cloud_nodes=[cloud1, cloud2],
-                fog_nodes=[edge1, edge2],
+            fog_infrastructure=FogInfrastructure(
+                clouds=[cloud1, cloud2],
+                fogs=[edge1, edge2],
                 links=[
-                    InfrastructureLink(
+                    LinkLocation(
                         from_node_name='edge1',
                         to_node_name='cloud1',
                         download_requirements=[
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(latency=40,
                                                        bandwidth=5.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(
                                     latency="MAX_INT",
                                     bandwidth=0.00),
@@ -123,12 +123,12 @@ class TestFogTorch(unittest.TestCase):
                             )
                         ],
                         upload_requirements=[
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(latency=40,
                                                        bandwidth=2.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(
                                     latency="MAX_INT",
                                     bandwidth=0.00),
@@ -136,16 +136,16 @@ class TestFogTorch(unittest.TestCase):
                             )
                         ]
                     ),
-                    InfrastructureLink(
+                    LinkLocation(
                         from_node_name='edge1',
                         to_node_name='cloud2',
                         download_requirements=[
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(latency=40,
                                                        bandwidth=5.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(
                                     latency="MAX_INT",
                                     bandwidth=0.00),
@@ -153,12 +153,12 @@ class TestFogTorch(unittest.TestCase):
                             )
                         ],
                         upload_requirements=[
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(latency=40,
                                                        bandwidth=2.25),
                                 percentage=0.98
                             ),
-                            LinkRequirement(
+                            LinkRequire(
                                 qos_profile=QosProfile(
                                     latency="MAX_INT",
                                     bandwidth=0.00),
@@ -168,7 +168,7 @@ class TestFogTorch(unittest.TestCase):
                     )
                 ],
                 things=[
-                    ThingNode(
+                    ThingLocation(
                         name='fire_sensor_1',
                         thing_type='fire',
                         x=43.7464449,
@@ -176,7 +176,7 @@ class TestFogTorch(unittest.TestCase):
                         fog_node='edge1',
                         cost=0.01
                     ),
-                    ThingNode(
+                    ThingLocation(
                         name='lights_control_1',
                         thing_type='lights_control',
                         x=43.7464449,
@@ -186,7 +186,7 @@ class TestFogTorch(unittest.TestCase):
                     )
                 ]
             ),
-            application=FogApplication(
+            fog_application=FogApplication(
                 components=[
                     FogComponent(
                         name='IoTController',
@@ -242,7 +242,7 @@ class TestFogTorch(unittest.TestCase):
                 ]
             )
         )
-        _ = ft.to_json_string()
+        _ = ft.fogtorch_json()
         # with open(fogtorch_test_path, 'w') as outfile:
         #     json.dump(json.loads(j), outfile)
 
@@ -251,7 +251,7 @@ class TestFogTorch(unittest.TestCase):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         assert isinstance(ft, FogTorch)
-        j = ft.to_json_string()
+        j = ft.fogtorch_json()
         # print(j)
         with open(fogtorch_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
@@ -261,7 +261,7 @@ class TestFogTorch(unittest.TestCase):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
         z = ft.to_zephyrus()
-        j = z.to_json_string()
+        j = z.zephyrus_json()
         # print(j)
         with open(zephyrus_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
@@ -270,7 +270,7 @@ class TestFogTorch(unittest.TestCase):
 class TestZephyrus(unittest.TestCase):
 
     # @unittest.skip
-    def test_to_json_string(self):
+    def test_zephyrus_json(self):
         location_cl1 = Location(
             name='LOC_CL1', number=1,
             resources=[
@@ -317,8 +317,8 @@ class TestZephyrus(unittest.TestCase):
                       FunctionalRequire(
                           Port(name='controller'), num=1)],
             conflicts=[
-                Conflict(port=Port(name='cl2')),
-                Conflict(port=Port(name='cl3'))
+                Port(name='cl2'),
+                Port(name='cl3')
             ]
         )
         component_cl2 = Component(
@@ -344,31 +344,31 @@ class TestZephyrus(unittest.TestCase):
                 FunctionalRequire(
                     Port(name='controller'), num=1)],
             conflicts=[
-                Conflict(port=Port(name='cl1')),
-                Conflict(port=Port(name='cl3'))
+                Port(name='cl1'),
+                Port(name='cl3')
             ]
         )
         z = Zephyrus(
             locations=[location_cl1, location_cl2],
             specifications=[
-                Specification(
+                StringValue(
                     '(Controller=1 and Collector=1)'),
-                Specification(
-                    Specification.TOTAL_COST),
-                Specification(
-                    Specification.SUM_COMPONENTS)
+                StringValue(
+                    StringValue.TOTAL_COST),
+                StringValue(
+                    StringValue.SUM_COMPONENTS)
             ],
             components=[component_cl1, component_cl2],
             options=[
-                Option(Option.NO_SIMMETRY_BREAKING),
-                Option(Option.RUN_ONLY_ZEPHYRUS),
-                Option(Option.SOLVER_LEX_GECODE)
+                StringValue(StringValue.NO_SIMMETRY_BREAKING),
+                StringValue(StringValue.RUN_ONLY_ZEPHYRUS),
+                StringValue(StringValue.SOLVER_LEX_GECODE)
             ],
             bind_preferences=[
-                BindPreference(BindPreference.LOCAL)
+                StringValue(StringValue.LOCAL)
             ]
         )
-        _ = z.to_json_string()
+        _ = z.zephyrus_json()
         # print(j)
         # with open(zephyrus_test_path, 'w') as outfile:
         #     json.dump(json.loads(j), outfile)

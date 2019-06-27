@@ -1,133 +1,8 @@
 from __future__ import annotations
-import sys
+
 from typing import Union, List
 
-
-class Port(object):
-    __name: str
-
-    def __init__(self, name: str):
-        """
-        This is a functional entity, could be a requirement or a provision.
-        :param name: The name associated with this port, unique identifier
-        """
-        self.__name = name
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__name != other.get_name()
-
-    def to_json_string(self) -> str:
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '\"%s\"' % self.__name
-
-    def get_name(self) -> str:
-        return self.__name
-
-
-class ConsumableResource(object):
-    _label: str
-    _value: int
-
-    def __init__(self, name: str, value: Union[str, int, float]):
-        """
-        A stock or supply of assets useful for a port or a location in order to
-        function effectively. In its original version, only consumable resources
-        are considered in this class. See NonConsumable for a non-consumable
-        resource definition.
-        :param name: The name associated with this resource
-        :param value: A numeric representation (a quantity) of this resource
-        """
-        self._label = '_'.join(name.lower().split())
-        if isinstance(value, str):
-            if value == 'MAX_INT':
-                value = sys.maxsize
-            else:
-                raise ValueError
-        if isinstance(value, float):
-            import decimal
-            value = int(value * 10 ** abs(
-                decimal.Decimal(str(value)).as_tuple().exponent))
-        self._value = value
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self._label == other.get_label()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self._label != other.get_label()
-
-    def get_label(self) -> str:
-        return self._label
-
-    def get_value(self):
-        return self._value
-
-    def to_json_string(self):
-        """
-        A JSON formatted string representation of this object
-        :return:
-        """
-        return '\"%s\":%d' % (self._label, self._value)
-
-
-class ConsumableResourceRequire(ConsumableResource):
-    pass
-
-
-class ConsumableResourceProvide(ConsumableResource):
-    pass
-
-
-class NonConsumableResourceProvide(object):
-    __resources: List[ConsumableResource]
-
-    def __init__(self, name: str, values: List[Union[str, int]],
-                 number: int = 100):
-        """
-        A non-consumable resource, such as latency or a qualitative attribute.
-        :param name: The unique identifier for this resource
-        """
-
-        self.__resources = [ConsumableResource(f'{name}_{i}', number) for i
-                            in values]
-
-    def to_json_string(self):
-        """
-        A JSON formatted string representation of this object
-        :return:
-        """
-        return ','.join([r.to_json_string() for r in self.__resources])
+from ... import zephyrus
 
 
 class NonConsumableResourceRequire(object):
@@ -176,51 +51,11 @@ class NonConsumableResourceRequire(object):
         return '\"%s\":%d' % (self._label, self._value)
 
 
-class Value(object):
-    __value: str
-
-    def __init__(self, value: str):
-        """
-
-        :param value: The preference in string format
-        """
-        self.__value = value
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__value == other.get_value()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__value != other.get_value()
-
-    def get_value(self) -> str:
-        """
-        Method to access private attribute
-        :return: The label associated with this obejct
-        """
-        return self.__value
-
-    def to_json_string(self, sep = '\"') -> str:
-        return f'{sep}{self.__value}{sep}'
-
-
 class FunctionalRequire(object):
-    __port: Port
+    __port: zephyrus.Port
     __number: int
 
-    def __init__(self, port: Port, num: int = -1):
+    def __init__(self, port: zephyrus.Port, num: int = -1):
         """
         Require ports, a -1 is used by the bind optimizer to add optional
         bindings
@@ -269,9 +104,9 @@ class FunctionalRequire(object):
 
 class FunctionalProvide(object):
     __number: int
-    __ports: List[Port]
+    __ports: List[zephyrus.Port]
 
-    def __init__(self, ports: List[Port], num: int = -1):
+    def __init__(self, ports: List[zephyrus.Port], num: int = -1):
         """
         Provide (multi)ports
         :param ports: List of provide components
@@ -280,7 +115,7 @@ class FunctionalProvide(object):
         self.__number = num
         self.__ports = ports
 
-    def add_port(self, port: Port) -> FunctionalProvide:
+    def add_port(self, port: zephyrus.Port) -> FunctionalProvide:
         """
         Add a port to this provide object
         :param port: The port to be added
@@ -301,64 +136,20 @@ class FunctionalProvide(object):
         )
 
 
-class Conflict(object):
-    __port: Port
-
-    def __init__(self, port: Port):
-        """
-
-        :param port:
-        """
-        self.__port = port
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self.__port.get_name() == other.get_port().get_name()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self.__port.get_name() != other.get_port().get_name()
-
-    def to_json_string(self):
-        """
-
-        :return:
-        """
-        return '\"%s\"' % self.__port.get_name()
-
-    def get_port(self):
-        """
-
-        :return:
-        """
-        return self.__port
-
-
 class Component(object):
     __name: str
     __resources: List[
-        Union[ConsumableResourceRequire, NonConsumableResourceRequire]]
+        Union[zephyrus.ConsumableResource, NonConsumableResourceRequire]]
     __provides: List[FunctionalProvide]
     __requires: List[FunctionalRequire]
-    __conflicts: List[Conflict]
+    __conflicts: List[zephyrus.Port]
 
     def __init__(self, name: str, resources: List[Union[
-        ConsumableResource,
+        zephyrus.ConsumableResource,
         NonConsumableResourceRequire]],
                  provides: List[FunctionalProvide] = None,
                  requires: List[FunctionalRequire] = None,
-                 conflicts: List[Conflict] = None):
+                 conflicts: List[zephyrus.Port] = None):
         """
 
         :param name: The label for this component
@@ -414,7 +205,7 @@ class Component(object):
             self.__requires.append(require)
         return self
 
-    def add_conflict(self, conflict: Conflict) -> Component:
+    def add_conflict(self, conflict: zephyrus.Port) -> Component:
         """
         Add a conflict to this component
         :param conflict: The conflict label
@@ -424,7 +215,7 @@ class Component(object):
             self.__conflicts.append(conflict)
         return self
 
-    def add_resource(self, resource: Union[ConsumableResource,
+    def add_resource(self, resource: Union[zephyrus.ConsumableResource,
                                            NonConsumableResourceRequire]
                      ) -> Component:
         """
@@ -436,7 +227,7 @@ class Component(object):
             self.__resources.append(resource)
         return self
 
-    def to_json_string(self) -> str:
+    def zephyrus_json(self) -> str:
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object

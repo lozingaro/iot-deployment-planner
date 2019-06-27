@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import List, Union, Tuple
 
-from ..zephyrus import Port
+from ... import zephyrus, NamedValue
 
 
-class ThingNode(object):
+class ThingLocation(object):
     __name: str
     __thing_type: str
     __latitude: float
@@ -22,7 +22,7 @@ class ThingNode(object):
         self.__fog_node = fog_node
         self.__cost = cost
 
-    def to_json_string(self) -> str:
+    def fogtorch_json(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -77,7 +77,7 @@ class QosProfile(object):
                    )
 
 
-class LinkRequirement(object):
+class LinkRequire(object):
     __qos_profile: QosProfile
     __percentage: float
 
@@ -104,15 +104,15 @@ class LinkRequirement(object):
                )
 
 
-class InfrastructureLink(object):
+class LinkLocation(object):
     __from_node_name: str
     __to_node_name: str
-    __download_requirements: List[LinkRequirement]
-    __upload_requirements: List[LinkRequirement]
+    __download_requirements: List[LinkRequire]
+    __upload_requirements: List[LinkRequire]
 
     def __init__(self, from_node_name: str, to_node_name: str,
-                 download_requirements: List[LinkRequirement] = None,
-                 upload_requirements: List[LinkRequirement] = None):
+                 download_requirements: List[LinkRequire] = None,
+                 upload_requirements: List[LinkRequire] = None):
         """
 
         :param from_node_name:
@@ -129,7 +129,7 @@ class InfrastructureLink(object):
             upload_requirements = []
         self.__upload_requirements = upload_requirements
 
-    def to_json_string(self) -> str:
+    def fogtorch_json(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -149,29 +149,7 @@ class InfrastructureLink(object):
                )
 
 
-class InstalledSoftware(object):
-    __name: str
-    __cost: float
-
-    def __init__(self, name: str, cost: float):
-        """
-
-        :param name:
-        :param cost:
-        """
-        self.__name = name
-        self.__cost = cost
-
-    def to_json_string(self):
-        """
-
-        :param self:
-        :return:
-        """
-        return '[\"%s\",%.1f]' % (self.__name, self.__cost)
-
-
-class HardwareConfiguration(object):
+class HardwareProvide(object):
     __cores: int
     __cores_cots: float
     __ram: int
@@ -197,7 +175,7 @@ class HardwareConfiguration(object):
         self.__storage = storage
         self.__storage_cost = storage_cost
 
-    def to_json_string(self):
+    def fogtorch_json(self):
         """
 
         :return:
@@ -217,29 +195,90 @@ class HardwareConfiguration(object):
                )
 
 
-class CloudNode(Port):
-    __hardware_configuration: HardwareConfiguration
+class FogLocation(object):
+    __name: str
+    __hardware_configuration: HardwareProvide
     __latitude: float
     __longitude: float
-    __installed_software: List[InstalledSoftware]
-    __vm_types: List[Tuple[str, float]]
+    __installed_software: List[SoftwareProvide]
 
-    def __init__(self, name: str, hardware: HardwareConfiguration,
-                 x: float = 0.000000, y: float = 0.000000,
-                 software: List[InstalledSoftware] = None,
-                 vm_types: List[Tuple[str, float]] = None):
-        super().__init__(name)
+    def __init__(self,
+                 name: str,
+                 hardware: HardwareProvide,
+                 x: float = 0.000000,
+                 y: float = 0.000000,
+                 software: List[SoftwareProvide] = None
+                 ):
+        self.__name = name
         self.__latitude = x
         self.__longitude = y
         self.__hardware_configuration = hardware
         if software is None:
             software = []
         self.__installed_software = software
+        super().__init__(
+
+        )
+
+    def fogtorch_json(self):
+        """"
+        Represent this object as a JSON string
+        :return: The valid JSON formatted string representation of this object
+        """
+        return '{' \
+               '\"name\":\"%s\",' \
+               '\"software\":[%s],' \
+               '\"hardware\":{%s},' \
+               '\"x\":%.6f,' \
+               '\"y\":%.6f' \
+               '}' % (
+                   self.__name,
+                   ','.join(
+                       [s.fogtorch_json() for s in self.__installed_software]),
+                   self.__hardware_configuration.fogtorch_json(),
+                   self.__latitude,
+                   self.__longitude
+               )
+
+
+class CloudLocation(object):
+    __name: str
+    __latitude: float
+    __longitude: float
+    __hardware_provide: HardwareProvide
+    __software_provide: List[NamedValue]
+    __vm_types: List[NamedValue]
+
+    def __init__(self,
+                 name: str,
+                 hardware: HardwareProvide,
+                 x: float = 0.000000,
+                 y: float = 0.000000,
+                 software: List[NamedValue] = None,
+                 vm_types: List[NamedValue] = None
+                 ):
+        self.__name = name
+        self.__latitude = x
+        self.__longitude = y
+        self.__hardware_provide = hardware
+        if software is None:
+            software = []
+        self.__software_provide = software
         if vm_types is None:
             vm_types = []
         self.__vm_types = vm_types
 
-    def to_json_string(self):
+        self.__cloud_locations = [zephyrus.Location(
+            name=self.__name,
+            number=1,
+            resources=[
+
+            ],
+            cost=i.get_cost() + sum(
+                [j.get_cost() for j in self.__software_provide])
+        ) for i in self.__vm_types]
+
+    def fogtorch_json(self):
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -252,100 +291,64 @@ class CloudNode(Port):
                '\"y\":%.6f' \
                '%s' \
                '}' % (
-                   self.get_name(),
+                   self.__name,
                    ','.join(
-                       [s.to_json_string() for s in self.__installed_software]),
-                   self.__hardware_configuration.to_json_string(),
+                       [s.fogtorch_json() for s in self.__software_provide]),
+                   self.__hardware_provide.fogtorch_json(),
                    self.__latitude,
                    self.__longitude,
-                   ',\"vm_types\":[%s]' % (
-                       ','.join(['[\"%s\",%.1f]' % (vm[0], vm[1]) for vm in
-                                 self.__vm_types])) if len(
-                       self.__vm_types) else ''
-               )
-
-
-class FogNode(Port):
-    __hardware_configuration: HardwareConfiguration
-    __latitude: float
-    __longitude: float
-    __installed_software: List[InstalledSoftware]
-
-    def __init__(self, name: str, hardware: HardwareConfiguration,
-                 x: float = 0.000000,
-                 y: float = 0.000000,
-                 software: List[InstalledSoftware] = None):
-        super().__init__(name)
-        self.__latitude = x
-        self.__longitude = y
-        self.__hardware_configuration = hardware
-        if software is None:
-            software = []
-        self.__installed_software = software
-
-    def to_json_string(self):
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '{' \
-               '\"name\":\"%s\",' \
-               '\"software\":[%s],' \
-               '\"hardware\":{%s},' \
-               '\"x\":%.6f,' \
-               '\"y\":%.6f' \
-               '}' % (
-                   self.get_name(),
-                   ','.join(
-                       [s.to_json_string() for s in self.__installed_software]),
-                   self.__hardware_configuration.to_json_string(),
-                   self.__latitude,
-                   self.__longitude
+                   ',\"vm_  types\":[%s]' % (
+                       ','.join([vm.fogtorch_json()
+                                 for vm in self.__vm_types]))
+                   if len(self.__vm_types) else ''
                )
 
 
 class FogInfrastructure(object):
-    __cloud_nodes: List[CloudNode]
-    __fog_nodes: List[FogNode]
-    __communication_links: List[InfrastructureLink]
-    __things: List[ThingNode]
+    __clouds: List[CloudLocation]
+    __fogs: List[FogLocation]
+    __links: List[LinkLocation]
+    __things: List[ThingLocation]
 
-    def __init__(self, cloud_nodes: List[Port] = None,
-                 fog_nodes: List[Port] = None,
-                 links: List[InfrastructureLink] = None,
-                 things: List[ThingNode] = None):
+    def __init__(self, clouds: List[CloudLocation] = None,
+                 fogs: List[FogLocation] = None,
+                 links: List[LinkLocation] = None,
+                 things: List[ThingLocation] = None):
         """
-        Object representation of the IoT infrastructure, made up of a set of
+        Object representation of the system infrastructure, made up of a set of
         cloud or fog nodes, links, and things
-        :param cloud_nodes: Clouds nodes
-        :param fog_nodes: Fog nodes
+        :param clouds: Clouds nodes
+        :param fogs: Fog nodes
         :param links: Communication links
         :param things: The set of sensor/actuators devices
         """
-        if cloud_nodes is None:
-            cloud_nodes = []
-        self.__cloud_nodes = cloud_nodes
-        if fog_nodes is None:
-            fog_nodes = []
-        self.__fog_nodes = fog_nodes
+        if clouds is None:
+            clouds = []
+        self.__clouds = clouds
+        if fogs is None:
+            fogs = []
+        self.__fogs = fogs
         if links is None:
             links = []
-        self.__communication_links = links
+        self.__links = links
         if things is None:
             things = []
         self.__things = things
 
-    def to_fogtorch_json_string(self) -> str:
+    def fogtorch_json(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        return '\"nodes\":{\"cloud\":[%s],\"fog\":[%s]},' \
+        return '\"nodes\":' \
+               '{' \
+               '\"cloud\":[%s],' \
+               '\"fog\":[%s]' \
+               '},' \
                '\"links\":[%s],' \
                '\"things\":[%s]' % (
-                   ','.join([c.to_json_string() for c in self.__cloud_nodes]),
-                   ','.join([f.to_json_string() for f in self.__fog_nodes]),
-                   ','.join([l.to_json_string() for l in
-                             self.__communication_links]),
-                   ','.join([t.to_json_string() for t in self.__things]),
+                   ','.join([c.fogtorch_json() for c in self.__clouds]),
+                   ','.join([f.fogtorch_json() for f in self.__fogs]),
+                   ','.join([l.fogtorch_json() for l in self.__links]),
+                   ','.join([t.fogtorch_json() for t in self.__things]),
                )

@@ -1,31 +1,60 @@
 from __future__ import annotations
-import sys
+
 from typing import Union, List
+
+from ... import zephyrus
+
+
+class NonConsumableResourceProvide(object):
+    __resources: List[zephyrus.ConsumableResource]
+
+    def __init__(self, name: str, values: List[Union[str, int]],
+                 number: int = 100):
+        """
+        A non-consumable resource, such as latency or a qualitative attribute.
+        :param name: The unique identifier for this resource
+        """
+
+        self.__resources = [zephyrus.ConsumableResource(f'{name}_{i}', number)
+                            for i
+                            in values]
+
+    def to_json_string(self):
+        """
+        A JSON formatted string representation of this object
+        :return:
+        """
+        return ','.join([r.to_json_string() for r in self.__resources])
 
 
 class Location(object):
     __name: str
     __number: int
-    __resources: List[Union[ConsumableResource, NonConsumableResourceProvide]]
+    __resources: List[
+        Union[zephyrus.ConsumableResource, NonConsumableResourceProvide]]
     __cost: int
 
-    def __init__(self, name: str, number: int = 1,
-                 resources: List[Union[ConsumableResource,
+    def __init__(self,
+                 name: str,
+                 number: int = 1,
+                 resources: List[Union[zephyrus.ConsumableResource,
                                        NonConsumableResourceProvide]] = None,
-                 cost: int = 0):
+                 cost: Union[int, float] = 0):
         """
-        The Location object representasion
+        The representation for a Zephyrus location, an abstraction for cloud
+        data center, fog nodes, links and in general every possible entity
+        where a component could be deployed.
         :param name: The label for this location
-        :param number: Number of locations of this type
-        :param resources: Resources provided by this location type
-        :param cost: Cost of a single element of this location type
+        :param number: Number of locations of this type that are available
+        :param resources: Resources provided by this location
+        :param cost: Cost of a single element of this location
         """
         self.__name = name
         self.__number = number
         if resources is None:
             resources = []
         self.__resources = resources
-        self.__cost = cost
+        self.__cost = int(cost)
 
     def __eq__(self, other):
         """
@@ -46,7 +75,7 @@ class Location(object):
         """
         return self.__name != other.get_name()
 
-    def add_resource(self, resource: Union[ConsumableResource,
+    def add_resource(self, resource: Union[zephyrus.ConsumableResource,
                                            NonConsumableResourceProvide]):
         """
         Add a resource to this location if not present
@@ -57,7 +86,7 @@ class Location(object):
             self.__resources.append(resource)
         return self
 
-    def to_json_string(self) -> str:
+    def zephyrus_json(self) -> str:
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object

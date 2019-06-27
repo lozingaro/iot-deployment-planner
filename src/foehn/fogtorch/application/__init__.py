@@ -1,9 +1,13 @@
-from foehn.zephyrus import zephyrus
+from __future__ import annotations
+
+from typing import Union, List
+
+from ... import zephyrus
 
 
 class LinkComponent(zephyrus.Component):
     __port: zephyrus.Port
-    __resources: List[Union[zephyrus.ConsumableResourceRequire,
+    __resources: List[Union[zephyrus.ConsumableResource,
                             zephyrus.NonConsumableResourceRequire]]
     __to_latency: Union[int, str]
     __to_bandwidth: float
@@ -27,7 +31,7 @@ class LinkComponent(zephyrus.Component):
                 name='to_latency',
                 value=to_latency
             ),
-            zephyrus.ConsumableResourceRequire(
+            zephyrus.ConsumableResource(
                 name='to_bandwidth',
                 value=to_bandwidth
             ),
@@ -35,7 +39,7 @@ class LinkComponent(zephyrus.Component):
                 name='from_latency',
                 value=from_latency
             ),
-            zephyrus.ConsumableResourceRequire(
+            zephyrus.ConsumableResource(
                 name='from_bandwidth',
                 value=from_bandwidth
             )
@@ -76,14 +80,14 @@ class LinkComponent(zephyrus.Component):
 class ThingComponent(zephyrus.Component):
     __name: str
     __link: LinkComponent
-    __resources: List[zephyrus.ConsumableResourceRequire]
+    __resources: List[zephyrus.ConsumableResource]
     __port: zephyrus.Port
 
     def __init__(self, name: str, link: LinkComponent, invokes: int = 0):
         self.__name = name
         self.__link = link
         self.__resources = [
-            zephyrus.ConsumableResourceRequire(
+            zephyrus.ConsumableResource(
                 name='invokes',
                 value=invokes
             )
@@ -147,13 +151,9 @@ class FogComponentHardwareRequirement(object):
                )
 
 
-class FogSoftwareComponent(zephyrus.Port):
-    pass
-
-
 class FogComponent(zephyrus.Component):
     __name: str
-    __softwares_required: List[FogSoftwareComponent]
+    __softwares_required: List[zephyrus.Port]
     __hardware_required: FogComponentHardwareRequirement
     __things_required: List[ThingComponent]
 
@@ -186,14 +186,14 @@ class FogComponent(zephyrus.Component):
         super().__init__(
             name=name,
             resources=[
-                zephyrus.ConsumableResourceRequire(
+                zephyrus.ConsumableResource(
                     name='vCPUs',
                     value=8 if hardware_required.get_vm_type() == 'xlarge'
                     else 4 if hardware_required.get_vm_type() == 'large'
                     else 2 if hardware_required.get_vm_type() == 'medium'
                     else 1
                 ),
-                zephyrus.ConsumableResourceRequire(
+                zephyrus.ConsumableResource(
                     name='RAM',
                     value=16 if hardware_required.get_vm_type() == 'xlarge'
                     else 8 if hardware_required.get_vm_type() == 'large'
@@ -201,7 +201,7 @@ class FogComponent(zephyrus.Component):
                     else 2 if hardware_required.get_vm_type() == 'small'
                     else 1
                 ),
-                zephyrus.ConsumableResourceRequire(
+                zephyrus.ConsumableResource(
                     name='HDD',
                     value=160 if hardware_required.get_vm_type() == 'xlarge'
                     else 80 if hardware_required.get_vm_type() == 'large'
@@ -259,7 +259,7 @@ class FogApplication(object):
             components = []
         self.__components = components
 
-    def to_fogtorch_json_string(self) -> str:
+    def fogtorch_json(self) -> str:
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object

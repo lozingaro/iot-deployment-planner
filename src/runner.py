@@ -17,7 +17,7 @@ def plan():
     with requests.Session() as session:
         response = session.post(
             url=zephyrus_url,
-            json=json.loads(ft.to_json_string()),
+            json=json.loads(ft.fogtorch_json()),
             headers={'Content-type': 'application/json'}
         )
         if response.ok:
