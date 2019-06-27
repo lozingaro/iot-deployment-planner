@@ -3,7 +3,7 @@ import json
 import requests
 from flask import Flask, request, jsonify
 
-from fogtorch import FogTorch
+from foehn.fogtorch import FogTorch
 
 app = Flask(__name__)
 

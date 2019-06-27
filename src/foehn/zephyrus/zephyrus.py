@@ -655,7 +655,7 @@ class Zephyrus(object):
                '}' % (
                    ','.join([c.to_json_string() for c in self.__components]),
                    ','.join([l.to_json_string() for l in self.__locations]),
-                   ';'.join(
+                   '; '.join(
                        [s.to_json_string(sep='') for s in
                         self.__specifications]),
                    ','.join([o.to_json_string() for o in self.__options]),
