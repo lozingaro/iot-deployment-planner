@@ -2,17 +2,16 @@ from __future__ import annotations
 
 from .application import *
 from .infrastructure import *
-
 from .. import zephyrus
 
 
 class NamedValue(object):
-    __name: str
-    __cost: float
+    __label: str
+    __value: float  # TODO generlize values to no-float types
 
-    def __init__(self, name: str, cost: float):
-        self.__name = name
-        self.__cost = cost
+    def __init__(self, name: str, value: float):
+        self.__label = '_'.join(name.strip().split()).lower()
+        self.__value = value
 
     def __eq__(self, other) -> bool:
         """
@@ -21,7 +20,7 @@ class NamedValue(object):
         :return: True if the two objects are considered equal, False otherwise
         """
         if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
+            return self.__label == other.get_label()
         return False
 
     def __ne__(self, other) -> bool:
@@ -31,16 +30,16 @@ class NamedValue(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__name != other.get_name()
+        return self.__label != other.get_label()
 
-    def get_name(self):
-        return self.__name
+    def get_label(self):
+        return self.__label
 
-    def get_cost(self):
-        return self.__cost
+    def get_value(self):
+        return self.__value
 
     def fogtorch_json(self):
-        return '[\"%s\",%.1f]' % (self.__name, self.__cost)
+        return '[\"%s\",%.1f]' % (self.__label, self.__value)
 
 
 class FogTorch(object):
@@ -130,13 +129,11 @@ class FogTorch(object):
                         x=cn['x'],
                         y=cn['y'],
                         software=[
-                            SoftwareProvide(
-                                name=s[0],
-                                cost=s[1]
-                            ) for s in cn['software']
+                            NamedValue(name=s[0], value=s[1])
+                            for s in cn['software']
                         ],
                         vm_types=[
-                            (vm[0], vm[1]) for vm in cn['vm_types']
+                            NamedValue(vm[0], vm[1]) for vm in cn['vm_types']
                         ] if 'vm_types' in cn else None
                     ) for cn in d['infrastructure']['nodes']['cloud']
                 ],
@@ -154,9 +151,9 @@ class FogTorch(object):
                         x=fn['x'],
                         y=fn['y'],
                         software=[
-                            SoftwareProvide(
+                            NamedValue(
                                 name=s[0],
-                                cost=s[1]
+                                value=s[1]
                             ) for s in fn['software']
                         ]
                     ) for fn in d['infrastructure']['nodes']['fog']
@@ -201,11 +198,9 @@ class FogTorch(object):
                     FogComponent(
                         name=c['name'],
                         softwares_required=[
-                            zephyrus.Port(
-                                name=sr
-                            ) for sr in c['software']
+                            SoftwareRequire(name=sr) for sr in c['software']
                         ],
-                        hardware_required=FogComponentHardwareRequirement(
+                        hardware_required=HardwareRequire(
                             vm_type=c['hardware']['vm_type'],
                             cost=c['hardware']['cost']
                         ),

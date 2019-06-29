@@ -1,16 +1,17 @@
 import json
 import unittest
 
-from foehn import FogTorch, Port, FunctionalRequire, SoftwareProvide, \
-    ThingLocation, Component, StringValue, QosProfile, \
-    FogComponentHardwareRequirement, FunctionalProvide, ConsumableResource, \
-    Zephyrus, FogLocation, FogApplication, LinkRequire, \
+from foehn import FogTorch, Port, FunctionalRequire, ThingLocation, Component, \
+    StringValue, QosProfile, HardwareRequire, \
+    FunctionalProvide, ConsumableResource, Zephyrus, FogLocation, \
+    FogApplication, LinkRequire, \
     NonConsumableResourceRequire, FogInfrastructure, FogComponent, \
     LinkLocation, HardwareProvide, LinkComponent, \
-    NonConsumableResourceProvide, CloudLocation, ThingComponent, Location
+    NonConsumableResourceProvide, CloudLocation, ThingComponent, Location, \
+    NamedValue, SoftwareRequire
 
-base_project_path = '/home/spz/Developer/foehn'
-# base_project_path = '/Users/zingaro/Developer/python/foehn'
+# base_project_path = '/home/spz/Developer/foehn'
+base_project_path = '/Users/zingaro/Developer/foehn'
 fogtorch_input_path = base_project_path + '/data/fogtorch_input.json'
 fogtorch_test_path = base_project_path + '/test/fogtorch_input.json'
 zephyrus_input_path = base_project_path + '/data/zephyrus_input.json'
@@ -24,10 +25,10 @@ class TestFogTorch(unittest.TestCase):
         cloud1 = CloudLocation(
             name='cloud1',
             software=[
-                SoftwareProvide(name='linux', cost=0.0),
-                SoftwareProvide(name='php', cost=0.0),
-                SoftwareProvide(name='mySQL', cost=45.0),
-                SoftwareProvide(name='python', cost=0.0)
+                NamedValue(name='linux', value=0.0),
+                NamedValue(name='php', value=0.0),
+                NamedValue(name='mySQL', value=45.0),
+                NamedValue(name='python', value=0.0)
             ],
             x=52.195097,
             y=3.0364791,
@@ -43,10 +44,10 @@ class TestFogTorch(unittest.TestCase):
         cloud2 = CloudLocation(
             name='cloud2',
             software=[
-                SoftwareProvide(name='linux', cost=50.0),
-                SoftwareProvide(name='php', cost=0.0),
-                SoftwareProvide(name='mySQL', cost=60.0),
-                SoftwareProvide(name='java', cost=0.0)
+                NamedValue(name='linux', value=50.0),
+                NamedValue(name='php', value=0.0),
+                NamedValue(name='mySQL', value=60.0),
+                NamedValue(name='java', value=0.0)
             ],
             x=44.123896,
             y=-122.781555,
@@ -59,19 +60,19 @@ class TestFogTorch(unittest.TestCase):
                 storage_cost=1.0
             ),
             vm_types=[
-                ('tiny', 7.0),
-                ('small', 25.0),
-                ('medium', 50.0),
-                ('large', 100.0),
-                ('xlarge', 200.0)
+                NamedValue(name='tiny', value=7.0),
+                NamedValue(name='small', value=25.0),
+                NamedValue(name='medium', value=50.0),
+                NamedValue(name='large', value=100.0),
+                NamedValue(name='xlarge', value=200.0)
             ]
         )
         edge1 = FogLocation(
             name='edge1',
             software=[
-                SoftwareProvide(name='linux', cost=0.0),
-                SoftwareProvide(name='php', cost=0.0),
-                SoftwareProvide(name='mySQL', cost=15.0)
+                NamedValue(name='linux', value=0.0),
+                NamedValue(name='php', value=0.0),
+                NamedValue(name='mySQL', value=15.0)
             ],
             x=43.740186,
             y=10.364619,
@@ -87,8 +88,8 @@ class TestFogTorch(unittest.TestCase):
         edge2 = FogLocation(
             name='edge2',
             software=[
-                SoftwareProvide(name='linux', cost=0.0),
-                SoftwareProvide(name='php', cost=0.0),
+                NamedValue(name='linux', value=0.0),
+                NamedValue(name='php', value=0.0),
             ],
             x=43.7464449,
             y=10.4615923,
@@ -191,10 +192,9 @@ class TestFogTorch(unittest.TestCase):
                     FogComponent(
                         name='IoTController',
                         softwares_required=[
-                            Port(name='linux')
+                            SoftwareRequire(name='linux')
                         ],
-                        hardware_required=
-                        FogComponentHardwareRequirement(
+                        hardware_required=HardwareRequire(
                             vm_type='tiny',
                             cost=0.0
                         ),
@@ -378,7 +378,7 @@ class TestZephyrus(unittest.TestCase):
         with open(zephyrus_input_path, 'r') as infile:
             z = Zephyrus.from_dict(json.loads(infile.read()))
         assert isinstance(z, Zephyrus)
-        # print(z.to_json_string())
+        # print(z.zephyrus_json())
 
 
 if __name__ == '__main__':

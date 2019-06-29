@@ -43,7 +43,7 @@ class NonConsumableResourceRequire(object):
     def get_value(self):
         return self._value
 
-    def to_json_string(self):
+    def zephyrus_json(self):
         """
         A JSON formatted string representation of this object
         :return:
@@ -82,15 +82,16 @@ class FunctionalRequire(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__port.get_name() != other.get_port().get_name()
+        return self.__port.get_name() != other.get_port().get_label()
 
-    def to_json_string(self) -> str:
+    def zephyrus_json(
+            self) -> str:  # TODO change all to_json_string -> zephyrus_json
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
         return '%s:%d' % (
-            self.__port.to_json_string(),
+            self.__port.zephyrus_json(),
             self.__number
         )
 
@@ -125,14 +126,14 @@ class FunctionalProvide(object):
             self.__ports.append(port)
         return self
 
-    def to_json_string(self) -> str:
+    def zephyrus_json(self) -> str:
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
         return '{\"num\":%d,\"ports\":[%s]}' % (
             self.__number,
-            ','.join([p.to_json_string() for p in self.__ports])
+            ','.join([p.zephyrus_json() for p in self.__ports])
         )
 
 
@@ -184,7 +185,7 @@ class Component(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__name != other.get_name()
+        return self.__name != other.get_label()
 
     def add_provide(self, provide: FunctionalProvide) -> Component:
         """
@@ -239,10 +240,10 @@ class Component(object):
                '\"resources\":{%s}' \
                '}' % (
                    self.__name,
-                   ','.join([p.to_json_string() for p in self.__provides]),
-                   ','.join([req.to_json_string() for req in self.__requires]),
-                   ','.join([c.to_json_string() for c in self.__conflicts]),
-                   ','.join([res.to_json_string() for res in
+                   ','.join([p.zephyrus_json() for p in self.__provides]),
+                   ','.join([req.zephyrus_json() for req in self.__requires]),
+                   ','.join([c.zephyrus_json() for c in self.__conflicts]),
+                   ','.join([res.zephyrus_json() for res in
                              self.__resources])
                )
 

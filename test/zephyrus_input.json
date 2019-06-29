@@ -5,7 +5,7 @@
         {
           "num": 1,
           "ports": [
-            "IoTController"
+            "iotcontroller"
           ]
         }
       ],
@@ -34,7 +34,7 @@
         }
       ],
       "requires": {
-        "IoTController_fire_sensor_1_link": 1
+        "iotcontroller_fire_sensor_1_link": 1
       },
       "conflicts": [],
       "resources": {
@@ -46,17 +46,17 @@
         {
           "num": 1,
           "ports": [
-            "IoTController_fire_sensor_1_link"
+            "iotcontroller_fire_sensor_1_link"
           ]
         }
       ],
       "requires": {},
       "conflicts": [],
       "resources": {
-        "to_latency_100": 1,
-        "to_bandwidth": 1,
         "from_latency_100": 1,
-        "from_bandwidth": 5
+        "to_latency_100": 1,
+        "from_bandwidth": 5,
+        "to_bandwidth": 1
       }
     },
     "lights_control_1": {
@@ -69,7 +69,7 @@
         }
       ],
       "requires": {
-        "IoTController_lights_control_1_link": 1
+        "iotcontroller_lights_control_1_link": 1
       },
       "conflicts": [],
       "resources": {
@@ -81,17 +81,17 @@
         {
           "num": 1,
           "ports": [
-            "IoTController_lights_control_1_link"
+            "iotcontroller_lights_control_1_link"
           ]
         }
       ],
       "requires": {},
       "conflicts": [],
       "resources": {
-        "to_latency_200": 1,
-        "to_bandwidth": 9,
         "from_latency_200": 1,
-        "from_bandwidth": 10
+        "to_latency_200": 1,
+        "from_bandwidth": 10,
+        "to_bandwidth": 9
       }
     },
     "thermostate_1": {
@@ -104,7 +104,7 @@
         }
       ],
       "requires": {
-        "IoTController_thermostate_1_link": 1
+        "iotcontroller_thermostate_1_link": 1
       },
       "conflicts": [],
       "resources": {
@@ -116,17 +116,17 @@
         {
           "num": 1,
           "ports": [
-            "IoTController_thermostate_1_link"
+            "iotcontroller_thermostate_1_link"
           ]
         }
       ],
       "requires": {},
       "conflicts": [],
       "resources": {
-        "to_latency_2000": 1,
-        "to_bandwidth": 1,
         "from_latency_2000": 1,
-        "from_bandwidth": 1
+        "to_latency_2000": 1,
+        "from_bandwidth": 1,
+        "to_bandwidth": 1
       }
     },
     "videocamera_1": {
@@ -139,7 +139,7 @@
         }
       ],
       "requires": {
-        "IoTController_videocamera_1_link": 1
+        "iotcontroller_videocamera_1_link": 1
       },
       "conflicts": [],
       "resources": {
@@ -151,17 +151,17 @@
         {
           "num": 1,
           "ports": [
-            "IoTController_videocamera_1_link"
+            "iotcontroller_videocamera_1_link"
           ]
         }
       ],
       "requires": {},
       "conflicts": [],
       "resources": {
-        "to_latency_50": 1,
-        "to_bandwidth": 1,
         "from_latency_50": 1,
-        "from_bandwidth": 22
+        "to_latency_50": 1,
+        "from_bandwidth": 22,
+        "to_bandwidth": 1
       }
     },
     "alarm_3": {
@@ -174,7 +174,7 @@
         }
       ],
       "requires": {
-        "IoTController_alarm_3_link": 1
+        "iotcontroller_alarm_3_link": 1
       },
       "conflicts": [],
       "resources": {
@@ -186,17 +186,17 @@
         {
           "num": 1,
           "ports": [
-            "IoTController_alarm_3_link"
+            "iotcontroller_alarm_3_link"
           ]
         }
       ],
       "requires": {},
       "conflicts": [],
       "resources": {
-        "to_latency_5000": 1,
-        "to_bandwidth": 1,
         "from_latency_5000": 1,
-        "from_bandwidth": 5
+        "to_latency_5000": 1,
+        "from_bandwidth": 5,
+        "to_bandwidth": 1
       }
     },
     "DataStorage": {
@@ -204,13 +204,13 @@
         {
           "num": 1,
           "ports": [
-            "DataStorage"
+            "datastorage"
           ]
         }
       ],
       "requires": {
         "linux": 1,
-        "mySQL": 1
+        "mysql": 1
       },
       "conflicts": [],
       "resources": {
@@ -224,7 +224,7 @@
         {
           "num": 1,
           "ports": [
-            "Dashboard"
+            "dashboard"
           ]
         }
       ],

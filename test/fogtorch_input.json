@@ -14,7 +14,7 @@
               0.0
             ],
             [
-              "mySQL",
+              "mysql",
               45.0
             ],
             [
@@ -45,7 +45,7 @@
               0.0
             ],
             [
-              "mySQL",
+              "mysql",
               60.0
             ],
             [
@@ -63,7 +63,7 @@
           },
           "x": 44.123896,
           "y": -122.781555,
-          "vm_types": [
+          "vm_ types": [
             [
               "tiny",
               7.0
@@ -100,7 +100,7 @@
               0.0
             ],
             [
-              "mySQL",
+              "mysql",
               15.0
             ]
           ],
@@ -146,7 +146,7 @@
               0.0
             ],
             [
-              "mySQL",
+              "mysql",
               0.0
             ]
           ],
@@ -521,12 +521,12 @@
             "name": "fire_sensor_1",
             "qos": {
               "to": {
-                "latency": 1,
-                "bandwidth": 1
+                "latency": 100,
+                "bandwidth": 0
               },
               "from": {
-                "latency": 1,
-                "bandwidth": 5
+                "latency": 100,
+                "bandwidth": 0
               }
             },
             "invokes": 43200
@@ -535,12 +535,12 @@
             "name": "lights_control_1",
             "qos": {
               "to": {
-                "latency": 1,
-                "bandwidth": 9
+                "latency": 200,
+                "bandwidth": 0
               },
               "from": {
-                "latency": 1,
-                "bandwidth": 10
+                "latency": 200,
+                "bandwidth": 1
               }
             },
             "invokes": 2160
@@ -549,12 +549,12 @@
             "name": "thermostate_1",
             "qos": {
               "to": {
-                "latency": 1,
-                "bandwidth": 1
+                "latency": 2000,
+                "bandwidth": 0
               },
               "from": {
-                "latency": 1,
-                "bandwidth": 1
+                "latency": 2000,
+                "bandwidth": 0
               }
             },
             "invokes": 1440
@@ -563,12 +563,12 @@
             "name": "videocamera_1",
             "qos": {
               "to": {
-                "latency": 1,
-                "bandwidth": 1
+                "latency": 50,
+                "bandwidth": 0
               },
               "from": {
-                "latency": 1,
-                "bandwidth": 22
+                "latency": 50,
+                "bandwidth": 2
               }
             },
             "invokes": 1
@@ -577,12 +577,12 @@
             "name": "alarm_3",
             "qos": {
               "to": {
-                "latency": 1,
-                "bandwidth": 1
+                "latency": 5000,
+                "bandwidth": 0
               },
               "from": {
-                "latency": 1,
-                "bandwidth": 5
+                "latency": 5000,
+                "bandwidth": 0
               }
             },
             "invokes": 150

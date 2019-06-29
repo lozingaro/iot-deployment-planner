@@ -7,14 +7,14 @@ from .location import *
 
 
 class Port(object):
-    __name: str
+    __label: str
 
     def __init__(self, name: str):
         """
         This is a functional entity, could be a requirement or a provision.
         :param name: The name associated with this port, unique identifier
         """
-        self.__name = name
+        self.__label = '_'.join(name.strip().split()).lower()
 
     def __eq__(self, other) -> bool:
         """
@@ -23,7 +23,7 @@ class Port(object):
         :return: True if the two objects are considered equal, False otherwise
         """
         if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
+            return self.__label == other.get_name()
         return False
 
     def __ne__(self, other) -> bool:
@@ -33,17 +33,17 @@ class Port(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__name != other.get_name()
+        return self.__label != other.get_label()
 
-    def to_json_string(self) -> str:
+    def zephyrus_json(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
         """
-        return '\"%s\"' % self.__name
+        return '\"%s\"' % self.__label
 
     def get_name(self) -> str:
-        return self.__name
+        return self.__label
 
 
 class ConsumableResource(object):
@@ -96,7 +96,65 @@ class ConsumableResource(object):
     def get_value(self):
         return self._value
 
-    def to_json_string(self):
+    def zephyrus_json(self):
+        """
+        A JSON formatted string representation of this object
+        :return:
+        """
+        return '\"%s\":%d' % (self._label, self._value)
+
+
+class ConsumableResourceProvide(ConsumableResource):
+    _label: str
+    _value: int
+
+    def __init__(self, name: str, value: Union[str, int, float]):
+        """
+        A stock or supply of assets useful for a port or a location in order to
+        function effectively. In its original version, only consumable resources
+        are considered in this class. See NonConsumable for a non-consumable
+        resource definition.
+        :param name: The name associated with this resource
+        :param value: A numeric representation (a quantity) of this resource
+        """
+        self._label = '_'.join(name.lower().split())
+        if isinstance(value, str):
+            if value == 'MAX_INT':
+                value = sys.maxsize
+            else:
+                raise ValueError
+        if isinstance(value, float):
+            import decimal
+            value = int(value * 10 ** abs(
+                decimal.Decimal(str(value)).as_tuple().exponent))
+        self._value = value
+
+    def __eq__(self, other) -> bool:
+        """
+        Override the default Equals behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered equal, False otherwise
+        """
+        if isinstance(other, self.__class__):
+            return self._label == other.get_label()
+        return False
+
+    def __ne__(self, other) -> bool:
+        """
+        Override the default Unequal behavior
+        :param other: The object to compare
+        :return: True if the two objects are considered non-equal, False
+        otherwise
+        """
+        return self._label != other.get_label()
+
+    def get_label(self) -> str:
+        return self._label
+
+    def get_value(self):
+        return self._value
+
+    def zephyrus_json(self):
         """
         A JSON formatted string representation of this object
         :return:

@@ -19,12 +19,12 @@ class NonConsumableResourceProvide(object):
                             for i
                             in values]
 
-    def to_json_string(self):
+    def zephyrus_json(self):
         """
         A JSON formatted string representation of this object
         :return:
         """
-        return ','.join([r.to_json_string() for r in self.__resources])
+        return ','.join([r.zephyrus_json() for r in self.__resources])
 
 
 class Location(object):
@@ -73,7 +73,7 @@ class Location(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__name != other.get_name()
+        return self.__name != other.get_label()
 
     def add_resource(self, resource: Union[zephyrus.ConsumableResource,
                                            NonConsumableResourceProvide]):
@@ -95,7 +95,7 @@ class Location(object):
             self.__name,
             self.__cost,
             self.__number,
-            ','.join([r.to_json_string() for r in self.__resources])
+            ','.join([r.zephyrus_json() for r in self.__resources])
         )
 
     def get_name(self) -> str:

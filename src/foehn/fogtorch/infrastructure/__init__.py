@@ -1,8 +1,9 @@
 from __future__ import annotations
 
-from typing import List, Union, Tuple
+from typing import List, Union
 
-from ... import zephyrus, NamedValue
+from ... import fogtorch
+from ... import zephyrus
 
 
 class ThingLocation(object):
@@ -58,7 +59,7 @@ class QosProfile(object):
         self.__latency = latency
         self.__bandwidth = bandwidth
 
-    def to_json_string(self) -> str:
+    def fogtorch_json(self) -> str:
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -90,7 +91,7 @@ class LinkRequire(object):
         self.__qos_profile = qos_profile
         self.__percentage = percentage
 
-    def to_json_string(self):
+    def fogtorch_json(self):
         """"
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object
@@ -99,7 +100,7 @@ class LinkRequire(object):
                '\"qos\":{%s},' \
                '\"percentage\":%.1f' \
                '}' % (
-                   self.__qos_profile.to_json_string(),
+                   self.__qos_profile.fogtorch_json(),
                    self.__percentage
                )
 
@@ -142,10 +143,10 @@ class LinkLocation(object):
                '}' % (
                    self.__from_node_name,
                    self.__to_node_name,
-                   ','.join(dr.to_json_string() for dr in
+                   ','.join(dr.fogtorch_json() for dr in
                             self.__download_requirements),
                    ','.join(
-                       ur.to_json_string() for ur in self.__upload_requirements)
+                       ur.fogtorch_json() for ur in self.__upload_requirements)
                )
 
 
@@ -200,14 +201,14 @@ class FogLocation(object):
     __hardware_configuration: HardwareProvide
     __latitude: float
     __longitude: float
-    __installed_software: List[SoftwareProvide]
+    __installed_software: List[fogtorch.NamedValue]
 
     def __init__(self,
                  name: str,
                  hardware: HardwareProvide,
                  x: float = 0.000000,
                  y: float = 0.000000,
-                 software: List[SoftwareProvide] = None
+                 software: List[fogtorch.NamedValue] = None
                  ):
         self.__name = name
         self.__latitude = x
@@ -216,9 +217,6 @@ class FogLocation(object):
         if software is None:
             software = []
         self.__installed_software = software
-        super().__init__(
-
-        )
 
     def fogtorch_json(self):
         """"
@@ -246,16 +244,16 @@ class CloudLocation(object):
     __latitude: float
     __longitude: float
     __hardware_provide: HardwareProvide
-    __software_provide: List[NamedValue]
-    __vm_types: List[NamedValue]
+    __software_provide: List[fogtorch.NamedValue]
+    __vm_types: List[fogtorch.NamedValue]
 
     def __init__(self,
                  name: str,
                  hardware: HardwareProvide,
                  x: float = 0.000000,
                  y: float = 0.000000,
-                 software: List[NamedValue] = None,
-                 vm_types: List[NamedValue] = None
+                 software: List[fogtorch.NamedValue] = None,
+                 vm_types: List[fogtorch.NamedValue] = None
                  ):
         self.__name = name
         self.__latitude = x
@@ -267,15 +265,14 @@ class CloudLocation(object):
         if vm_types is None:
             vm_types = []
         self.__vm_types = vm_types
-
         self.__cloud_locations = [zephyrus.Location(
             name=self.__name,
             number=1,
             resources=[
 
             ],
-            cost=i.get_cost() + sum(
-                [j.get_cost() for j in self.__software_provide])
+            cost=i.get_value() + sum(
+                [j.get_value() for j in self.__software_provide])
         ) for i in self.__vm_types]
 
     def fogtorch_json(self):
@@ -297,7 +294,7 @@ class CloudLocation(object):
                    self.__hardware_provide.fogtorch_json(),
                    self.__latitude,
                    self.__longitude,
-                   ',\"vm_  types\":[%s]' % (
+                   ',\"vm_ types\":[%s]' % (
                        ','.join([vm.fogtorch_json()
                                  for vm in self.__vm_types]))
                    if len(self.__vm_types) else ''
