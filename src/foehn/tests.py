@@ -3,11 +3,11 @@ import unittest
 
 from foehn import FogTorch, Port, FunctionalRequire, ThingLocation, Component, \
     StringValue, QosProfile, HardwareRequire, \
-    FunctionalProvide, ConsumableResource, Zephyrus, FogLocation, \
-    FogApplication, LinkRequire, \
+    FunctionalProvide, ConsumableResource, Zephyrus, FogApplication, \
+    LinkRequire, \
     NonConsumableResourceRequire, FogInfrastructure, FogComponent, \
     LinkLocation, HardwareProvide, LinkComponent, \
-    NonConsumableResourceProvide, CloudLocation, ThingComponent, Location, \
+    NonConsumableResourceProvide, FogLocation, ThingComponent, Location, \
     NamedValue, SoftwareRequire
 
 # base_project_path = '/home/spz/Developer/foehn'
@@ -22,7 +22,7 @@ class TestFogTorch(unittest.TestCase):
 
     # @unittest.skip
     def test_fogtorch_json(self):
-        cloud1 = CloudLocation(
+        cloud1 = FogLocation(
             name='cloud1',
             software=[
                 NamedValue(name='linux', value=0.0),
@@ -32,16 +32,25 @@ class TestFogTorch(unittest.TestCase):
             ],
             x=52.195097,
             y=3.0364791,
-            hardware=HardwareProvide(
-                cores=0,
-                cores_cost=2.0,
-                ram=0,
-                ram_cost=3.0,
-                storage=0,
-                storage_cost=1.0
-            )
+            hardware=[
+                HardwareProvide(
+                    name='cores',
+                    value=2,
+                    cost=2.0
+                ),
+                HardwareProvide(
+                    name='ram',
+                    value=3,
+                    cost=3.0
+                ),
+                HardwareProvide(
+                    name='storage',
+                    value=10,
+                    cost=1.0
+                )
+            ]
         )
-        cloud2 = CloudLocation(
+        cloud2 = FogLocation(
             name='cloud2',
             software=[
                 NamedValue(name='linux', value=50.0),
@@ -51,14 +60,23 @@ class TestFogTorch(unittest.TestCase):
             ],
             x=44.123896,
             y=-122.781555,
-            hardware=HardwareProvide(
-                cores=0,
-                cores_cost=4.0,
-                ram=0,
-                ram_cost=6.0,
-                storage=0,
-                storage_cost=1.0
-            ),
+            hardware=[
+                HardwareProvide(
+                    name='cores',
+                    value=0,
+                    cost=4.0
+                ),
+                HardwareProvide(
+                    name='ram',
+                    value=0,
+                    cost=6.0
+                ),
+                HardwareProvide(
+                    name='storage',
+                    value=0,
+                    cost=1.0
+                )
+            ],
             vm_types=[
                 NamedValue(name='tiny', value=7.0),
                 NamedValue(name='small', value=25.0),
@@ -76,14 +94,23 @@ class TestFogTorch(unittest.TestCase):
             ],
             x=43.740186,
             y=10.364619,
-            hardware=HardwareProvide(
-                cores=2,
-                cores_cost=4.0,
-                ram=4,
-                ram_cost=5.0,
-                storage=32,
-                storage_cost=3.0
-            )
+            hardware=[
+                HardwareProvide(
+                    name='cores',
+                    value=2,
+                    cost=4.0
+                ),
+                HardwareProvide(
+                    name='ram',
+                    value=4,
+                    cost=5.0
+                ),
+                HardwareProvide(
+                    name='storage',
+                    value=32,
+                    cost=3.0
+                )
+            ]
         )
         edge2 = FogLocation(
             name='edge2',
@@ -93,14 +120,23 @@ class TestFogTorch(unittest.TestCase):
             ],
             x=43.7464449,
             y=10.4615923,
-            hardware=HardwareProvide(
-                cores=2,
-                cores_cost=0.0,
-                ram=4,
-                ram_cost=0.0,
-                storage=32,
-                storage_cost=0.0
-            )
+            hardware=[
+                HardwareProvide(
+                    name='cores',
+                    value=2,
+                    cost=0.0
+                ),
+                HardwareProvide(
+                    name='ram',
+                    value=4,
+                    cost=0.0
+                ),
+                HardwareProvide(
+                    name='storage',
+                    value=32,
+                    cost=0.0
+                )
+            ]
         )
         ft = FogTorch(
             fog_infrastructure=FogInfrastructure(
@@ -188,7 +224,7 @@ class TestFogTorch(unittest.TestCase):
                 ]
             ),
             fog_application=FogApplication(
-                components=[
+                fog_components=[
                     FogComponent(
                         name='IoTController',
                         softwares_required=[
@@ -224,7 +260,7 @@ class TestFogTorch(unittest.TestCase):
                         ]
                     )
                 ],
-                links=[
+                link_components=[
                     LinkComponent(
                         name='IoTController_DataStorage_link',
                         to_latency=160,

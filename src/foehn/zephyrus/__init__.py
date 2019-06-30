@@ -33,7 +33,7 @@ class Port(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__label != other.get_label()
+        return self.__label != other.label()
 
     def zephyrus_json(self) -> str:
         """"
@@ -47,8 +47,8 @@ class Port(object):
 
 
 class ConsumableResource(object):
-    _label: str
-    _value: int
+    __label: str
+    __value: int
 
     def __init__(self, name: str, value: Union[str, int, float]):
         """
@@ -59,7 +59,7 @@ class ConsumableResource(object):
         :param name: The name associated with this resource
         :param value: A numeric representation (a quantity) of this resource
         """
-        self._label = '_'.join(name.lower().split())
+        self.__label = '_'.join(name.lower().split())
         if isinstance(value, str):
             if value == 'MAX_INT':
                 value = sys.maxsize
@@ -69,7 +69,7 @@ class ConsumableResource(object):
             import decimal
             value = int(value * 10 ** abs(
                 decimal.Decimal(str(value)).as_tuple().exponent))
-        self._value = value
+        self.__value = value
 
     def __eq__(self, other) -> bool:
         """
@@ -78,7 +78,7 @@ class ConsumableResource(object):
         :return: True if the two objects are considered equal, False otherwise
         """
         if isinstance(other, self.__class__):
-            return self._label == other.get_label()
+            return self.__label == other.label()
         return False
 
     def __ne__(self, other) -> bool:
@@ -88,78 +88,20 @@ class ConsumableResource(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self._label != other.get_label()
+        return self.__label != other.label()
 
-    def get_label(self) -> str:
-        return self._label
+    def label(self) -> str:
+        return self.__label
 
-    def get_value(self):
-        return self._value
-
-    def zephyrus_json(self):
-        """
-        A JSON formatted string representation of this object
-        :return:
-        """
-        return '\"%s\":%d' % (self._label, self._value)
-
-
-class ConsumableResourceProvide(ConsumableResource):
-    _label: str
-    _value: int
-
-    def __init__(self, name: str, value: Union[str, int, float]):
-        """
-        A stock or supply of assets useful for a port or a location in order to
-        function effectively. In its original version, only consumable resources
-        are considered in this class. See NonConsumable for a non-consumable
-        resource definition.
-        :param name: The name associated with this resource
-        :param value: A numeric representation (a quantity) of this resource
-        """
-        self._label = '_'.join(name.lower().split())
-        if isinstance(value, str):
-            if value == 'MAX_INT':
-                value = sys.maxsize
-            else:
-                raise ValueError
-        if isinstance(value, float):
-            import decimal
-            value = int(value * 10 ** abs(
-                decimal.Decimal(str(value)).as_tuple().exponent))
-        self._value = value
-
-    def __eq__(self, other) -> bool:
-        """
-        Override the default Equals behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered equal, False otherwise
-        """
-        if isinstance(other, self.__class__):
-            return self._label == other.get_label()
-        return False
-
-    def __ne__(self, other) -> bool:
-        """
-        Override the default Unequal behavior
-        :param other: The object to compare
-        :return: True if the two objects are considered non-equal, False
-        otherwise
-        """
-        return self._label != other.get_label()
-
-    def get_label(self) -> str:
-        return self._label
-
-    def get_value(self):
-        return self._value
+    def value(self):
+        return self.__value
 
     def zephyrus_json(self):
         """
         A JSON formatted string representation of this object
         :return:
         """
-        return '\"%s\":%d' % (self._label, self._value)
+        return '\"%s\":%d' % (self.__label, self.__value)
 
 
 class StringValue(object):
@@ -195,7 +137,7 @@ class StringValue(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__value != other.get_value()
+        return self.__value != other.value()
 
     def get_value(self) -> str:
         """

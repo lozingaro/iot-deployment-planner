@@ -44,6 +44,9 @@ class ThingLocation(object):
                    self.__cost
                )
 
+    def locations(self) -> List[zephyrus.Location]:
+        return []
+
 
 class QosProfile(object):
     __latency: Union[int, str]
@@ -105,7 +108,7 @@ class LinkRequire(object):
                )
 
 
-class LinkLocation(object):
+class LinkLocation(object):  # TODO add distance to link resources
     __from_node_name: str
     __to_node_name: str
     __download_requirements: List[LinkRequire]
@@ -149,107 +152,43 @@ class LinkLocation(object):
                        ur.fogtorch_json() for ur in self.__upload_requirements)
                )
 
+    def locations(self) -> List[zephyrus.Location]:
+        return []
+
 
 class HardwareProvide(object):
-    __cores: int
-    __cores_cots: float
-    __ram: int
-    __ram_cost: float
-    __storage: int
-    __storage_cost: float
+    __label: str
+    __value: int
+    __cost: float
 
-    def __init__(self, cores: int, cores_cost: float, ram: int, ram_cost: float,
-                 storage: int, storage_cost: float):
-        """
+    def __init__(self, name: str, value: int, cost: float):
+        self.__label = '_'.join(name.strip().split()).lower()
+        self.__value = value
+        self.__cost = cost
 
-        :param cores:
-        :param cores_cost:
-        :param ram:
-        :param ram_cost:
-        :param storage:
-        :param storage_cost:
-        """
-        self.__cores = cores
-        self.__cores_cots = cores_cost
-        self.__ram = ram
-        self.__ram_cost = ram_cost
-        self.__storage = storage
-        self.__storage_cost = storage_cost
+    def label(self):
+        return self.__label
 
-    def fogtorch_json(self):
-        """
+    def value(self):
+        return self.__value
 
-        :return:
-        """
-        return '\"cores\":%d,' \
-               '\"cores_cost\":%.1f,' \
-               '\"ram\":%d,' \
-               '\"ram_cost\":%.1f,' \
-               '\"storage\":%d,' \
-               '\"storage_cost\":%.1f' % (
-                   self.__cores,
-                   self.__cores_cots,
-                   self.__ram,
-                   self.__ram_cost,
-                   self.__storage,
-                   self.__storage_cost
-               )
+    def cost(self):
+        return self.__cost
 
 
 class FogLocation(object):
     __name: str
-    __hardware_configuration: HardwareProvide
     __latitude: float
     __longitude: float
-    __installed_software: List[fogtorch.NamedValue]
-
-    def __init__(self,
-                 name: str,
-                 hardware: HardwareProvide,
-                 x: float = 0.000000,
-                 y: float = 0.000000,
-                 software: List[fogtorch.NamedValue] = None
-                 ):
-        self.__name = name
-        self.__latitude = x
-        self.__longitude = y
-        self.__hardware_configuration = hardware
-        if software is None:
-            software = []
-        self.__installed_software = software
-
-    def fogtorch_json(self):
-        """"
-        Represent this object as a JSON string
-        :return: The valid JSON formatted string representation of this object
-        """
-        return '{' \
-               '\"name\":\"%s\",' \
-               '\"software\":[%s],' \
-               '\"hardware\":{%s},' \
-               '\"x\":%.6f,' \
-               '\"y\":%.6f' \
-               '}' % (
-                   self.__name,
-                   ','.join(
-                       [s.fogtorch_json() for s in self.__installed_software]),
-                   self.__hardware_configuration.fogtorch_json(),
-                   self.__latitude,
-                   self.__longitude
-               )
-
-
-class CloudLocation(object):
-    __name: str
-    __latitude: float
-    __longitude: float
-    __hardware_provide: HardwareProvide
+    __hardware_provide: List[HardwareProvide]
     __software_provide: List[fogtorch.NamedValue]
     __vm_types: List[fogtorch.NamedValue]
 
+    __locations: List[zephyrus.Location]
+
     def __init__(self,
                  name: str,
-                 hardware: HardwareProvide,
+                 hardware: List[HardwareProvide],
                  x: float = 0.000000,
                  y: float = 0.000000,
                  software: List[fogtorch.NamedValue] = None,
@@ -265,15 +204,36 @@ class CloudLocation(object):
         if vm_types is None:
             vm_types = []
         self.__vm_types = vm_types
-        self.__cloud_locations = [zephyrus.Location(
-            name=self.__name,
-            number=1,
-            resources=[
-
-            ],
-            cost=i.get_value() + sum(
-                [j.get_value() for j in self.__software_provide])
-        ) for i in self.__vm_types]
+        if self.__vm_types:
+            self.__locations = [zephyrus.Location(
+                name=f'{self.__name}_{i.label()}',
+                number=1,
+                resources=[
+                    zephyrus.ConsumableResource(
+                        name=hp.label(),
+                        value=fogtorch.VM_TYPES[i.label()][hp.label()]
+                    ) for hp in self.__hardware_provide
+                ],
+                cost=sum([j.value() for j in self.__software_provide]) + sum([
+                    fogtorch.VM_TYPES[i.label()][hp.label()] * hp.cost() for hp
+                    in self.__hardware_provide
+                ]) + i.value()
+            ) for i in self.__vm_types]
+        else:
+            self.__locations = [zephyrus.Location(
+                name=self.__name,
+                number=1,
+                resources=[
+                    zephyrus.ConsumableResource(
+                        name=i.label(),
+                        value=i.value()
+                    ) for i in self.__hardware_provide
+                ],
+                cost=sum([i.value() * i.cost() for i in
+                          self.__hardware_provide]) + sum(
+                    [j.value() for j in self.__software_provide])
+            )]
+        # TODO add software components for every software provided
 
     def fogtorch_json(self):
         """"
@@ -291,7 +251,13 @@ class CloudLocation(object):
                    self.__name,
                    ','.join(
                        [s.fogtorch_json() for s in self.__software_provide]),
-                   self.__hardware_provide.fogtorch_json(),
+                   ','.join(
+                       ['\"%s\":%d, \"%s\":%.1f' % (
+                           hp.label(),
+                           hp.value(),
+                           f'{hp.label()}_cost',
+                           hp.cost()
+                       ) for hp in self.__hardware_provide]),
                    self.__latitude,
                    self.__longitude,
                    ',\"vm_ types\":[%s]' % (
@@ -300,14 +266,17 @@ class CloudLocation(object):
                    if len(self.__vm_types) else ''
                )
 
+    def locations(self):
+        return self.__locations
+
 
 class FogInfrastructure(object):
-    __clouds: List[CloudLocation]
+    __clouds: List[FogLocation]
     __fogs: List[FogLocation]
     __links: List[LinkLocation]
     __things: List[ThingLocation]
 
-    def __init__(self, clouds: List[CloudLocation] = None,
+    def __init__(self, clouds: List[FogLocation] = None,
                  fogs: List[FogLocation] = None,
                  links: List[LinkLocation] = None,
                  things: List[ThingLocation] = None):
@@ -349,3 +318,25 @@ class FogInfrastructure(object):
                    ','.join([l.fogtorch_json() for l in self.__links]),
                    ','.join([t.fogtorch_json() for t in self.__things]),
                )
+
+    # TODO finish locations for fog infrastructure
+    def locations(self) -> List[zephyrus.Location]:
+        locations = []
+        for i in self.__clouds:
+            for j in i.locations():
+                locations.append(j)
+        for i in self.__fogs:
+            for j in i.locations():
+                locations.append(j)
+        for i in self.__things:
+            for j in i.locations():
+                locations.append(j)
+        for i in self.__links:
+            for j in i.locations():
+                locations.append(j)
+
+        return locations
+
+    # TODO finish components for fog infrastructure
+    def components(self) -> List[zephyrus.Component]:
+        return []

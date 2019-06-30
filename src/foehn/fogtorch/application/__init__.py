@@ -6,7 +6,7 @@ from ... import zephyrus
 
 
 class LinkComponent(zephyrus.Component):
-    __name: str
+    __label: str
     __from_latency: Union[int, str]
     __to_latency: Union[int, str]
     __from_bandwidth: float
@@ -87,7 +87,7 @@ class LinkComponent(zephyrus.Component):
 
 
 class ThingComponent(zephyrus.Component):
-    __name: str
+    __label: str
     __link: LinkComponent
     __invokes: int
 
@@ -117,13 +117,19 @@ class ThingComponent(zephyrus.Component):
         """
         return '{' \
                '\"name\":\"%s\",' \
-               '\"qos\":{\"to\":{' \
+               '\"qos\":' \
+               '{' \
+               '\"to\":' \
+               '{' \
                '\"latency\":%d,' \
                '\"bandwidth\":%d' \
-               '},\"from\":{' \
+               '},' \
+               '\"from\":' \
+               '{' \
                '\"latency\":%d,' \
                '\"bandwidth\":%d' \
-               '}},' \
+               '}' \
+               '},' \
                '\"invokes\":%d' \
                '}' % (
                    self.__name,
@@ -134,8 +140,8 @@ class ThingComponent(zephyrus.Component):
                    self.__invokes
                )
 
-    def get_link(self) -> LinkComponent:
-        return self.__link
+    def components(self) -> List[zephyrus.Component]:
+        return [self.__link]
 
 
 class HardwareRequire(object):
@@ -146,10 +152,10 @@ class HardwareRequire(object):
         self.__vm_type = vm_type
         self.__cost = cost
 
-    def get_vm_type(self):
+    def vm_type(self):
         return self.__vm_type
 
-    def get_cost(self):
+    def cost(self):
         return self.__cost
 
     def fogtorch_json(self):
@@ -167,12 +173,12 @@ class SoftwareRequire(zephyrus.Port):
         self.__name = name
         super().__init__(name=name)
 
-    def fogtorch_json(self):
+    def fogtorch_json(self) -> str:
         return f'\"{self.__name}\"'
 
 
 class FogComponent(zephyrus.Component):
-    __name: str
+    __label: str
     __softwares_required: List[SoftwareRequire]
     __hardware_required: HardwareRequire
     __things_required: List[ThingComponent]
@@ -207,26 +213,26 @@ class FogComponent(zephyrus.Component):
             name=name,
             resources=[
                 zephyrus.ConsumableResource(
-                    name='vCPUs',
-                    value=8 if hardware_required.get_vm_type() == 'xlarge'
-                    else 4 if hardware_required.get_vm_type() == 'large'
-                    else 2 if hardware_required.get_vm_type() == 'medium'
+                    name='cores',
+                    value=8 if self.__hardware_required.vm_type() == 'xlarge'
+                    else 4 if self.__hardware_required.vm_type() == 'large'
+                    else 2 if self.__hardware_required.vm_type() == 'medium'
                     else 1
                 ),
                 zephyrus.ConsumableResource(
-                    name='RAM',
-                    value=16 if hardware_required.get_vm_type() == 'xlarge'
-                    else 8 if hardware_required.get_vm_type() == 'large'
-                    else 4 if hardware_required.get_vm_type() == 'medium'
-                    else 2 if hardware_required.get_vm_type() == 'small'
+                    name='ram',
+                    value=16 if self.__hardware_required.vm_type() == 'xlarge'
+                    else 8 if self.__hardware_required.vm_type() == 'large'
+                    else 4 if self.__hardware_required.vm_type() == 'medium'
+                    else 2 if self.__hardware_required.vm_type() == 'small'
                     else 1
                 ),
                 zephyrus.ConsumableResource(
-                    name='HDD',
-                    value=160 if hardware_required.get_vm_type() == 'xlarge'
-                    else 80 if hardware_required.get_vm_type() == 'large'
-                    else 40 if hardware_required.get_vm_type() == 'medium'
-                    else 20 if hardware_required.get_vm_type() == 'small'
+                    name='storage',
+                    value=160 if self.__hardware_required.vm_type() == 'xlarge'
+                    else 80 if self.__hardware_required.vm_type() == 'large'
+                    else 40 if self.__hardware_required.vm_type() == 'medium'
+                    else 20 if self.__hardware_required.vm_type() == 'small'
                     else 10
                 )
             ],
@@ -237,7 +243,7 @@ class FogComponent(zephyrus.Component):
                          self.__softwares_required
                      ] + [
                          zephyrus.FunctionalRequire(
-                             port=zephyrus.Port(name=t.get_name()), num=1)
+                             port=zephyrus.Port(name=t.name()), num=1)
                          for t in self.__things_required
                      ]
         )
@@ -261,25 +267,31 @@ class FogComponent(zephyrus.Component):
                              self.__things_required])
                )
 
-    def get_name(self):
+    def name(self) -> str:
         return self.__name
 
-    def get_things(self) -> List[ThingComponent]:
-        return self.__things_required
+    def components(self) -> List[zephyrus.Component]:
+        components = []
+        for i in self.__things_required:
+            components.append(i)
+            for j in i.components():
+                components.append(j)
+
+        return components
 
 
 class FogApplication(object):
     __fog_components: List[FogComponent]
-    __fog_links: List[LinkComponent]
+    __link_components: List[LinkComponent]
 
-    def __init__(self, components: List[FogComponent] = None,
-                 links: List[LinkComponent] = None):
-        if links is None:
-            links = []
-        self.__fog_links = links
-        if components is None:
-            components = []
-        self.__fog_components = components
+    def __init__(self, fog_components: List[FogComponent] = None,
+                 link_components: List[LinkComponent] = None):
+        if link_components is None:
+            link_components = []
+        self.__link_components = link_components
+        if fog_components is None:
+            fog_components = []
+        self.__fog_components = fog_components
 
     def fogtorch_json(self) -> str:
         """
@@ -289,11 +301,16 @@ class FogApplication(object):
         return '\"components\":[%s],' \
                '\"links\":[%s]' % (
                    ','.join([c.fogtorch_json() for c in self.__fog_components]),
-                   ','.join([l.fogtorch_json() for l in self.__fog_links])
+                   ','.join([l.fogtorch_json() for l in self.__link_components])
                )
 
-    def get_fog_links(self) -> List[LinkComponent]:
-        return self.__fog_links
+    def components(self) -> List[zephyrus.Component]:
+        components: List[zephyrus.Component] = []
+        for i in self.__fog_components:
+            components.append(i)
+            for j in i.components():
+                components.append(j)
+        for i in self.__link_components:
+            components.append(i)
 
-    def get_fog_components(self) -> List[FogComponent]:
-        return self.__fog_components
+        return components

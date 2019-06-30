@@ -25,11 +25,11 @@
           "x": 52.195097,
           "y": 3.0364791,
           "hardware": {
-            "cores": 0,
+            "cores": 2,
             "cores_cost": 2.0,
-            "ram": 0,
+            "ram": 4,
             "ram_cost": 3.0,
-            "storage": 0,
+            "storage": 10,
             "storage_cost": 1.0
           }
         },

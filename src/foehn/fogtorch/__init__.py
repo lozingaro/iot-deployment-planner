@@ -1,8 +1,38 @@
 from __future__ import annotations
 
+from typing import Dict
+
 from .application import *
 from .infrastructure import *
 from .. import zephyrus
+
+VM_TYPES: Dict[str, Dict[str, int]] = {
+    'xlarge': {
+        'cores': 8,
+        'ram': 16,
+        'storage': 160
+    },
+    'large': {
+        'cores': 4,
+        'ram': 8,
+        'storage': 80
+    },
+    'medium': {
+        'cores': 2,
+        'ram': 4,
+        'storage': 40
+    },
+    'small': {
+        'cores': 1,
+        'ram': 2,
+        'storage': 20
+    },
+    'tiny': {
+        'cores': 1,
+        'ram': 1,
+        'storage': 10
+    },
+}
 
 
 class NamedValue(object):
@@ -20,7 +50,7 @@ class NamedValue(object):
         :return: True if the two objects are considered equal, False otherwise
         """
         if isinstance(other, self.__class__):
-            return self.__label == other.get_label()
+            return self.__label == other.label()
         return False
 
     def __ne__(self, other) -> bool:
@@ -30,12 +60,12 @@ class NamedValue(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__label != other.get_label()
+        return self.__label != other.label()
 
-    def get_label(self):
+    def label(self):
         return self.__label
 
-    def get_value(self):
+    def value(self):
         return self.__value
 
     def fogtorch_json(self):
@@ -94,14 +124,18 @@ class FogTorch(object):
         )
         z.add_specification(
             zephyrus.StringValue(value='( %s )' % ' and '.join(
-                [f'{i.get_name()} = 1' for i in
-                 self.__fog_application.get_fog_components()]))
+                [f'{i.name()} = 1' for i in
+                 self.__fog_application.components()]))
         )
-        for i in self.__fog_application.get_fog_components():
+        # components from fog application
+        for i in self.__fog_application.components():
             z.add_component(i)
-            for j in i.get_things():
-                z.add_component(j)
-                z.add_component(j.get_link())
+        # components from fog infrastructure
+        for i in self.__fog_infrastructure.components():
+            z.add_component(i)
+        # location from fog infrastructure
+        for i in self.__fog_infrastructure.locations():
+            z.add_location(i)
 
         return z
 
@@ -116,16 +150,25 @@ class FogTorch(object):
         return FogTorch(
             fog_infrastructure=FogInfrastructure(
                 clouds=[
-                    CloudLocation(
+                    FogLocation(
                         name=cn['name'],
-                        hardware=HardwareProvide(
-                            cores=cn['hardware']['cores'],
-                            cores_cost=cn['hardware']['cores_cost'],
-                            ram=cn['hardware']['ram'],
-                            ram_cost=cn['hardware']['ram_cost'],
-                            storage=cn['hardware']['storage'],
-                            storage_cost=cn['hardware']['storage_cost']
-                        ),
+                        hardware=[
+                            HardwareProvide(
+                                name='cores',
+                                value=cn['hardware']['cores'],
+                                cost=cn['hardware']['cores_cost']
+                            ),
+                            HardwareProvide(
+                                name='ram',
+                                value=cn['hardware']['ram'],
+                                cost=cn['hardware']['ram_cost']
+                            ),
+                            HardwareProvide(
+                                name='storage',
+                                value=cn['hardware']['storage'],
+                                cost=cn['hardware']['storage_cost']
+                            )
+                        ],
                         x=cn['x'],
                         y=cn['y'],
                         software=[
@@ -140,14 +183,23 @@ class FogTorch(object):
                 fogs=[
                     FogLocation(
                         name=fn['name'],
-                        hardware=HardwareProvide(
-                            cores=fn['hardware']['cores'],
-                            cores_cost=fn['hardware']['cores_cost'],
-                            ram=fn['hardware']['ram'],
-                            ram_cost=fn['hardware']['ram_cost'],
-                            storage=fn['hardware']['storage'],
-                            storage_cost=fn['hardware']['storage_cost']
-                        ),
+                        hardware=[
+                            HardwareProvide(
+                                name='cores',
+                                value=fn['hardware']['cores'],
+                                cost=fn['hardware']['cores_cost']
+                            ),
+                            HardwareProvide(
+                                name='ram',
+                                value=fn['hardware']['ram'],
+                                cost=fn['hardware']['ram_cost']
+                            ),
+                            HardwareProvide(
+                                name='storage',
+                                value=fn['hardware']['storage'],
+                                cost=fn['hardware']['storage_cost']
+                            )
+                        ],
                         x=fn['x'],
                         y=fn['y'],
                         software=[
@@ -194,7 +246,7 @@ class FogTorch(object):
                 ]
             ),
             fog_application=FogApplication(
-                components=[
+                fog_components=[
                     FogComponent(
                         name=c['name'],
                         softwares_required=[
@@ -220,7 +272,7 @@ class FogTorch(object):
                         ]
                     ) for c in d['application']['components']
                 ],
-                links=[
+                link_components=[
                     LinkComponent(
                         name=f"{lc['from']}_{lc['to']}_link",
                         to_latency=lc['latency'],

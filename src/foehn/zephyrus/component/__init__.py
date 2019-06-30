@@ -35,7 +35,7 @@ class NonConsumableResourceRequire(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self._label != other.get_label()
+        return self._label != other.label()
 
     def get_label(self) -> str:
         return self._label
@@ -82,7 +82,7 @@ class FunctionalRequire(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__port.get_name() != other.get_port().get_label()
+        return self.__port.get_name() != other.get_port().label()
 
     def zephyrus_json(
             self) -> str:  # TODO change all to_json_string -> zephyrus_json
@@ -138,7 +138,7 @@ class FunctionalProvide(object):
 
 
 class Component(object):
-    __name: str
+    __label: str
     __resources: List[
         Union[zephyrus.ConsumableResource, NonConsumableResourceRequire]]
     __provides: List[FunctionalProvide]
@@ -156,7 +156,7 @@ class Component(object):
         :param name: The label for this component
         :param resources: Resources consumed by the component
         """
-        self.__name = name
+        self.__label = '_'.join(name.strip().split()).lower()
         self.__resources = resources
         if provides is None:
             provides = []
@@ -175,7 +175,7 @@ class Component(object):
         :return: True if the two objects are considered equal, False otherwise
         """
         if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
+            return self.__label == other.name()
         return False
 
     def __ne__(self, other) -> bool:
@@ -185,7 +185,7 @@ class Component(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__name != other.get_label()
+        return self.__label != other.label()
 
     def add_provide(self, provide: FunctionalProvide) -> Component:
         """
@@ -239,7 +239,7 @@ class Component(object):
                '\"conflicts\":[%s],' \
                '\"resources\":{%s}' \
                '}' % (
-                   self.__name,
+                   self.__label,
                    ','.join([p.zephyrus_json() for p in self.__provides]),
                    ','.join([req.zephyrus_json() for req in self.__requires]),
                    ','.join([c.zephyrus_json() for c in self.__conflicts]),
@@ -247,9 +247,9 @@ class Component(object):
                              self.__resources])
                )
 
-    def get_name(self) -> str:
+    def name(self) -> str:
         """
         Method to access private attribute
         :return: The label associated with this obejct
         """
-        return self.__name
+        return self.__label

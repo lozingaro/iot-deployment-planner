@@ -1,6 +1,6 @@
 {
   "components": {
-    "IoTController": {
+    "iotcontroller": {
       "provides": [
         {
           "num": 1,
@@ -19,9 +19,9 @@
       },
       "conflicts": [],
       "resources": {
-        "vcpus": 1,
+        "cores": 1,
         "ram": 1,
-        "hdd": 10
+        "storage": 10
       }
     },
     "fire_sensor_1": {
@@ -41,7 +41,7 @@
         "invokes": 43200
       }
     },
-    "IoTController_fire_sensor_1_link": {
+    "iotcontroller_fire_sensor_1_link": {
       "provides": [
         {
           "num": 1,
@@ -76,7 +76,7 @@
         "invokes": 2160
       }
     },
-    "IoTController_lights_control_1_link": {
+    "iotcontroller_lights_control_1_link": {
       "provides": [
         {
           "num": 1,
@@ -111,7 +111,7 @@
         "invokes": 1440
       }
     },
-    "IoTController_thermostate_1_link": {
+    "iotcontroller_thermostate_1_link": {
       "provides": [
         {
           "num": 1,
@@ -146,7 +146,7 @@
         "invokes": 1
       }
     },
-    "IoTController_videocamera_1_link": {
+    "iotcontroller_videocamera_1_link": {
       "provides": [
         {
           "num": 1,
@@ -181,7 +181,7 @@
         "invokes": 150
       }
     },
-    "IoTController_alarm_3_link": {
+    "iotcontroller_alarm_3_link": {
       "provides": [
         {
           "num": 1,
@@ -199,7 +199,7 @@
         "to_bandwidth": 1
       }
     },
-    "DataStorage": {
+    "datastorage": {
       "provides": [
         {
           "num": 1,
@@ -214,12 +214,12 @@
       },
       "conflicts": [],
       "resources": {
-        "vcpus": 8,
+        "cores": 8,
         "ram": 16,
-        "hdd": 160
+        "storage": 160
       }
     },
-    "Dashboard": {
+    "dashboard": {
       "provides": [
         {
           "num": 1,
@@ -234,14 +234,150 @@
       },
       "conflicts": [],
       "resources": {
-        "vcpus": 1,
+        "cores": 1,
         "ram": 2,
-        "hdd": 20
+        "storage": 20
+      }
+    },
+    "iotcontroller_datastorage_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "iotcontroller_datastorage_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "from_latency_160": 1,
+        "to_latency_160": 1,
+        "from_bandwidth": 5,
+        "to_bandwidth": 35
+      }
+    },
+    "iotcontroller_dashboard_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "iotcontroller_dashboard_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "from_latency_140": 1,
+        "to_latency_140": 1,
+        "from_bandwidth": 4,
+        "to_bandwidth": 9
+      }
+    },
+    "datastorage_dashboard_link": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "datastorage_dashboard_link"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "from_latency_100": 1,
+        "to_latency_100": 1,
+        "from_bandwidth": 3,
+        "to_bandwidth": 15
       }
     }
   },
-  "locations": {},
-  "specification": "distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
+  "locations": {
+    "cloud1": {
+      "cost": 71,
+      "num": 1,
+      "resources": {
+        "cores": 2,
+        "ram": 4,
+        "storage": 10
+      }
+    },
+    "cloud2_tiny": {
+      "cost": 137,
+      "num": 1,
+      "resources": {
+        "cores": 1,
+        "ram": 1,
+        "storage": 10
+      }
+    },
+    "cloud2_small": {
+      "cost": 171,
+      "num": 1,
+      "resources": {
+        "cores": 1,
+        "ram": 2,
+        "storage": 20
+      }
+    },
+    "cloud2_medium": {
+      "cost": 232,
+      "num": 1,
+      "resources": {
+        "cores": 2,
+        "ram": 4,
+        "storage": 40
+      }
+    },
+    "cloud2_large": {
+      "cost": 354,
+      "num": 1,
+      "resources": {
+        "cores": 4,
+        "ram": 8,
+        "storage": 80
+      }
+    },
+    "cloud2_xlarge": {
+      "cost": 598,
+      "num": 1,
+      "resources": {
+        "cores": 8,
+        "ram": 16,
+        "storage": 160
+      }
+    },
+    "edge1": {
+      "cost": 139,
+      "num": 1,
+      "resources": {
+        "cores": 2,
+        "ram": 4,
+        "storage": 320
+      }
+    },
+    "edge2": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "cores": 2,
+        "ram": 4,
+        "storage": 32
+      }
+    },
+    "edge3": {
+      "cost": 348,
+      "num": 1,
+      "resources": {
+        "cores": 4,
+        "ram": 12,
+        "storage": 128
+      }
+    }
+  },
+  "specification": "distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and fire_sensor_1 = 1 and IoTController_fire_sensor_1_link = 1 and lights_control_1 = 1 and IoTController_lights_control_1_link = 1 and thermostate_1 = 1 and IoTController_thermostate_1_link = 1 and videocamera_1 = 1 and IoTController_videocamera_1_link = 1 and alarm_3 = 1 and IoTController_alarm_3_link = 1 and DataStorage = 1 and Dashboard = 1 and IoTController_DataStorage_link = 1 and IoTController_Dashboard_link = 1 and DataStorage_Dashboard_link = 1 )",
   "options": [
     "--run-only-zephyrus",
     "--solver lex-gecode",

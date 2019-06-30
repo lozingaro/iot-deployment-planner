@@ -73,7 +73,7 @@ class Location(object):
         :return: True if the two objects are considered non-equal, False
         otherwise
         """
-        return self.__name != other.get_label()
+        return self.__name != other.label()
 
     def add_resource(self, resource: Union[zephyrus.ConsumableResource,
                                            NonConsumableResourceProvide]):
