@@ -314,3 +314,6 @@ class FogApplication(object):
             components.append(i)
 
         return components
+
+    def fog_components(self) -> List[FogComponent]:
+        return self.__fog_components

@@ -292,6 +292,92 @@
         "from_bandwidth": 3,
         "to_bandwidth": 15
       }
+    },
+    "linux": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "linux"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "ram": 1,
+        "storage": 1
+      }
+    },
+    "php": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "php"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "ram": 1,
+        "storage": 1
+      }
+    },
+    "mysql": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "mysql"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "ram": 1,
+        "storage": 1
+      }
+    },
+    "python": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "python"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "ram": 1,
+        "storage": 1
+      }
+    },
+    "java": {
+      "provides": [
+        {
+          "num": 1,
+          "ports": [
+            "java"
+          ]
+        }
+      ],
+      "requires": {},
+      "conflicts": [],
+      "resources": {
+        "ram": 1,
+        "storage": 1
+      }
+    },
+    "tmp": {
+      "provides": [],
+      "requires": {},
+      "conflicts": [],
+      "resources": {}
     }
   },
   "locations": {
@@ -306,7 +392,7 @@
     },
     "cloud2_tiny": {
       "cost": 137,
-      "num": 1,
+      "num": -1,
       "resources": {
         "cores": 1,
         "ram": 1,
@@ -315,7 +401,7 @@
     },
     "cloud2_small": {
       "cost": 171,
-      "num": 1,
+      "num": -1,
       "resources": {
         "cores": 1,
         "ram": 2,
@@ -324,7 +410,7 @@
     },
     "cloud2_medium": {
       "cost": 232,
-      "num": 1,
+      "num": -1,
       "resources": {
         "cores": 2,
         "ram": 4,
@@ -333,7 +419,7 @@
     },
     "cloud2_large": {
       "cost": 354,
-      "num": 1,
+      "num": -1,
       "resources": {
         "cores": 4,
         "ram": 8,
@@ -342,7 +428,7 @@
     },
     "cloud2_xlarge": {
       "cost": 598,
-      "num": 1,
+      "num": -1,
       "resources": {
         "cores": 8,
         "ram": 16,
@@ -375,9 +461,14 @@
         "ram": 12,
         "storage": 128
       }
+    },
+    "tmp": {
+      "cost": 0,
+      "num": 0,
+      "resources": {}
     }
   },
-  "specification": "distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and fire_sensor_1 = 1 and IoTController_fire_sensor_1_link = 1 and lights_control_1 = 1 and IoTController_lights_control_1_link = 1 and thermostate_1 = 1 and IoTController_thermostate_1_link = 1 and videocamera_1 = 1 and IoTController_videocamera_1_link = 1 and alarm_3 = 1 and IoTController_alarm_3_link = 1 and DataStorage = 1 and Dashboard = 1 and IoTController_DataStorage_link = 1 and IoTController_Dashboard_link = 1 and DataStorage_Dashboard_link = 1 )",
+  "specification": "distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
   "options": [
     "--run-only-zephyrus",
     "--solver lex-gecode",

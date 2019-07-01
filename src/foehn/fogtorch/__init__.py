@@ -104,14 +104,12 @@ class FogTorch(object):
                    self.__fog_application.fogtorch_json()
                )
 
-    def to_zephyrus(self) -> zephyrus.Zephyrus:
+    def zephyrus(self) -> zephyrus.Zephyrus:
         z = zephyrus.Zephyrus(
             specifications=[
                 zephyrus.StringValue(value="distance"),
                 zephyrus.StringValue(value=zephyrus.StringValue.TOTAL_COST),
-                zephyrus.StringValue(
-                    value=zephyrus.StringValue.SUM_COMPONENTS
-                )
+                zephyrus.StringValue(value=zephyrus.StringValue.SUM_COMPONENTS)
             ],
             options=[
                 zephyrus.StringValue(zephyrus.StringValue.RUN_ONLY_ZEPHYRUS),
@@ -122,11 +120,9 @@ class FogTorch(object):
                 zephyrus.StringValue(zephyrus.StringValue.LOCAL)
             ]
         )
-        z.add_specification(
-            zephyrus.StringValue(value='( %s )' % ' and '.join(
-                [f'{i.name()} = 1' for i in
-                 self.__fog_application.components()]))
-        )
+        z.add_specification(zephyrus.StringValue(value='( %s )' % ' and '.join(
+            [f'{i.name()} = 1' for i in
+             self.__fog_application.fog_components()])))
         # components from fog application
         for i in self.__fog_application.components():
             z.add_component(i)
@@ -169,8 +165,8 @@ class FogTorch(object):
                                 cost=cn['hardware']['storage_cost']
                             )
                         ],
-                        x=cn['x'],
-                        y=cn['y'],
+                        latitude=cn['x'],
+                        longitude=cn['y'],
                         software=[
                             NamedValue(name=s[0], value=s[1])
                             for s in cn['software']
@@ -200,8 +196,8 @@ class FogTorch(object):
                                 cost=fn['hardware']['storage_cost']
                             )
                         ],
-                        x=fn['x'],
-                        y=fn['y'],
+                        latitude=fn['x'],
+                        longitude=fn['y'],
                         software=[
                             NamedValue(
                                 name=s[0],
@@ -240,8 +236,8 @@ class FogTorch(object):
                         thing_type=t['type'],
                         fog_node=t['fog_node'],
                         cost=t['cost'],
-                        x=t['x'],
-                        y=t['y']
+                        latitude=t['x'],
+                        longitude=t['y']
                     ) for t in d['infrastructure']['things']
                 ]
             ),

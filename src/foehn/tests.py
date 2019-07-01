@@ -30,8 +30,8 @@ class TestFogTorch(unittest.TestCase):
                 NamedValue(name='mySQL', value=45.0),
                 NamedValue(name='python', value=0.0)
             ],
-            x=52.195097,
-            y=3.0364791,
+            latitude=52.195097,
+            longitude=3.0364791,
             hardware=[
                 HardwareProvide(
                     name='cores',
@@ -58,8 +58,8 @@ class TestFogTorch(unittest.TestCase):
                 NamedValue(name='mySQL', value=60.0),
                 NamedValue(name='java', value=0.0)
             ],
-            x=44.123896,
-            y=-122.781555,
+            latitude=44.123896,
+            longitude=-122.781555,
             hardware=[
                 HardwareProvide(
                     name='cores',
@@ -92,8 +92,8 @@ class TestFogTorch(unittest.TestCase):
                 NamedValue(name='php', value=0.0),
                 NamedValue(name='mySQL', value=15.0)
             ],
-            x=43.740186,
-            y=10.364619,
+            latitude=43.740186,
+            longitude=10.364619,
             hardware=[
                 HardwareProvide(
                     name='cores',
@@ -118,8 +118,8 @@ class TestFogTorch(unittest.TestCase):
                 NamedValue(name='linux', value=0.0),
                 NamedValue(name='php', value=0.0),
             ],
-            x=43.7464449,
-            y=10.4615923,
+            latitude=43.7464449,
+            longitude=10.4615923,
             hardware=[
                 HardwareProvide(
                     name='cores',
@@ -208,16 +208,16 @@ class TestFogTorch(unittest.TestCase):
                     ThingLocation(
                         name='fire_sensor_1',
                         thing_type='fire',
-                        x=43.7464449,
-                        y=10.4615923,
+                        latitude=43.7464449,
+                        longitude=10.4615923,
                         fog_node='edge1',
                         cost=0.01
                     ),
                     ThingLocation(
                         name='lights_control_1',
                         thing_type='lights_control',
-                        x=43.7464449,
-                        y=10.4615923,
+                        latitude=43.7464449,
+                        longitude=10.4615923,
                         fog_node='edge1',
                         cost=0.03
                     )
@@ -296,7 +296,7 @@ class TestFogTorch(unittest.TestCase):
     def test_to_zephyrus(self):
         with open(fogtorch_input_path, 'r') as infile:
             ft = FogTorch.from_dict(json.loads(infile.read()))
-        z = ft.to_zephyrus()
+        z = ft.zephyrus()
         j = z.zephyrus_json()
         # print(j)
         with open(zephyrus_test_path, 'w') as outfile:
