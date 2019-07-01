@@ -156,6 +156,8 @@ class Component(object):
         :param name: The label for this component
         :param resources: Resources consumed by the component
         """
+        if name == '':
+            raise IOError
         self.__label = '_'.join(name.strip().split()).lower()
         self.__resources = resources
         if provides is None:

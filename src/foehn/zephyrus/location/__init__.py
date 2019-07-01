@@ -49,6 +49,8 @@ class Location(object):
         :param resources: Resources provided by this location
         :param cost: Cost of a single element of this location
         """
+        if name == '':
+            raise IOError
         self.__name = name
         self.__number = number
         if resources is None:
