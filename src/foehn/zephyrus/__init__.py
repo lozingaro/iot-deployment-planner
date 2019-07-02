@@ -96,10 +96,9 @@ class ConsumableResource(object):
     def value(self):
         return self.__value
 
-    def zephyrus_json(self):
+    def zephyrus_json(self) -> str:
         """
-        A JSON formatted string representation of this object
-        :return:
+        :return: A JSON formatted string representation of this object
         """
         return '\"%s\":%d' % (self.__label, self.__value)
 

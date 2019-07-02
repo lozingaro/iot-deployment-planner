@@ -36,7 +36,12 @@ class ThingLocation(object):
                     resources=[
                         zephyrus.ConsumableResource(
                             name='distance',
-                            value=int(self.distance())
+                            value=int(haversine_distance(
+                                self.__fog_node.y(),
+                                self.__fog_node.x(),
+                                self.__y,
+                                self.__x
+                            ) * 1000)
                         )
                     ],
                     cost=0
@@ -83,11 +88,6 @@ class ThingLocation(object):
     def components(self) -> List[zephyrus.Component]:
         return self.__components
 
-    def distance(self):  # TODO distance is not correct fix it!
-        import math
-        return math.sqrt(math.pow(self.__y - self.__fog_node.y(), 2) +
-                         math.pow(self.__x - self.__fog_node.x(), 2))
-
 
 class QosProfile(object):
     __latency: Union[int, str]
@@ -121,6 +121,12 @@ class QosProfile(object):
                        self.__bandwidth
                    )
 
+    def latency(self):
+        return self.__latency
+
+    def bandwidth(self):
+        return self.__bandwidth
+
 
 class LinkRequire(object):
     __qos_profile: QosProfile
@@ -147,6 +153,12 @@ class LinkRequire(object):
                    self.__qos_profile.fogtorch_json(),
                    self.__percentage
                )
+
+    def qos_profile(self):
+        return self.__qos_profile
+
+    def percentage(self):
+        return self.__percentage
 
 
 class LinkLocation(object):
@@ -177,33 +189,64 @@ class LinkLocation(object):
         if upload_requirements is None:
             upload_requirements = []
         self.__upload_requirements = upload_requirements
-        self.__locations = [  # TODO finish locations for fog infrastructure
+        self.__locations = [
             zephyrus.Location(
-                name='tmp',
-                number=0,
+                name=f'{self.__from_node.name()}'
+                f'_{self.__to_node.name()}_link_location',
+                number=1,
                 resources=[
-
+                    zephyrus.NonConsumableResourceProvide(
+                        name='to_latency',
+                        values=[max([0] + [i.qos_profile().latency() for i in
+                                           self.__upload_requirements if type(
+                                i.qos_profile().latency()) is not str])],
+                        number=10
+                    ),
+                    zephyrus.NonConsumableResourceProvide(
+                        name='from_latency',
+                        values=[max([0] + [i.qos_profile().latency() for i in
+                                           self.__download_requirements if
+                                           type(i.qos_profile().latency())
+                                           is not str])],
+                        number=10
+                    ),
+                    zephyrus.ConsumableResource(
+                        name='to_bandwidth',
+                        value=max([0.0] + [i.qos_profile().bandwidth() for i in
+                                           self.__upload_requirements])
+                    ),
+                    zephyrus.ConsumableResource(
+                        name='from_bandwidth',
+                        value=max([0.0] + [i.qos_profile().bandwidth() for i in
+                                           self.__download_requirements])
+                    ),
+                    zephyrus.ConsumableResource(
+                        # TODO moltiplica per 10 se il valore e' 1
+                        name='to_percentage',
+                        value=max([0.0] + [i.percentage() for i in
+                                           self.__download_requirements])
+                    ),
+                    zephyrus.ConsumableResource(
+                        # TODO moltiplica per 10 se il valore e' 1
+                        name='from_percentage',
+                        value=max([0.0] + [i.percentage() for i in
+                                           self.__download_requirements])
+                    ),
+                    zephyrus.ConsumableResource(
+                        # TODO rivedi la distanza
+                        name='distance',
+                        value=int(haversine_distance(
+                            self.__from_node.y(),
+                            self.__from_node.x(),
+                            self.__to_node.y(),
+                            self.__to_node.x()
+                        ) * 1000)
+                    )
                 ],
                 cost=0
             )
         ]
-        self.__components = [  # TODO finish components for fog infrastructure
-            zephyrus.Component(
-                name='tmp',
-                resources=[
-
-                ],
-                provides=[
-
-                ],
-                requires=[
-
-                ],
-                conflicts=[
-
-                ]
-            )
-        ]
+        self.__components = []
 
     def fogtorch_json(self) -> str:
         """"
@@ -444,7 +487,6 @@ class FogInfrastructure(object):
             for j in i.locations():
                 locations.append(j)
         for i in self.__links:
-            # TODO add distance resource to link location
             for j in i.locations():
                 locations.append(j)
 
@@ -466,3 +508,34 @@ class FogInfrastructure(object):
                 components.append(j)
 
         return components
+
+
+def haversine_distance(longitude_point_a: float,
+                       latitude_point_a: float,
+                       longitude_point_b: float,
+                       latitude_point_b: float) -> float:
+    """
+    Calculate the great circle distance between two points
+    on the earth (specified in decimal degrees)
+    :param longitude_point_a: 
+    :param latitude_point_a: 
+    :param longitude_point_b: 
+    :param latitude_point_b:
+    :return: 
+    """
+    from math import radians, cos, sin, asin, sqrt
+    # convert decimal degrees to radians
+    longitude_point_a, latitude_point_a, longitude_point_b, latitude_point_b \
+        = map(radians, [longitude_point_a,
+                        latitude_point_a,
+                        longitude_point_b,
+                        latitude_point_b])
+
+    # haversine formula
+    dlon = longitude_point_b - longitude_point_a
+    dlat = latitude_point_b - latitude_point_a
+    a = sin(dlat / 2) ** 2 + cos(latitude_point_a) * cos(
+        latitude_point_b) * sin(dlon / 2) ** 2
+    c = 2 * asin(sqrt(a))
+    r = 6371  # Radius of earth in kilometers. Use 3956 for miles
+    return c * r

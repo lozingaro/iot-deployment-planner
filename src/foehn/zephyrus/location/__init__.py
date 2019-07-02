@@ -16,8 +16,7 @@ class NonConsumableResourceProvide(object):
         """
 
         self.__resources = [zephyrus.ConsumableResource(f'{name}_{i}', number)
-                            for i
-                            in values]
+                            for i in values]
 
     def zephyrus_json(self):
         """

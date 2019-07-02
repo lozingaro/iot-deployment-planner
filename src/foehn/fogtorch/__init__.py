@@ -72,6 +72,105 @@ class NamedValue(object):
         return '[\"%s\",%.1f]' % (self.__label, self.__value)
 
 
+fog_nodes: List[FogLocation] = []
+
+
+def fogs_builder(fogs_list: list) -> List[FogLocation]:
+    """
+
+    :param fogs_list:
+    :return:
+    """
+    fogs = [
+        FogLocation(
+            name=fn['name'],
+            hardware=[
+                HardwareProvide(
+                    name='cores',
+                    value=fn['hardware']['cores'],
+                    cost=fn['hardware']['cores_cost']
+                ),
+                HardwareProvide(
+                    name='ram',
+                    value=fn['hardware']['ram'],
+                    cost=fn['hardware']['ram_cost']
+                ),
+                HardwareProvide(
+                    name='storage',
+                    value=fn['hardware']['storage'],
+                    cost=fn['hardware']['storage_cost']
+                )
+            ],
+            latitude=fn['x'],
+            longitude=fn['y'],
+            software=[
+                NamedValue(
+                    name=s[0],
+                    value=s[1]
+                ) for s in fn['software']
+            ]
+        ) for fn in fogs_list
+    ]
+    for i in fogs:
+        fog_nodes.append(i)
+
+    return fog_nodes
+
+
+def fog_node(name: str) -> FogLocation:
+    for f in fog_nodes:
+        if f.name() == name:
+            return f
+    return FogLocation(name=name)
+
+
+cloud_nodes: List[FogLocation] = []
+
+
+def clouds_builder(clouds_list: list) -> List[FogLocation]:
+    clouds = [FogLocation(
+        name=cn['name'],
+        hardware=[
+            HardwareProvide(
+                name='cores',
+                value=cn['hardware']['cores'],
+                cost=cn['hardware']['cores_cost']
+            ),
+            HardwareProvide(
+                name='ram',
+                value=cn['hardware']['ram'],
+                cost=cn['hardware']['ram_cost']
+            ),
+            HardwareProvide(
+                name='storage',
+                value=cn['hardware']['storage'],
+                cost=cn['hardware']['storage_cost']
+            )
+        ],
+        latitude=cn['x'],
+        longitude=cn['y'],
+        software=[
+            NamedValue(name=s[0], value=s[1])
+            for s in cn['software']
+        ],
+        vm_types=[
+            NamedValue(vm[0], vm[1]) for vm in cn['vm_types']
+        ] if 'vm_types' in cn else None
+    ) for cn in clouds_list
+    ]
+    for i in clouds:
+        cloud_nodes.append(i)
+
+    return cloud_nodes
+
+
+def cloud_node(name: str) -> FogLocation:
+    for c in cloud_nodes:
+        if c.name() == name:
+            return c
+    return FogLocation(name=name)
+
+
 class FogTorch(object):
     __fog_infrastructure: FogInfrastructure
     __fog_application: FogApplication
@@ -107,6 +206,8 @@ class FogTorch(object):
     def zephyrus(self) -> zephyrus.Zephyrus:
         z = zephyrus.Zephyrus(
             specifications=[
+                zephyrus.StringValue(value="from_percentage"),
+                zephyrus.StringValue(value="to_percentage"),
                 zephyrus.StringValue(value="distance"),
                 zephyrus.StringValue(value=zephyrus.StringValue.TOTAL_COST),
                 zephyrus.StringValue(value=zephyrus.StringValue.SUM_COMPONENTS)
@@ -145,71 +246,16 @@ class FogTorch(object):
         """
         return FogTorch(
             fog_infrastructure=FogInfrastructure(
-                clouds=[
-                    FogLocation(
-                        name=cn['name'],
-                        hardware=[
-                            HardwareProvide(
-                                name='cores',
-                                value=cn['hardware']['cores'],
-                                cost=cn['hardware']['cores_cost']
-                            ),
-                            HardwareProvide(
-                                name='ram',
-                                value=cn['hardware']['ram'],
-                                cost=cn['hardware']['ram_cost']
-                            ),
-                            HardwareProvide(
-                                name='storage',
-                                value=cn['hardware']['storage'],
-                                cost=cn['hardware']['storage_cost']
-                            )
-                        ],
-                        latitude=cn['x'],
-                        longitude=cn['y'],
-                        software=[
-                            NamedValue(name=s[0], value=s[1])
-                            for s in cn['software']
-                        ],
-                        vm_types=[
-                            NamedValue(vm[0], vm[1]) for vm in cn['vm_types']
-                        ] if 'vm_types' in cn else None
-                    ) for cn in d['infrastructure']['nodes']['cloud']
-                ],
-                fogs=[
-                    FogLocation(
-                        name=fn['name'],
-                        hardware=[
-                            HardwareProvide(
-                                name='cores',
-                                value=fn['hardware']['cores'],
-                                cost=fn['hardware']['cores_cost']
-                            ),
-                            HardwareProvide(
-                                name='ram',
-                                value=fn['hardware']['ram'],
-                                cost=fn['hardware']['ram_cost']
-                            ),
-                            HardwareProvide(
-                                name='storage',
-                                value=fn['hardware']['storage'],
-                                cost=fn['hardware']['storage_cost']
-                            )
-                        ],
-                        latitude=fn['x'],
-                        longitude=fn['y'],
-                        software=[
-                            NamedValue(
-                                name=s[0],
-                                value=s[1]
-                            ) for s in fn['software']
-                        ]
-                    ) for fn in d['infrastructure']['nodes']['fog']
-                ],
+                clouds=clouds_builder(
+                    clouds_list=d['infrastructure']['nodes']['cloud']
+                ),
+                fogs=fogs_builder(
+                    fogs_list=d['infrastructure']['nodes']['fog']
+                ),
                 links=[
                     LinkLocation(
-                        from_node=FogLocation(name=l['from']),
-                        to_node=FogLocation(name=l['to']),
+                        from_node=cloud_node(name=l['from']),
+                        to_node=cloud_node(name=l['to']),
                         download_requirements=[
                             LinkRequire(
                                 qos_profile=QosProfile(
@@ -233,9 +279,7 @@ class FogTorch(object):
                 things=[
                     ThingLocation(
                         name=t['name'],
-                        fog_node=FogLocation(
-                            name=t['fog_node']
-                        ),
+                        fog_node=fog_node(name=t['fog_node']),
                         cost=t['cost'],
                         latitude=t['x'],
                         longitude=t['y'],

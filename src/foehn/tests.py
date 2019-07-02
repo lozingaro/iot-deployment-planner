@@ -297,7 +297,7 @@ class TestFogTorch(unittest.TestCase):
             ft = FogTorch.from_dict(json.loads(infile.read()))
         z = ft.zephyrus()
         j = z.zephyrus_json()
-        # print(j)
+        print(j)
         with open(zephyrus_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
 

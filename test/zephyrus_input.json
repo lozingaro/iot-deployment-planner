@@ -372,12 +372,6 @@
         "ram": 1,
         "storage": 1
       }
-    },
-    "tmp": {
-      "provides": [],
-      "requires": {},
-      "conflicts": [],
-      "resources": {}
     }
   },
   "locations": {
@@ -466,7 +460,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 7821
       }
     },
     "fire_sensor_1_location": {
@@ -480,7 +474,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 7821
       }
     },
     "lights_control_1_location": {
@@ -494,7 +488,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 7821
       }
     },
     "thermostate_1_location": {
@@ -508,7 +502,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 7821
       }
     },
     "videocamera_1_location": {
@@ -522,7 +516,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 0
       }
     },
     "fire_sensor_2_location": {
@@ -536,7 +530,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 0
       }
     },
     "lights_control_2_location": {
@@ -550,7 +544,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 0
       }
     },
     "thermostate_2_location": {
@@ -564,7 +558,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 0
       }
     },
     "videocamera_2_location": {
@@ -578,7 +572,7 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "distance": 44
+        "distance": 1056
       }
     },
     "alarm_3_location": {
@@ -588,13 +582,138 @@
         "invokes": 150
       }
     },
-    "tmp": {
+    "edge1_cloud1_link_location": {
       "cost": 0,
-      "num": 0,
-      "resources": {}
+      "num": 1,
+      "resources": {
+        "to_latency_40": 10,
+        "from_latency_40": 10,
+        "to_bandwidth": 225,
+        "from_bandwidth": 525,
+        "to_percentage": 98,
+        "from_percentage": 98,
+        "distance": 5810766
+      }
+    },
+    "edge1_cloud2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_40": 10,
+        "from_latency_40": 10,
+        "to_bandwidth": 225,
+        "from_bandwidth": 525,
+        "to_percentage": 98,
+        "from_percentage": 98,
+        "distance": 12550722
+      }
+    },
+    "edge3_cloud1_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_80": 10,
+        "from_latency_80": 10,
+        "to_bandwidth": 3,
+        "from_bandwidth": 30,
+        "to_percentage": 1,
+        "from_percentage": 1,
+        "distance": 5810766
+      }
+    },
+    "edge3_cloud2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_80": 10,
+        "from_latency_80": 10,
+        "to_bandwidth": 3,
+        "from_bandwidth": 30,
+        "to_percentage": 1,
+        "from_percentage": 1,
+        "distance": 12550722
+      }
+    },
+    "edge1_edge2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_0": 10,
+        "from_latency_15": 10,
+        "to_bandwidth": 0,
+        "from_bandwidth": 32,
+        "to_percentage": 9,
+        "from_percentage": 9,
+        "distance": 0
+      }
+    },
+    "edge1_edge3_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_0": 10,
+        "from_latency_15": 10,
+        "to_bandwidth": 0,
+        "from_bandwidth": 32,
+        "to_percentage": 9,
+        "from_percentage": 9,
+        "distance": 0
+      }
+    },
+    "edge2_edge3_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_0": 10,
+        "from_latency_15": 10,
+        "to_bandwidth": 0,
+        "from_bandwidth": 32,
+        "to_percentage": 9,
+        "from_percentage": 9,
+        "distance": 0
+      }
+    },
+    "edge2_cloud1_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_53": 10,
+        "from_latency_53": 10,
+        "to_bandwidth": 8485,
+        "from_bandwidth": 11335,
+        "to_percentage": 993,
+        "from_percentage": 993,
+        "distance": 5810766
+      }
+    },
+    "edge2_cloud2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_53": 10,
+        "from_latency_53": 10,
+        "to_bandwidth": 8485,
+        "from_bandwidth": 11335,
+        "to_percentage": 993,
+        "from_percentage": 993,
+        "distance": 12550722
+      }
+    },
+    "cloud1_cloud2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "to_latency_0": 10,
+        "from_latency_5": 10,
+        "to_bandwidth": 0,
+        "from_bandwidth": 1000,
+        "to_percentage": 1,
+        "from_percentage": 1,
+        "distance": 8115865
+      }
     }
   },
-  "specification": "distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
+  "specification": "from_percentage; to_percentage; distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
   "options": [
     "--run-only-zephyrus",
     "--solver lex-gecode",
