@@ -24,39 +24,37 @@ class ThingLocation(object):
         self.__thing_type = name.strip().split('_')[0].lower()
         self.__x = latitude
         self.__y = longitude
-        self.__fog_node = fog_node  # TODO keep distance between thing and fog
+        self.__fog_node = fog_node
         self.__cost = cost
 
-        self.__locations = [
-            zephyrus.Location(
-                name=f'{self.__name}_location',
-                number=1,
-                resources=[
-                    zephyrus.ConsumableResource(
-                        name='invokes',
-                        value=invokes
-                    )
-                ],
-                cost=self.__cost * invokes
-            )
-        ]
-        self.__components = [  # TODO finish components for fog infrastructure
-            zephyrus.Component(
-                name='tmp',
-                resources=[
-
-                ],
-                provides=[
-
-                ],
-                requires=[
-
-                ],
-                conflicts=[
-
-                ]
-            )
-        ]
+        self.__locations = \
+            [
+                zephyrus.Location(
+                    name=f'{self.__fog_node.name()}'
+                    f'_{self.__name}_link_location',
+                    number=1,
+                    resources=[
+                        zephyrus.ConsumableResource(
+                            name='distance',
+                            value=int(self.distance())
+                        )
+                    ],
+                    cost=0
+                )
+            ] + [
+                zephyrus.Location(
+                    name=f'{self.__name}_location',
+                    number=1,
+                    resources=[
+                        zephyrus.ConsumableResource(
+                            name='invokes',
+                            value=invokes
+                        )
+                    ],
+                    cost=self.__cost * invokes
+                )
+            ]
+        self.__components = []
 
     def fogtorch_json(self) -> str:
         """"
@@ -85,7 +83,7 @@ class ThingLocation(object):
     def components(self) -> List[zephyrus.Component]:
         return self.__components
 
-    def distance(self):
+    def distance(self):  # TODO distance is not correct fix it!
         import math
         return math.sqrt(math.pow(self.__y - self.__fog_node.y(), 2) +
                          math.pow(self.__x - self.__fog_node.x(), 2))
@@ -160,7 +158,8 @@ class LinkLocation(object):
     __locations: List[zephyrus.Location]
     __components: List[zephyrus.Component]
 
-    def __init__(self, from_node: FogLocation, to_node: FogLocation,
+    def __init__(self, from_node: FogLocation,
+                 to_node: FogLocation,
                  download_requirements: List[LinkRequire] = None,
                  upload_requirements: List[LinkRequire] = None):
         """
@@ -217,8 +216,8 @@ class LinkLocation(object):
                '\"download\":[%s],' \
                '\"upload\":[%s]' \
                '}' % (
-                   self.__from_node,
-                   self.__to_node,
+                   self.__from_node.name(),
+                   self.__to_node.name(),
                    ','.join(dr.fogtorch_json() for dr in
                             self.__download_requirements),
                    ','.join(
@@ -379,6 +378,9 @@ class FogLocation(object):
 
     def y(self):
         return self.__y
+
+    def name(self):
+        return self.__name
 
 
 class FogInfrastructure(object):

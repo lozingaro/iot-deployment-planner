@@ -462,6 +462,13 @@
         "storage": 128
       }
     },
+    "edge1_fire_sensor_1_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
+      }
+    },
     "fire_sensor_1_location": {
       "cost": 432,
       "num": 1,
@@ -469,60 +476,116 @@
         "invokes": 43200
       }
     },
-    "lights_control_1_location": {
-      "cost": 1296,
+    "edge1_lights_control_1_link_location": {
+      "cost": 0,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "distance": 44
+      }
+    },
+    "lights_control_1_location": {
+      "cost": 64,
+      "num": 1,
+      "resources": {
+        "invokes": 2160
+      }
+    },
+    "edge1_thermostate_1_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "thermostate_1_location": {
-      "cost": 432,
+      "cost": 14,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 1440
+      }
+    },
+    "edge1_videocamera_1_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "videocamera_1_location": {
-      "cost": 1296000,
+      "cost": 30,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 1
+      }
+    },
+    "edge2_fire_sensor_2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "fire_sensor_2_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 0
+      }
+    },
+    "edge2_lights_control_2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "lights_control_2_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 0
+      }
+    },
+    "edge2_thermostate_2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "thermostate_2_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 0
+      }
+    },
+    "edge2_videocamera_2_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "videocamera_2_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 0
+      }
+    },
+    "edge3_alarm_3_link_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "distance": 44
       }
     },
     "alarm_3_location": {
-      "cost": 432,
+      "cost": 1,
       "num": 1,
       "resources": {
-        "invokes": 43200
+        "invokes": 150
       }
     },
     "tmp": {

@@ -239,7 +239,13 @@ class FogTorch(object):
                         cost=t['cost'],
                         latitude=t['x'],
                         longitude=t['y'],
-                        invokes=0
+                        invokes=max(
+                            [0] +
+                            [j['invokes'] for i in
+                             d['application']['components']
+                             for j in i['things'] if
+                             j['name'] == t['name']]
+                        )
                     ) for t in d['infrastructure']['things']
                 ]
             ),

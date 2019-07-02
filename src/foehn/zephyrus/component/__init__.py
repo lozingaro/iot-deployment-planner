@@ -85,7 +85,7 @@ class FunctionalRequire(object):
         return self.__port.get_name() != other.get_port().label()
 
     def zephyrus_json(
-            self) -> str:  # TODO change all to_json_string -> zephyrus_json
+            self) -> str:
         """
         Represent this object as a JSON string
         :return: The valid JSON formatted string representation of this object

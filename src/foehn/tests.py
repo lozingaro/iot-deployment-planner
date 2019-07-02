@@ -10,8 +10,8 @@ from foehn import FogTorch, Port, FunctionalRequire, ThingLocation, Component, \
     NonConsumableResourceProvide, FogLocation, ThingComponent, Location, \
     NamedValue, SoftwareRequire
 
-# base_project_path = '/home/spz/Developer/foehn'
-base_project_path = '/Users/zingaro/Developer/foehn'
+base_project_path = '/home/spz/Developer/foehn'
+# base_project_path = '/Users/zingaro/Developer/foehn'
 fogtorch_input_path = base_project_path + '/data/fogtorch_input.json'
 fogtorch_test_path = base_project_path + '/test/fogtorch_input.json'
 zephyrus_input_path = base_project_path + '/data/zephyrus_input.json'
@@ -284,14 +284,6 @@ class TestFogTorch(unittest.TestCase):
     def test_from_dict(self):
         with open(fogtorch_input_path, 'r') as infile:
             d = json.loads(infile.read())
-            invokes = [invoke for sublist in
-                       d['application']['components'] for
-                       invoke in sublist['things']]
-
-            # invokes = max([[j['invokes'] for j in i['things'] if
-            #            j['name'] == 'fire_sensor_1' ]for i in
-            #            d['application']['components']])[0]
-            print(invokes)
             ft = FogTorch.from_dict(d)
         assert isinstance(ft, FogTorch)
         j = ft.fogtorch_json()
