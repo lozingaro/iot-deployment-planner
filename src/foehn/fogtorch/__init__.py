@@ -208,8 +208,8 @@ class FogTorch(object):
                 ],
                 links=[
                     LinkLocation(
-                        from_node_name=l['from'],
-                        to_node_name=l['to'],
+                        from_node=FogLocation(name=l['from']),
+                        to_node=FogLocation(name=l['to']),
                         download_requirements=[
                             LinkRequire(
                                 qos_profile=QosProfile(
@@ -233,11 +233,13 @@ class FogTorch(object):
                 things=[
                     ThingLocation(
                         name=t['name'],
-                        thing_type=t['type'],
-                        fog_node=t['fog_node'],
+                        fog_node=FogLocation(
+                            name=t['fog_node']
+                        ),
                         cost=t['cost'],
                         latitude=t['x'],
-                        longitude=t['y']
+                        longitude=t['y'],
+                        invokes=0
                     ) for t in d['infrastructure']['things']
                 ]
             ),

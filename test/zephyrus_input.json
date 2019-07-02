@@ -462,6 +462,69 @@
         "storage": 128
       }
     },
+    "fire_sensor_1_location": {
+      "cost": 432,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "lights_control_1_location": {
+      "cost": 1296,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "thermostate_1_location": {
+      "cost": 432,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "videocamera_1_location": {
+      "cost": 1296000,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "fire_sensor_2_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "lights_control_2_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "thermostate_2_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "videocamera_2_location": {
+      "cost": 0,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
+    "alarm_3_location": {
+      "cost": 432,
+      "num": 1,
+      "resources": {
+        "invokes": 43200
+      }
+    },
     "tmp": {
       "cost": 0,
       "num": 0,

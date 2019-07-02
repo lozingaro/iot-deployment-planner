@@ -165,8 +165,8 @@
     },
     "links": [
       {
-        "from": "edge1",
-        "to": "cloud1",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1bb940>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1bbda0>",
         "download": [
           {
             "qos": {
@@ -201,8 +201,8 @@
         ]
       },
       {
-        "from": "edge1",
-        "to": "cloud2",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be0f0>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be160>",
         "download": [
           {
             "qos": {
@@ -237,8 +237,8 @@
         ]
       },
       {
-        "from": "edge3",
-        "to": "cloud1",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be470>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be4e0>",
         "download": [
           {
             "qos": {
@@ -259,8 +259,8 @@
         ]
       },
       {
-        "from": "edge3",
-        "to": "cloud2",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be710>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be780>",
         "download": [
           {
             "qos": {
@@ -281,8 +281,8 @@
         ]
       },
       {
-        "from": "edge1",
-        "to": "edge2",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1be9b0>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1bea20>",
         "download": [
           {
             "qos": {
@@ -302,8 +302,8 @@
         "upload": []
       },
       {
-        "from": "edge1",
-        "to": "edge3",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1bec50>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1becc0>",
         "download": [
           {
             "qos": {
@@ -323,8 +323,8 @@
         "upload": []
       },
       {
-        "from": "edge2",
-        "to": "edge3",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1beef0>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1bef60>",
         "download": [
           {
             "qos": {
@@ -344,8 +344,8 @@
         "upload": []
       },
       {
-        "from": "edge2",
-        "to": "cloud1",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c41d0>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c4240>",
         "download": [
           {
             "qos": {
@@ -380,8 +380,8 @@
         ]
       },
       {
-        "from": "edge2",
-        "to": "cloud2",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c4550>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c45c0>",
         "download": [
           {
             "qos": {
@@ -416,8 +416,8 @@
         ]
       },
       {
-        "from": "cloud1",
-        "to": "cloud2",
+        "from": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c48d0>",
+        "to": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c4940>",
         "download": [
           {
             "qos": {
@@ -436,15 +436,15 @@
         "type": "fire",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge1",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c4b00>",
         "cost": 0.01
       },
       {
         "name": "lights_control_1",
-        "type": "lights_control",
+        "type": "lights",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge1",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c4cf8>",
         "cost": 0.03
       },
       {
@@ -452,7 +452,7 @@
         "type": "thermostate",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge1",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1c4ef0>",
         "cost": 0.01
       },
       {
@@ -460,7 +460,7 @@
         "type": "videocamera",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge1",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f1d00f0>",
         "cost": 30.0
       },
       {
@@ -468,15 +468,15 @@
         "type": "fire",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge2",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f064d30>",
         "cost": 0.0
       },
       {
         "name": "lights_control_2",
-        "type": "lights_control",
+        "type": "lights",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge2",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f064978>",
         "cost": 0.0
       },
       {
@@ -484,7 +484,7 @@
         "type": "thermostate",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge2",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f064518>",
         "cost": 0.0
       },
       {
@@ -492,7 +492,7 @@
         "type": "videocamera",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge2",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f05d048>",
         "cost": 0.0
       },
       {
@@ -500,7 +500,7 @@
         "type": "alarm",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "edge3",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10f05d7b8>",
         "cost": 0.01
       }
     ]

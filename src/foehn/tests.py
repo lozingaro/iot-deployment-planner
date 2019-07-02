@@ -144,8 +144,8 @@ class TestFogTorch(unittest.TestCase):
                 fogs=[edge1, edge2],
                 links=[
                     LinkLocation(
-                        from_node_name='edge1',
-                        to_node_name='cloud1',
+                        from_node=FogLocation(name='edge1'),
+                        to_node=FogLocation(name='cloud1'),
                         download_requirements=[
                             LinkRequire(
                                 qos_profile=QosProfile(latency=40,
@@ -174,8 +174,8 @@ class TestFogTorch(unittest.TestCase):
                         ]
                     ),
                     LinkLocation(
-                        from_node_name='edge1',
-                        to_node_name='cloud2',
+                        from_node=FogLocation(name='edge1'),
+                        to_node=FogLocation(name='cloud2'),
                         download_requirements=[
                             LinkRequire(
                                 qos_profile=QosProfile(latency=40,
@@ -207,18 +207,16 @@ class TestFogTorch(unittest.TestCase):
                 things=[
                     ThingLocation(
                         name='fire_sensor_1',
-                        thing_type='fire',
                         latitude=43.7464449,
                         longitude=10.4615923,
-                        fog_node='edge1',
+                        fog_node=FogLocation(name='edge1'),
                         cost=0.01
                     ),
                     ThingLocation(
                         name='lights_control_1',
-                        thing_type='lights_control',
                         latitude=43.7464449,
                         longitude=10.4615923,
-                        fog_node='edge1',
+                        fog_node=FogLocation(name='edge1'),
                         cost=0.03
                     )
                 ]
@@ -285,7 +283,16 @@ class TestFogTorch(unittest.TestCase):
     # @unittest.skip
     def test_from_dict(self):
         with open(fogtorch_input_path, 'r') as infile:
-            ft = FogTorch.from_dict(json.loads(infile.read()))
+            d = json.loads(infile.read())
+            invokes = [invoke for sublist in
+                       d['application']['components'] for
+                       invoke in sublist['things']]
+
+            # invokes = max([[j['invokes'] for j in i['things'] if
+            #            j['name'] == 'fire_sensor_1' ]for i in
+            #            d['application']['components']])[0]
+            print(invokes)
+            ft = FogTorch.from_dict(d)
         assert isinstance(ft, FogTorch)
         j = ft.fogtorch_json()
         # print(j)

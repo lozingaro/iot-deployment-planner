@@ -18,21 +18,26 @@ class ThingLocation(object):
     __components: List[zephyrus.Component]
 
     def __init__(self, name: str, fog_node: FogLocation, cost: float,
-                 latitude: float = 0.000000, longitude: float = 0.000000):
+                 latitude: float = 0.000000, longitude: float = 0.000000,
+                 invokes: int = 0):
         self.__name = name
         self.__thing_type = name.strip().split('_')[0].lower()
         self.__x = latitude
         self.__y = longitude
         self.__fog_node = fog_node  # TODO keep distance between thing and fog
         self.__cost = cost
-        self.__locations = [  # TODO finish locations for fog infrastructure
+
+        self.__locations = [
             zephyrus.Location(
-                name=self.__name,
+                name=f'{self.__name}_location',
                 number=1,
                 resources=[
-                    # TODO thing location needs invokes from thing component
+                    zephyrus.ConsumableResource(
+                        name='invokes',
+                        value=invokes
+                    )
                 ],
-                cost=self.__cost
+                cost=self.__cost * invokes
             )
         ]
         self.__components = [  # TODO finish components for fog infrastructure
@@ -82,10 +87,8 @@ class ThingLocation(object):
 
     def distance(self):
         import math
-        return math.sqrt(
-            math.pow(self.__y - self.__fog_node.get, 2) +
-            math.pow(self.__x - x1, 2)
-        )
+        return math.sqrt(math.pow(self.__y - self.__fog_node.y(), 2) +
+                         math.pow(self.__x - self.__fog_node.x(), 2))
 
 
 class QosProfile(object):
@@ -148,27 +151,27 @@ class LinkRequire(object):
                )
 
 
-class LinkLocation(object):  # TODO add distance to link resources
-    __from_node_name: str
-    __to_node_name: str
+class LinkLocation(object):
+    __from_node: FogLocation
+    __to_node: FogLocation
     __download_requirements: List[LinkRequire]
     __upload_requirements: List[LinkRequire]
 
     __locations: List[zephyrus.Location]
     __components: List[zephyrus.Component]
 
-    def __init__(self, from_node_name: str, to_node_name: str,
+    def __init__(self, from_node: FogLocation, to_node: FogLocation,
                  download_requirements: List[LinkRequire] = None,
                  upload_requirements: List[LinkRequire] = None):
         """
 
-        :param from_node_name:
-        :param to_node_name:
+        :param from_node:
+        :param to_node:
         :param download_requirements:
         :param upload_requirements:
         """
-        self.__from_node_name = from_node_name
-        self.__to_node_name = to_node_name
+        self.__from_node = from_node
+        self.__to_node = to_node
         if download_requirements is None:
             download_requirements = []
         self.__download_requirements = download_requirements
@@ -214,8 +217,8 @@ class LinkLocation(object):  # TODO add distance to link resources
                '\"download\":[%s],' \
                '\"upload\":[%s]' \
                '}' % (
-                   self.__from_node_name,
-                   self.__to_node_name,
+                   self.__from_node,
+                   self.__to_node,
                    ','.join(dr.fogtorch_json() for dr in
                             self.__download_requirements),
                    ','.join(
@@ -262,7 +265,7 @@ class FogLocation(object):
 
     def __init__(self,
                  name: str,
-                 hardware: List[HardwareProvide],
+                 hardware: List[HardwareProvide] = None,
                  latitude: float = 0.000000,
                  longitude: float = 0.000000,
                  software: List[fogtorch.NamedValue] = None,
@@ -271,6 +274,8 @@ class FogLocation(object):
         self.__name = name
         self.__x = latitude
         self.__y = longitude
+        if hardware is None:
+            hardware = []
         self.__hardware_provide = hardware
         if software is None:
             software = []
@@ -437,6 +442,7 @@ class FogInfrastructure(object):
             for j in i.locations():
                 locations.append(j)
         for i in self.__links:
+            # TODO add distance resource to link location
             for j in i.locations():
                 locations.append(j)
 
