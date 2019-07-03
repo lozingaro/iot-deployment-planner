@@ -117,13 +117,6 @@ def fogs_builder(fogs_list: list) -> List[FogLocation]:
     return fog_nodes
 
 
-def fog_node(name: str) -> FogLocation:
-    for f in fog_nodes:
-        if f.name() == name:
-            return f
-    return FogLocation(name=name)
-
-
 cloud_nodes: List[FogLocation] = []
 
 
@@ -164,10 +157,10 @@ def clouds_builder(clouds_list: list) -> List[FogLocation]:
     return cloud_nodes
 
 
-def cloud_node(name: str) -> FogLocation:
-    for c in cloud_nodes:
-        if c.name() == name:
-            return c
+def node(name: str) -> FogLocation:
+    for f in fog_nodes + cloud_nodes:
+        if f.name() == name:
+            return f
     return FogLocation(name=name)
 
 
@@ -209,16 +202,16 @@ class FogTorch(object):
                 zephyrus.StringValue(value="from_percentage"),
                 zephyrus.StringValue(value="to_percentage"),
                 zephyrus.StringValue(value="distance"),
-                zephyrus.StringValue(value=zephyrus.StringValue.TOTAL_COST),
-                zephyrus.StringValue(value=zephyrus.StringValue.SUM_COMPONENTS)
+                zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST),
+                zephyrus.StringValue(value=zephyrus.StringValue.SPEC_SUM_COMPONENTS)
             ],
             options=[
-                zephyrus.StringValue(zephyrus.StringValue.RUN_ONLY_ZEPHYRUS),
-                zephyrus.StringValue(zephyrus.StringValue.SOLVER_LEX_GECODE),
-                zephyrus.StringValue(zephyrus.StringValue.NO_SIMMETRY_BREAKING)
+                zephyrus.StringValue(zephyrus.StringValue.OPT_RUN_ONLY_ZEPHYRUS),
+                zephyrus.StringValue(zephyrus.StringValue.OPT_SOLVER_LEX_GECODE),
+                zephyrus.StringValue(zephyrus.StringValue.OPT_NO_SIMMETRY_BREAKING)
             ],
             bind_preferences=[
-                zephyrus.StringValue(zephyrus.StringValue.LOCAL)
+                zephyrus.StringValue(zephyrus.StringValue.PREF_LOCAL)
             ]
         )
         z.add_specification(zephyrus.StringValue(value='( %s )' % ' and '.join(
@@ -254,8 +247,8 @@ class FogTorch(object):
                 ),
                 links=[
                     LinkLocation(
-                        from_node=cloud_node(name=l['from']),
-                        to_node=cloud_node(name=l['to']),
+                        from_node=node(name=l['from']),
+                        to_node=node(name=l['to']),
                         download_requirements=[
                             LinkRequire(
                                 qos_profile=QosProfile(
@@ -279,7 +272,7 @@ class FogTorch(object):
                 things=[
                     ThingLocation(
                         name=t['name'],
-                        fog_node=fog_node(name=t['fog_node']),
+                        fog_node=node(name=t['fog_node']),
                         cost=t['cost'],
                         latitude=t['x'],
                         longitude=t['y'],

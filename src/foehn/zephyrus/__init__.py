@@ -50,7 +50,8 @@ class ConsumableResource(object):
     __label: str
     __value: int
 
-    def __init__(self, name: str, value: Union[str, int, float]):
+    def __init__(self, name: str, value: Union[str, int, float],
+                 correction_factor: Union[int, float] = 1.0):
         """
         A stock or supply of assets useful for a port or a location in order to
         function effectively. In its original version, only consumable resources
@@ -65,10 +66,10 @@ class ConsumableResource(object):
                 value = sys.maxsize
             else:
                 raise ValueError
-        if isinstance(value, float):
-            import decimal
-            value = int(value * 10 ** abs(
-                decimal.Decimal(str(value)).as_tuple().exponent))
+        else:
+            # import decimal
+            value = int(value * correction_factor)
+            # 10 ** abs(decimal.Decimal(str(value)).as_tuple().exponent))
         self.__value = value
 
     def __eq__(self, other) -> bool:
@@ -105,12 +106,16 @@ class ConsumableResource(object):
 
 class StringValue(object):
     __value: str
-    TOTAL_COST = 'cost'
-    SUM_COMPONENTS = '(sum ?y in components: ?y)'
-    LOCAL: str = 'local'
-    RUN_ONLY_ZEPHYRUS: str = '--run-only-zephyrus'
-    NO_SIMMETRY_BREAKING: str = '--no-simmetry-breaking'
-    SOLVER_LEX_GECODE: str = '--solver lex-gecode'
+    SPEC_TOTAL_COST = 'cost'
+    SPEC_SUM_COMPONENTS = '(sum ?y in components: ?y)'
+    PREF_LOCAL: str = 'local'
+    OPT_RUN_ONLY_ZEPHYRUS: str = '--run-only-zephyrus'
+    OPT_NO_SIMMETRY_BREAKING: str = '--no-simmetry-breaking'
+    OPT_CHECK_SOLUTION: str = '--check-sol'
+    OPT_SOLVER_LEX_GECODE: str = '--solver lex-gecode'
+    OPT_SOLVER_SMT = '--solver smt'
+    OPT_SOLVER_LEX_TOOLS = '--solver lex-or-tools'
+    OPT_SOLVER_LEX_CHUFFED = '--solver lex-chuffed'
 
     def __init__(self, value: str):
         """

@@ -55,8 +55,8 @@
       "resources": {
         "from_latency_100": 1,
         "to_latency_100": 1,
-        "from_bandwidth": 5,
-        "to_bandwidth": 1
+        "from_bandwidth": 0,
+        "to_bandwidth": 0
       }
     },
     "lights_control_1": {
@@ -90,8 +90,8 @@
       "resources": {
         "from_latency_200": 1,
         "to_latency_200": 1,
-        "from_bandwidth": 10,
-        "to_bandwidth": 9
+        "from_bandwidth": 1,
+        "to_bandwidth": 0
       }
     },
     "thermostate_1": {
@@ -125,8 +125,8 @@
       "resources": {
         "from_latency_2000": 1,
         "to_latency_2000": 1,
-        "from_bandwidth": 1,
-        "to_bandwidth": 1
+        "from_bandwidth": 0,
+        "to_bandwidth": 0
       }
     },
     "videocamera_1": {
@@ -160,8 +160,8 @@
       "resources": {
         "from_latency_50": 1,
         "to_latency_50": 1,
-        "from_bandwidth": 22,
-        "to_bandwidth": 1
+        "from_bandwidth": 2,
+        "to_bandwidth": 0
       }
     },
     "alarm_3": {
@@ -195,8 +195,8 @@
       "resources": {
         "from_latency_5000": 1,
         "to_latency_5000": 1,
-        "from_bandwidth": 5,
-        "to_bandwidth": 1
+        "from_bandwidth": 0,
+        "to_bandwidth": 0
       }
     },
     "datastorage": {
@@ -253,8 +253,8 @@
       "resources": {
         "from_latency_160": 1,
         "to_latency_160": 1,
-        "from_bandwidth": 5,
-        "to_bandwidth": 35
+        "from_bandwidth": 0,
+        "to_bandwidth": 3
       }
     },
     "iotcontroller_dashboard_link": {
@@ -271,8 +271,8 @@
       "resources": {
         "from_latency_140": 1,
         "to_latency_140": 1,
-        "from_bandwidth": 4,
-        "to_bandwidth": 9
+        "from_bandwidth": 0,
+        "to_bandwidth": 0
       }
     },
     "datastorage_dashboard_link": {
@@ -289,8 +289,8 @@
       "resources": {
         "from_latency_100": 1,
         "to_latency_100": 1,
-        "from_bandwidth": 3,
-        "to_bandwidth": 15
+        "from_bandwidth": 0,
+        "to_bandwidth": 1
       }
     },
     "linux": {
@@ -435,7 +435,7 @@
       "resources": {
         "cores": 2,
         "ram": 4,
-        "storage": 320
+        "storage": 32
       }
     },
     "edge2": {
@@ -588,11 +588,11 @@
       "resources": {
         "to_latency_40": 10,
         "from_latency_40": 10,
-        "to_bandwidth": 225,
-        "from_bandwidth": 525,
-        "to_percentage": 98,
-        "from_percentage": 98,
-        "distance": 5810766
+        "to_bandwidth": 2250,
+        "from_bandwidth": 5250,
+        "to_percentage": 980,
+        "from_percentage": 980,
+        "distance": 1085711
       }
     },
     "edge1_cloud2_link_location": {
@@ -601,11 +601,11 @@
       "resources": {
         "to_latency_40": 10,
         "from_latency_40": 10,
-        "to_bandwidth": 225,
-        "from_bandwidth": 525,
-        "to_percentage": 98,
-        "from_percentage": 98,
-        "distance": 12550722
+        "to_bandwidth": 2250,
+        "from_bandwidth": 5250,
+        "to_percentage": 980,
+        "from_percentage": 980,
+        "distance": 9198248
       }
     },
     "edge3_cloud1_link_location": {
@@ -614,11 +614,11 @@
       "resources": {
         "to_latency_80": 10,
         "from_latency_80": 10,
-        "to_bandwidth": 3,
-        "from_bandwidth": 30,
-        "to_percentage": 1,
-        "from_percentage": 1,
-        "distance": 5810766
+        "to_bandwidth": 3000,
+        "from_bandwidth": 30000,
+        "to_percentage": 1000,
+        "from_percentage": 1000,
+        "distance": 1089285
       }
     },
     "edge3_cloud2_link_location": {
@@ -627,11 +627,11 @@
       "resources": {
         "to_latency_80": 10,
         "from_latency_80": 10,
-        "to_bandwidth": 3,
-        "from_bandwidth": 30,
-        "to_percentage": 1,
-        "from_percentage": 1,
-        "distance": 12550722
+        "to_bandwidth": 3000,
+        "from_bandwidth": 30000,
+        "to_percentage": 1000,
+        "from_percentage": 1000,
+        "distance": 9202283
       }
     },
     "edge1_edge2_link_location": {
@@ -641,10 +641,10 @@
         "to_latency_0": 10,
         "from_latency_15": 10,
         "to_bandwidth": 0,
-        "from_bandwidth": 32,
-        "to_percentage": 9,
-        "from_percentage": 9,
-        "distance": 0
+        "from_bandwidth": 32000,
+        "to_percentage": 0,
+        "from_percentage": 900,
+        "distance": 7821
       }
     },
     "edge1_edge3_link_location": {
@@ -654,10 +654,10 @@
         "to_latency_0": 10,
         "from_latency_15": 10,
         "to_bandwidth": 0,
-        "from_bandwidth": 32,
-        "to_percentage": 9,
-        "from_percentage": 9,
-        "distance": 0
+        "from_bandwidth": 32000,
+        "to_percentage": 0,
+        "from_percentage": 900,
+        "distance": 7282
       }
     },
     "edge2_edge3_link_location": {
@@ -667,10 +667,10 @@
         "to_latency_0": 10,
         "from_latency_15": 10,
         "to_bandwidth": 0,
-        "from_bandwidth": 32,
-        "to_percentage": 9,
-        "from_percentage": 9,
-        "distance": 0
+        "from_bandwidth": 32000,
+        "to_percentage": 0,
+        "from_percentage": 900,
+        "distance": 1056
       }
     },
     "edge2_cloud1_link_location": {
@@ -681,9 +681,9 @@
         "from_latency_53": 10,
         "to_bandwidth": 8485,
         "from_bandwidth": 11335,
-        "to_percentage": 993,
+        "to_percentage": 994,
         "from_percentage": 993,
-        "distance": 5810766
+        "distance": 1088705
       }
     },
     "edge2_cloud2_link_location": {
@@ -694,9 +694,9 @@
         "from_latency_53": 10,
         "to_bandwidth": 8485,
         "from_bandwidth": 11335,
-        "to_percentage": 993,
+        "to_percentage": 994,
         "from_percentage": 993,
-        "distance": 12550722
+        "distance": 9201767
       }
     },
     "cloud1_cloud2_link_location": {
@@ -706,14 +706,14 @@
         "to_latency_0": 10,
         "from_latency_5": 10,
         "to_bandwidth": 0,
-        "from_bandwidth": 1000,
-        "to_percentage": 1,
-        "from_percentage": 1,
+        "from_bandwidth": 1000000,
+        "to_percentage": 0,
+        "from_percentage": 1000,
         "distance": 8115865
       }
     }
   },
-  "specification": "from_percentage; to_percentage; distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
+  "specification": "cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
   "options": [
     "--run-only-zephyrus",
     "--solver lex-gecode",

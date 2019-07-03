@@ -297,7 +297,7 @@ class TestFogTorch(unittest.TestCase):
             ft = FogTorch.from_dict(json.loads(infile.read()))
         z = ft.zephyrus()
         j = z.zephyrus_json()
-        print(j)
+        # print(j)
         with open(zephyrus_test_path, 'w') as outfile:
             json.dump(json.loads(j), outfile)
 
@@ -389,18 +389,18 @@ class TestZephyrus(unittest.TestCase):
                 StringValue(
                     '(Controller=1 and Collector=1)'),
                 StringValue(
-                    StringValue.TOTAL_COST),
+                    StringValue.SPEC_TOTAL_COST),
                 StringValue(
-                    StringValue.SUM_COMPONENTS)
+                    StringValue.SPEC_SUM_COMPONENTS)
             ],
             components=[component_cl1, component_cl2],
             options=[
-                StringValue(StringValue.NO_SIMMETRY_BREAKING),
-                StringValue(StringValue.RUN_ONLY_ZEPHYRUS),
-                StringValue(StringValue.SOLVER_LEX_GECODE)
+                StringValue(StringValue.OPT_NO_SIMMETRY_BREAKING),
+                StringValue(StringValue.OPT_RUN_ONLY_ZEPHYRUS),
+                StringValue(StringValue.OPT_SOLVER_LEX_GECODE)
             ],
             bind_preferences=[
-                StringValue(StringValue.LOCAL)
+                StringValue(StringValue.PREF_LOCAL)
             ]
         )
         _ = z.zephyrus_json()

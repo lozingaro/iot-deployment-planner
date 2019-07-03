@@ -430,7 +430,7 @@
         "upload": []
       }
     ],
-    "things": [
+     "things": [
       {
         "name": "fire_sensor_1",
         "type": "fire",

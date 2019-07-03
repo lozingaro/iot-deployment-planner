@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 from typing import List, Union
 
 from ... import fogtorch
@@ -213,27 +214,31 @@ class LinkLocation(object):
                     zephyrus.ConsumableResource(
                         name='to_bandwidth',
                         value=max([0.0] + [i.qos_profile().bandwidth() for i in
-                                           self.__upload_requirements])
+                                           self.__upload_requirements]),
+                        correction_factor=1000
                     ),
                     zephyrus.ConsumableResource(
                         name='from_bandwidth',
                         value=max([0.0] + [i.qos_profile().bandwidth() for i in
-                                           self.__download_requirements])
+                                           self.__download_requirements]),
+                        correction_factor=1000
                     ),
                     zephyrus.ConsumableResource(
-                        # TODO moltiplica per 10 se il valore e' 1
                         name='to_percentage',
                         value=max([0.0] + [i.percentage() for i in
-                                           self.__download_requirements])
+                                           self.__upload_requirements]),
+                        correction_factor=1000
                     ),
                     zephyrus.ConsumableResource(
-                        # TODO moltiplica per 10 se il valore e' 1
                         name='from_percentage',
                         value=max([0.0] + [i.percentage() for i in
-                                           self.__download_requirements])
+                                           self.__download_requirements]),
+                        correction_factor=1000
                     ),
                     zephyrus.ConsumableResource(
-                        # TODO rivedi la distanza
+                        # TODO rivedi il calcolo della distanza
+                        # TODO se la distanza deve essere minima, il valore di
+                        # default deve essere sys.maxsyze
                         name='distance',
                         value=int(haversine_distance(
                             self.__from_node.y(),
@@ -523,6 +528,11 @@ def haversine_distance(longitude_point_a: float,
     :param latitude_point_b:
     :return: 
     """
+    if longitude_point_a \
+            == 0.0 or latitude_point_a == 0.0 or longitude_point_b \
+            == 0.0 or latitude_point_b == 0.0:
+        return sys.maxsize
+
     from math import radians, cos, sin, asin, sqrt
     # convert decimal degrees to radians
     longitude_point_a, latitude_point_a, longitude_point_b, latitude_point_b \
