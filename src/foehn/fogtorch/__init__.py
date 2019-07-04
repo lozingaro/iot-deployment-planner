@@ -198,25 +198,37 @@ class FogTorch(object):
 
     def zephyrus(self) -> zephyrus.Zephyrus:
         z = zephyrus.Zephyrus(
-            specifications=[
-                zephyrus.StringValue(value="from_percentage"),
-                zephyrus.StringValue(value="to_percentage"),
-                zephyrus.StringValue(value="distance"),
-                zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST),
-                zephyrus.StringValue(value=zephyrus.StringValue.SPEC_SUM_COMPONENTS)
-            ],
             options=[
-                zephyrus.StringValue(zephyrus.StringValue.OPT_RUN_ONLY_ZEPHYRUS),
-                zephyrus.StringValue(zephyrus.StringValue.OPT_SOLVER_LEX_GECODE),
-                zephyrus.StringValue(zephyrus.StringValue.OPT_NO_SIMMETRY_BREAKING)
+                zephyrus.StringValue(
+                    zephyrus.StringValue.OPT_RUN_ONLY_ZEPHYRUS),
+                zephyrus.StringValue(
+                    zephyrus.StringValue.OPT_SOLVER_LEX_GECODE),
+                zephyrus.StringValue(
+                    zephyrus.StringValue.OPT_NO_SIMMETRY_BREAKING)
             ],
             bind_preferences=[
                 zephyrus.StringValue(zephyrus.StringValue.PREF_LOCAL)
             ]
         )
+        # in specification: first components
         z.add_specification(zephyrus.StringValue(value='( %s )' % ' and '.join(
             [f'{i.name()} = 1' for i in
              self.__fog_application.fog_components()])))
+        z.add_specification(
+            zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST))
+        # z.add_specification(zephyrus.StringValue(value=zephyrus.StringValue.SPEC_SUM_COMPONENTS))
+        for i in []:  # TODO complete
+            component_name = ''
+            location_name = ''
+            distance = ''
+            from_percentage = ''
+            to_percentage = ''
+            z.add_specification(zephyrus.StringValue(
+                value="{componenent_name}[0].{location_name} * {distance}")),
+            z.add_specification(zephyrus.StringValue(
+                value="{componenent_name}[0].{location_name} * {from_percentage}")),
+            z.add_specification(zephyrus.StringValue(
+                value="{componenent_name}[0].{location_name} * {to_percentage}")),
         # components from fog application
         for i in self.__fog_application.components():
             z.add_component(i)

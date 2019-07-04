@@ -713,7 +713,7 @@
       }
     }
   },
-  "specification": "from_percentage; to_percentage; distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
+  "specification": "0 - sum from_percentage; 0 - to_percentage; distance; cost; (sum ?y in components: ?y); ( IoTController = 1 and DataStorage = 1 and Dashboard = 1 )",
   "options": [
     "--run-only-zephyrus",
     "--solver lex-gecode",

@@ -10,8 +10,8 @@ from foehn import FogTorch, Port, FunctionalRequire, ThingLocation, Component, \
     NonConsumableResourceProvide, FogLocation, ThingComponent, Location, \
     NamedValue, SoftwareRequire
 
-base_project_path = '/home/spz/Developer/foehn'
-# base_project_path = '/Users/zingaro/Developer/foehn'
+# base_project_path = '/home/spz/Developer/foehn'
+base_project_path = '/Users/zingaro/Developer/foehn'
 fogtorch_input_path = base_project_path + '/data/fogtorch_input.json'
 fogtorch_test_path = base_project_path + '/test/fogtorch_input.json'
 zephyrus_input_path = base_project_path + '/data/zephyrus_input.json'
