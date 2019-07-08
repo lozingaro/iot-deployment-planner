@@ -210,14 +210,14 @@ class FogTorch(object):
                 zephyrus.StringValue(zephyrus.StringValue.PREF_LOCAL)
             ]
         )
-        # in specification: first components
         z.add_specification(zephyrus.StringValue(value='( %s )' % ' and '.join(
             [f'{i.name()} = 1' for i in
              self.__fog_application.fog_components()])))
         z.add_specification(
             zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST))
         # z.add_specification(zephyrus.StringValue(value=zephyrus.StringValue.SPEC_SUM_COMPONENTS))
-        for i in []:  # TODO complete
+        # TODO insert distance and percentages directly in the specifications then remove from single components or infrastructures
+        for i in []:
             component_name = ''
             location_name = ''
             distance = ''

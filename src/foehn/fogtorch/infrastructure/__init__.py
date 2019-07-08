@@ -195,13 +195,14 @@ class LinkLocation(object):
                 name=f'{self.__from_node.name()}'
                 f'_{self.__to_node.name()}_link_location',
                 number=1,
+                # TODO if non consumable resource max value is 0 do not include
                 resources=[
                     zephyrus.NonConsumableResourceProvide(
                         name='to_latency',
                         values=[max([0] + [i.qos_profile().latency() for i in
                                            self.__upload_requirements if type(
                                 i.qos_profile().latency()) is not str])],
-                        number=10
+                        number=2
                     ),
                     zephyrus.NonConsumableResourceProvide(
                         name='from_latency',
@@ -209,7 +210,7 @@ class LinkLocation(object):
                                            self.__download_requirements if
                                            type(i.qos_profile().latency())
                                            is not str])],
-                        number=10
+                        number=2
                     ),
                     zephyrus.ConsumableResource(
                         name='to_bandwidth',
@@ -236,9 +237,6 @@ class LinkLocation(object):
                         correction_factor=1000
                     ),
                     zephyrus.ConsumableResource(
-                        # TODO rivedi il calcolo della distanza
-                        # TODO se la distanza deve essere minima, il valore di
-                        # default deve essere sys.maxsyze
                         name='distance',
                         value=int(haversine_distance(
                             self.__from_node.y(),
