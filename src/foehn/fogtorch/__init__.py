@@ -210,32 +210,43 @@ class FogTorch(object):
                 zephyrus.StringValue(zephyrus.StringValue.PREF_LOCAL)
             ]
         )
+        # TODO remove distance and percentages from link locations resources
+        # TODO insert distance and percentages as specifications instead
+        # specifications:
+        #   1. components deployment constraints
         z.add_specification(zephyrus.StringValue(value='( %s )' % ' and '.join(
             [f'{i.name()} = 1' for i in
              self.__fog_application.fog_components()])))
+        #   2. function to be minimized
+        #       2.1. the built in cost
         z.add_specification(
             zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST))
-        # z.add_specification(zephyrus.StringValue(value=zephyrus.StringValue.SPEC_SUM_COMPONENTS))
-        # TODO insert distance and percentages directly in the specifications then remove from single components or infrastructures
-        for i in []:
-            component_name = ''
+        #       2.2. for every link component deployed in a link
+        #       location minimize the distance of the link
+        #       2.3. for every link component deployed in a link
+        #       location minimize the qos profile download percentage
+        #       2.4. for every link component deployed in a link
+        #       location minimize the qos profile upload percentage
+        for i in self.__fog_application.link_components():
             location_name = ''
             distance = ''
             from_percentage = ''
             to_percentage = ''
             z.add_specification(zephyrus.StringValue(
-                value="{componenent_name}[0].{location_name} * {distance}")),
+                value="{i.name()}[0].{location_name} * {distance}")),
             z.add_specification(zephyrus.StringValue(
-                value="{componenent_name}[0].{location_name} * {from_percentage}")),
+                value="{i.name()}[0].{location_name} * {from_percentage}")),
             z.add_specification(zephyrus.StringValue(
-                value="{componenent_name}[0].{location_name} * {to_percentage}")),
-        # components from fog application
+                value="{i.name()}[0].{location_name} * {to_percentage}")),
+        # components
+        #   from fog application
         for i in self.__fog_application.components():
             z.add_component(i)
-        # components from fog infrastructure
+        #   from fog infrastructure
         for i in self.__fog_infrastructure.components():
             z.add_component(i)
-        # location from fog infrastructure
+        # locations
+        #   from fog infrastructure
         for i in self.__fog_infrastructure.locations():
             z.add_location(i)
 

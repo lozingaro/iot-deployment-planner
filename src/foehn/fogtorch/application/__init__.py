@@ -317,3 +317,6 @@ class FogApplication(object):
 
     def fog_components(self) -> List[FogComponent]:
         return self.__fog_components
+
+    def link_components(self) -> List[LinkComponent]:
+        return self.__link_components
