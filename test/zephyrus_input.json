@@ -586,138 +586,136 @@
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_40": 10,
-        "from_latency_40": 10,
+        "to_latency_40": 2,
+        "from_latency_40": 2,
         "to_bandwidth": 2250,
         "from_bandwidth": 5250,
         "to_percentage": 980,
         "from_percentage": 980,
-        "distance": 1085711
+        "distance": 1085
       }
     },
     "edge1_cloud2_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_40": 10,
-        "from_latency_40": 10,
+        "to_latency_40": 2,
+        "from_latency_40": 2,
         "to_bandwidth": 2250,
         "from_bandwidth": 5250,
         "to_percentage": 980,
         "from_percentage": 980,
-        "distance": 9198248
+        "distance": 9198
       }
     },
     "edge3_cloud1_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_80": 10,
-        "from_latency_80": 10,
+        "to_latency_80": 2,
+        "from_latency_80": 2,
         "to_bandwidth": 3000,
         "from_bandwidth": 30000,
         "to_percentage": 1000,
         "from_percentage": 1000,
-        "distance": 1089285
+        "distance": 1089
       }
     },
     "edge3_cloud2_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_80": 10,
-        "from_latency_80": 10,
+        "to_latency_80": 2,
+        "from_latency_80": 2,
         "to_bandwidth": 3000,
         "from_bandwidth": 30000,
         "to_percentage": 1000,
         "from_percentage": 1000,
-        "distance": 9202283
+        "distance": 9202
       }
     },
     "edge1_edge2_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_0": 10,
-        "from_latency_15": 10,
+        "to_latency_0": 2,
+        "from_latency_15": 2,
         "to_bandwidth": 0,
         "from_bandwidth": 32000,
         "to_percentage": 0,
         "from_percentage": 900,
-        "distance": 7821
+        "distance": 7
       }
     },
     "edge1_edge3_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_0": 10,
-        "from_latency_15": 10,
+        "to_latency_0": 2,
+        "from_latency_15": 2,
         "to_bandwidth": 0,
         "from_bandwidth": 32000,
         "to_percentage": 0,
         "from_percentage": 900,
-        "distance": 7282
+        "distance": 7
       }
     },
     "edge2_edge3_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_0": 10,
-        "from_latency_15": 10,
+        "to_latency_0": 2,
+        "from_latency_15": 2,
         "to_bandwidth": 0,
         "from_bandwidth": 32000,
         "to_percentage": 0,
         "from_percentage": 900,
-        "distance": 1056
+        "distance": 1
       }
     },
     "edge2_cloud1_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_53": 10,
-        "from_latency_53": 10,
+        "to_latency_53": 2,
+        "from_latency_53": 2,
         "to_bandwidth": 8485,
         "from_bandwidth": 11335,
         "to_percentage": 994,
         "from_percentage": 993,
-        "distance": 1088705
+        "distance": 1088
       }
     },
     "edge2_cloud2_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_53": 10,
-        "from_latency_53": 10,
+        "to_latency_53": 2,
+        "from_latency_53": 2,
         "to_bandwidth": 8485,
         "from_bandwidth": 11335,
         "to_percentage": 994,
         "from_percentage": 993,
-        "distance": 9201767
+        "distance": 9201
       }
     },
     "cloud1_cloud2_link_location": {
       "cost": 0,
       "num": 1,
       "resources": {
-        "to_latency_0": 10,
-        "from_latency_5": 10,
+        "to_latency_0": 2,
+        "from_latency_5": 2,
         "to_bandwidth": 0,
         "from_bandwidth": 1000000,
         "to_percentage": 0,
         "from_percentage": 1000,
-        "distance": 8115865
+        "distance": 8115
       }
     }
   },
-  "specification": "( IoTController = 1 and DataStorage = 1 and Dashboard = 1 ); cost",
+  "specification": "( IoTController = 1 and DataStorage = 1 and Dashboard = 1 ); cost; IoTController_DataStorage_link[0]. * ; IoTController_Dashboard_link[0]. * ; DataStorage_Dashboard_link[0]. * ",
   "options": [
-    "--run-only-zephyrus",
-    "--solver lex-gecode",
-    "--no-simmetry-breaking"
+    "--solver lex-chuffed"
   ],
   "bind preferences": [
     "local"

@@ -64,7 +64,7 @@ class Location(object):
         :return: True if the two objects are considered equal, False otherwise
         """
         if isinstance(other, self.__class__):
-            return self.__name == other.get_name()
+            return self.__name == other.name()
         return False
 
     def __ne__(self, other):
@@ -99,7 +99,7 @@ class Location(object):
             ','.join([r.zephyrus_json() for r in self.__resources])
         )
 
-    def get_name(self) -> str:
+    def name(self) -> str:
         """
         Method to access private attribute
         :return: The label associated with this obejct

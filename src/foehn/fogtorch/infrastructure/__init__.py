@@ -243,7 +243,7 @@ class LinkLocation(object):
                             self.__from_node.x(),
                             self.__to_node.y(),
                             self.__to_node.x()
-                        ) * 1000)
+                        ))
                     )
                 ],
                 cost=0
@@ -477,6 +477,18 @@ class FogInfrastructure(object):
                    ','.join([l.fogtorch_json() for l in self.__links]),
                    ','.join([t.fogtorch_json() for t in self.__things]),
                )
+
+    def clouds(self):
+        return self.__clouds
+
+    def fogs(self):
+        return self.__fogs
+
+    def things(self):
+        return self.__things
+
+    def links(self):
+        return self.__links
 
     def locations(self) -> List[zephyrus.Location]:
         locations = []

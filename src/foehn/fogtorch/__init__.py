@@ -200,11 +200,7 @@ class FogTorch(object):
         z = zephyrus.Zephyrus(
             options=[
                 zephyrus.StringValue(
-                    zephyrus.StringValue.OPT_RUN_ONLY_ZEPHYRUS),
-                zephyrus.StringValue(
-                    zephyrus.StringValue.OPT_SOLVER_LEX_GECODE),
-                zephyrus.StringValue(
-                    zephyrus.StringValue.OPT_NO_SIMMETRY_BREAKING)
+                    zephyrus.StringValue.OPT_SOLVER_LEX_CHUFFED)
             ],
             bind_preferences=[
                 zephyrus.StringValue(zephyrus.StringValue.PREF_LOCAL)
@@ -212,40 +208,40 @@ class FogTorch(object):
         )
         # TODO remove distance and percentages from link locations resources
         # TODO insert distance and percentages as specifications instead
-        # specifications:
-        #   1. components deployment constraints
+        # add specifications:
+        # 1. components deployment constraints
         z.add_specification(zephyrus.StringValue(value='( %s )' % ' and '.join(
             [f'{i.name()} = 1' for i in
              self.__fog_application.fog_components()])))
-        #   2. function to be minimized
-        #       2.1. the built in cost
+        # 2. function to be minimized
+        # 2.1. the built in cost
         z.add_specification(
             zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST))
-        #       2.2. for every link component deployed in a link
-        #       location minimize the distance of the link
-        #       2.3. for every link component deployed in a link
-        #       location minimize the qos profile download percentage
-        #       2.4. for every link component deployed in a link
-        #       location minimize the qos profile upload percentage
+        # 2.2 for every link component deployed in every link location
         for i in self.__fog_application.link_components():
-            location_name = ''
-            distance = ''
-            from_percentage = ''
-            to_percentage = ''
-            z.add_specification(zephyrus.StringValue(
-                value="{i.name()}[0].{location_name} * {distance}")),
-            z.add_specification(zephyrus.StringValue(
-                value="{i.name()}[0].{location_name} * {from_percentage}")),
-            z.add_specification(zephyrus.StringValue(
-                value="{i.name()}[0].{location_name} * {to_percentage}")),
-        # components
+            link_component = i.name()
+            for j in self.__fog_infrastructure.clouds():
+                location_name = j.name()
+                distance = ''
+                from_percentage = ''
+                to_percentage = ''
+                # minimize the distance of the link
+                z.add_specification(zephyrus.StringValue(
+                    value=f'{link_component}[0].{location_name} * {distance}')),
+                # minimize the qos profile download percentage
+                z.add_specification(zephyrus.StringValue(
+                    value=f'{link_component}[0].{location_name} * {from_percentage}')),
+                # minimize the qos profile upload percentage
+                z.add_specification(zephyrus.StringValue(
+                    value=f'{link_component}[0].{location_name} * {to_percentage}')),
+        # add components
         #   from fog application
         for i in self.__fog_application.components():
             z.add_component(i)
         #   from fog infrastructure
         for i in self.__fog_infrastructure.components():
             z.add_component(i)
-        # locations
+        # add locations
         #   from fog infrastructure
         for i in self.__fog_infrastructure.locations():
             z.add_location(i)
