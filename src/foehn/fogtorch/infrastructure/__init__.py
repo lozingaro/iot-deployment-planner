@@ -89,6 +89,12 @@ class ThingLocation(object):
     def components(self) -> List[zephyrus.Component]:
         return self.__components
 
+    def name(self):
+        return '%s_%s_link_location' % (
+            self.__fog_node.name(),
+            self.__name
+        )
+
 
 class QosProfile(object):
     __latency: Union[int, str]
@@ -192,8 +198,7 @@ class LinkLocation(object):
         self.__upload_requirements = upload_requirements
         self.__locations = [
             zephyrus.Location(
-                name=f'{self.__from_node.name()}'
-                f'_{self.__to_node.name()}_link_location',
+                name=self.name(),
                 number=1,
                 # TODO if non consumable resource max value is 0 do not include
                 resources=[
@@ -238,18 +243,27 @@ class LinkLocation(object):
                     ),
                     zephyrus.ConsumableResource(
                         name='distance',
-                        value=int(haversine_distance(
-                            self.__from_node.y(),
-                            self.__from_node.x(),
-                            self.__to_node.y(),
-                            self.__to_node.x()
-                        ))
+                        value=self.distance()
                     )
                 ],
                 cost=0
             )
         ]
         self.__components = []
+
+    def name(self):
+        return '%s_%s_link_location' % (
+            self.__from_node.name(),
+            self.__to_node.name()
+        )
+
+    def distance(self):
+        return int(haversine_distance(
+            self.__from_node.y(),
+            self.__from_node.x(),
+            self.__to_node.y(),
+            self.__to_node.x()
+        ))
 
     def fogtorch_json(self) -> str:
         """"

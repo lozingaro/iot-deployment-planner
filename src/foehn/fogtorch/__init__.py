@@ -217,11 +217,14 @@ class FogTorch(object):
         # 2.1. the built in cost
         z.add_specification(
             zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST))
-        # 2.2 for every link component deployed in every link location
+        # 2.2 for every cloud or fog link component
+        # deployed in every cloud-cloud, fog-fog or fog-cloud link location
         for i in self.__fog_application.link_components():
             link_component = i.name()
-            for j in self.__fog_infrastructure.clouds():
+            print(link_component)
+            for j in self.__fog_infrastructure.links():
                 location_name = j.name()
+                print(location_name)
                 distance = ''
                 from_percentage = ''
                 to_percentage = ''
