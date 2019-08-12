@@ -214,7 +214,7 @@ class FogTorch(object):
             [f'{i.name()} = 1' for i in
              self.__fog_application.fog_components()])))
         # 2. function to be minimized
-        # 2.1. the built in cost
+        # 2.1. the cost
         z.add_specification(
             zephyrus.StringValue(value=zephyrus.StringValue.SPEC_TOTAL_COST))
         # 2.2 for every cloud or fog link component

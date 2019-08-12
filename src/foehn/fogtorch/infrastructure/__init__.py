@@ -32,7 +32,7 @@ class ThingLocation(object):
             [
                 zephyrus.Location(
                     name=f'{self.__fog_node.name()}'
-                    f'_{self.__name}_link_location',
+                         f'_{self.__name}_link_location',
                     number=1,
                     resources=[
                         zephyrus.ConsumableResource(
@@ -169,6 +169,7 @@ class LinkRequire(object):
 
 
 class LinkLocation(object):
+    __name: str
     __from_node: FogLocation
     __to_node: FogLocation
     __download_requirements: List[LinkRequire]
@@ -196,9 +197,13 @@ class LinkLocation(object):
         if upload_requirements is None:
             upload_requirements = []
         self.__upload_requirements = upload_requirements
+        self.__name = '%s_%s_link_location' % (
+            self.__from_node.name(),
+            self.__to_node.name()
+        )
         self.__locations = [
             zephyrus.Location(
-                name=self.name(),
+                name=self.__name,
                 number=1,
                 # TODO if non consumable resource max value is 0 do not include
                 resources=[
@@ -252,10 +257,7 @@ class LinkLocation(object):
         self.__components = []
 
     def name(self):
-        return '%s_%s_link_location' % (
-            self.__from_node.name(),
-            self.__to_node.name()
-        )
+        return self.__name
 
     def distance(self):
         return int(haversine_distance(
