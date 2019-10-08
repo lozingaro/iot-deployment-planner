@@ -5,22 +5,10 @@
         {
           "name": "cloud1",
           "software": [
-            [
-              "linux",
-              0.0
-            ],
-            [
-              "php",
-              0.0
-            ],
-            [
-              "mySQL",
-              45.0
-            ],
-            [
-              "python",
-              0.0
-            ]
+            ["linux", 0.0],
+            ["php", 0.0],
+            ["mySQL", 45.0],
+            ["python", 0.0]
           ],
           "x": 52.195097,
           "y": 3.0364791,
@@ -36,22 +24,10 @@
         {
           "name": "cloud2",
           "software": [
-            [
-              "linux",
-              50.0
-            ],
-            [
-              "php",
-              0.0
-            ],
-            [
-              "mySQL",
-              60.0
-            ],
-            [
-              "java",
-              0.0
-            ]
+            ["linux", 50.0],
+            ["php", 0.0],
+            ["mySQL", 60.0],
+            ["java", 0.0]
           ],
           "x": 44.123896,
           "y": -122.781555,
@@ -64,46 +40,18 @@
             "storage_cost": 1.0
           },
           "vm_types": [
-            [
-              "tiny",
-              7.0
-            ],
-            [
-              "small",
-              25.0
-            ],
-            [
-              "medium",
-              50.0
-            ],
-            [
-              "large",
-              100.0
-            ],
-            [
-              "xlarge",
-              200.0
-            ]
+            ["tiny", 7.0],
+            ["small", 25.0],
+            ["medium", 50.0],
+            ["large", 100.0],
+            ["xlarge", 200.0]
           ]
         }
       ],
       "fog": [
         {
           "name": "edge1",
-          "software": [
-            [
-              "linux",
-              0.0
-            ],
-            [
-              "php",
-              0.0
-            ],
-            [
-              "mySQL",
-              15.0
-            ]
-          ],
+          "software": [["linux", 0.0], ["php", 0.0], ["mySQL", 15.0]],
           "hardware": {
             "cores": 2,
             "cores_cost": 4.0,
@@ -117,16 +65,7 @@
         },
         {
           "name": "edge2",
-          "software": [
-            [
-              "linux",
-              0.0
-            ],
-            [
-              "php",
-              0.0
-            ]
-          ],
+          "software": [["linux", 0.0], ["php", 0.0]],
           "hardware": {
             "cores": 2,
             "cores_cost": 0.0,
@@ -140,16 +79,7 @@
         },
         {
           "name": "edge3",
-          "software": [
-            [
-              "linux",
-              0.0
-            ],
-            [
-              "mySQL",
-              0.0
-            ]
-          ],
+          "software": [["linux", 0.0], ["mySQL", 0.0]],
           "hardware": {
             "cores": 4,
             "cores_cost": 5.0,
@@ -430,7 +360,7 @@
         "upload": []
       }
     ],
-     "things": [
+    "things": [
       {
         "name": "fire_sensor_1",
         "type": "fire",
@@ -469,7 +399,7 @@
         "x": 43.7464449,
         "y": 10.4615923,
         "fog_node": "edge2",
-        "cost": 0.00
+        "cost": 0.0
       },
       {
         "name": "lights_control_2",
@@ -477,7 +407,7 @@
         "x": 43.7464449,
         "y": 10.4615923,
         "fog_node": "edge2",
-        "cost": 0.00
+        "cost": 0.0
       },
       {
         "name": "thermostate_2",
@@ -485,7 +415,7 @@
         "x": 43.7464449,
         "y": 10.4615923,
         "fog_node": "edge2",
-        "cost": 0.00
+        "cost": 0.0
       },
       {
         "name": "videocamera_2",
@@ -493,7 +423,7 @@
         "x": 43.7464449,
         "y": 10.4615923,
         "fog_node": "edge2",
-        "cost": 0.00
+        "cost": 0.0
       },
       {
         "name": "alarm_3",
@@ -509,9 +439,7 @@
     "components": [
       {
         "name": "IoTController",
-        "software": [
-          "linux"
-        ],
+        "software": ["linux"],
         "hardware": {
           "vm_type": "tiny",
           "cost": 0.0
@@ -591,10 +519,7 @@
       },
       {
         "name": "DataStorage",
-        "software": [
-          "linux",
-          "mySQL"
-        ],
+        "software": ["linux", "mySQL"],
         "hardware": {
           "vm_type": "xlarge",
           "cost": 0.0
@@ -603,10 +528,7 @@
       },
       {
         "name": "Dashboard",
-        "software": [
-          "linux",
-          "php"
-        ],
+        "software": ["linux", "php"],
         "hardware": {
           "vm_type": "small",
           "cost": 0.0

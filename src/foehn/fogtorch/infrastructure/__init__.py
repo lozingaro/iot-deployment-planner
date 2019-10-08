@@ -189,6 +189,7 @@ class LinkLocation(object):
         :param download_requirements:
         :param upload_requirements:
         """
+
         self.__from_node = from_node
         self.__to_node = to_node
         if download_requirements is None:
@@ -201,6 +202,12 @@ class LinkLocation(object):
             self.__from_node.name(),
             self.__to_node.name()
         )
+        self.__distance = int(haversine_distance(
+            self.__from_node.y(),
+            self.__from_node.x(),
+            self.__to_node.y(),
+            self.__to_node.x()
+        ))
         self.__locations = [
             zephyrus.Location(
                 name=self.__name,
@@ -245,11 +252,12 @@ class LinkLocation(object):
                         value=max([0.0] + [i.percentage() for i in
                                            self.__download_requirements]),
                         correction_factor=1000
-                    ),
-                    zephyrus.ConsumableResource(
-                        name='distance',
-                        value=self.distance()
                     )
+                    # ,
+                    # zephyrus.ConsumableResource(
+                    #     name='distance',
+                    #     value=self.__distance
+                    # )
                 ],
                 cost=0
             )
@@ -260,12 +268,9 @@ class LinkLocation(object):
         return self.__name
 
     def distance(self):
-        return int(haversine_distance(
-            self.__from_node.y(),
-            self.__from_node.x(),
-            self.__to_node.y(),
-            self.__to_node.x()
-        ))
+        return self.__distance
+
+
 
     def fogtorch_json(self) -> str:
         """"

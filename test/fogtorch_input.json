@@ -1,4 +1,4 @@
-{
+ {
   "infrastructure": {
     "nodes": {
       "cloud": [
@@ -436,7 +436,7 @@
         "type": "fire",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x106378b70>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e5ab38>",
         "cost": 0.01
       },
       {
@@ -444,7 +444,7 @@
         "type": "lights",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x106378b70>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e5ab38>",
         "cost": 0.03
       },
       {
@@ -452,7 +452,7 @@
         "type": "thermostate",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x106378b70>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e5ab38>",
         "cost": 0.01
       },
       {
@@ -460,7 +460,7 @@
         "type": "videocamera",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x106378b70>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e5ab38>",
         "cost": 30.0
       },
       {
@@ -468,7 +468,7 @@
         "type": "fire",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10636b5f8>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e595c0>",
         "cost": 0.0
       },
       {
@@ -476,7 +476,7 @@
         "type": "lights",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10636b5f8>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e595c0>",
         "cost": 0.0
       },
       {
@@ -484,7 +484,7 @@
         "type": "thermostate",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10636b5f8>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e595c0>",
         "cost": 0.0
       },
       {
@@ -492,7 +492,7 @@
         "type": "videocamera",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10636b5f8>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e595c0>",
         "cost": 0.0
       },
       {
@@ -500,7 +500,7 @@
         "type": "alarm",
         "x": 43.746445,
         "y": 10.461592,
-        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x10636bdd8>",
+        "fog_node": "<foehn.fogtorch.infrastructure.FogLocation object at 0x107e59da0>",
         "cost": 0.01
       }
     ]

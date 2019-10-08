@@ -220,23 +220,19 @@ class FogTorch(object):
         # 2.2 for every cloud or fog link component
         # deployed in every cloud-cloud, fog-fog or fog-cloud link location
         for i in self.__fog_application.link_components():
-            link_component = i.name()
-            print(link_component)
             for j in self.__fog_infrastructure.links():
-                location_name = j.name()
-                print(location_name)
-                distance = ''
+                distance = j.distance()
                 from_percentage = ''
                 to_percentage = ''
                 # minimize the distance of the link
                 z.add_specification(zephyrus.StringValue(
-                    value=f'{link_component}[0].{location_name} * {distance}')),
+                    value=f'{i.name()}[0].{j.name()} * {distance}')),
                 # minimize the qos profile download percentage
                 z.add_specification(zephyrus.StringValue(
-                    value=f'{link_component}[0].{location_name} * {from_percentage}')),
+                    value=f'{i.name()}[0].{j.name()} * {from_percentage}')),
                 # minimize the qos profile upload percentage
                 z.add_specification(zephyrus.StringValue(
-                    value=f'{link_component}[0].{location_name} * {to_percentage}')),
+                    value=f'{i.name()}[0].{j.name()} * {to_percentage}')),
         # add components
         #   from fog application
         for i in self.__fog_application.components():
@@ -323,7 +319,7 @@ class FogTorch(object):
                             ThingComponent(
                                 name=tc['name'],
                                 link=LinkComponent(
-                                    name=f"{c['name']}_{tc['name']}_link",
+                                    name=f"{c['name']}_{tc['name']}_link_component",
                                     to_latency=tc['qos']['to']['latency'],
                                     from_latency=tc['qos']['from']['latency'],
                                     to_bandwidth=tc['qos']['to']['bandwidth'],
@@ -337,7 +333,7 @@ class FogTorch(object):
                 ],
                 link_components=[
                     LinkComponent(
-                        name=f"{lc['from']}_{lc['to']}_link",
+                        name=f"{lc['from']}_{lc['to']}_link_component",
                         to_latency=lc['latency'],
                         from_latency=lc['latency'],
                         to_bandwidth=lc['up'],
