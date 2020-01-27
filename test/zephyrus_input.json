@@ -4,9 +4,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller"
-          ]
+          "ports": ["iotcontroller"]
         }
       ],
       "requires": {
@@ -28,9 +26,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "fire_sensor_1"
-          ]
+          "ports": ["fire_sensor_1"]
         }
       ],
       "requires": {
@@ -45,9 +41,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_fire_sensor_1_link_component"
-          ]
+          "ports": ["iotcontroller_fire_sensor_1_link_component"]
         }
       ],
       "requires": {},
@@ -63,9 +57,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "lights_control_1"
-          ]
+          "ports": ["lights_control_1"]
         }
       ],
       "requires": {
@@ -80,9 +72,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_lights_control_1_link_component"
-          ]
+          "ports": ["iotcontroller_lights_control_1_link_component"]
         }
       ],
       "requires": {},
@@ -98,9 +88,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "thermostate_1"
-          ]
+          "ports": ["thermostate_1"]
         }
       ],
       "requires": {
@@ -115,9 +103,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_thermostate_1_link_component"
-          ]
+          "ports": ["iotcontroller_thermostate_1_link_component"]
         }
       ],
       "requires": {},
@@ -133,9 +119,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "videocamera_1"
-          ]
+          "ports": ["videocamera_1"]
         }
       ],
       "requires": {
@@ -150,9 +134,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_videocamera_1_link_component"
-          ]
+          "ports": ["iotcontroller_videocamera_1_link_component"]
         }
       ],
       "requires": {},
@@ -168,9 +150,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "alarm_3"
-          ]
+          "ports": ["alarm_3"]
         }
       ],
       "requires": {
@@ -185,9 +165,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_alarm_3_link_component"
-          ]
+          "ports": ["iotcontroller_alarm_3_link_component"]
         }
       ],
       "requires": {},
@@ -203,9 +181,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "datastorage"
-          ]
+          "ports": ["datastorage"]
         }
       ],
       "requires": {
@@ -223,9 +199,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "dashboard"
-          ]
+          "ports": ["dashboard"]
         }
       ],
       "requires": {
@@ -243,9 +217,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_datastorage_link_component"
-          ]
+          "ports": ["iotcontroller_datastorage_link_component"]
         }
       ],
       "requires": {},
@@ -261,9 +233,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "iotcontroller_dashboard_link_component"
-          ]
+          "ports": ["iotcontroller_dashboard_link_component"]
         }
       ],
       "requires": {},
@@ -279,9 +249,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "datastorage_dashboard_link_component"
-          ]
+          "ports": ["datastorage_dashboard_link_component"]
         }
       ],
       "requires": {},
@@ -297,9 +265,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "linux"
-          ]
+          "ports": ["linux"]
         }
       ],
       "requires": {},
@@ -313,9 +279,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "php"
-          ]
+          "ports": ["php"]
         }
       ],
       "requires": {},
@@ -329,9 +293,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "mysql"
-          ]
+          "ports": ["mysql"]
         }
       ],
       "requires": {},
@@ -345,9 +307,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "python"
-          ]
+          "ports": ["python"]
         }
       ],
       "requires": {},
@@ -361,9 +321,7 @@
       "provides": [
         {
           "num": 1,
-          "ports": [
-            "java"
-          ]
+          "ports": ["java"]
         }
       ],
       "requires": {},
@@ -704,10 +662,6 @@
     }
   },
   "specification": "( IoTController = 1 and DataStorage = 1 and Dashboard = 1 ); cost; IoTController_DataStorage_link_component[0].edge1_cloud1_link_location * 1085; IoTController_DataStorage_link_component[0].edge1_cloud1_link_location * ; IoTController_DataStorage_link_component[0].edge1_cloud2_link_location * 9198; IoTController_DataStorage_link_component[0].edge1_cloud2_link_location * ; IoTController_DataStorage_link_component[0].edge3_cloud1_link_location * 1089; IoTController_DataStorage_link_component[0].edge3_cloud1_link_location * ; IoTController_DataStorage_link_component[0].edge3_cloud2_link_location * 9202; IoTController_DataStorage_link_component[0].edge3_cloud2_link_location * ; IoTController_DataStorage_link_component[0].edge1_edge2_link_location * 7; IoTController_DataStorage_link_component[0].edge1_edge2_link_location * ; IoTController_DataStorage_link_component[0].edge1_edge3_link_location * 7; IoTController_DataStorage_link_component[0].edge1_edge3_link_location * ; IoTController_DataStorage_link_component[0].edge2_edge3_link_location * 1; IoTController_DataStorage_link_component[0].edge2_edge3_link_location * ; IoTController_DataStorage_link_component[0].edge2_cloud1_link_location * 1088; IoTController_DataStorage_link_component[0].edge2_cloud1_link_location * ; IoTController_DataStorage_link_component[0].edge2_cloud2_link_location * 9201; IoTController_DataStorage_link_component[0].edge2_cloud2_link_location * ; IoTController_DataStorage_link_component[0].cloud1_cloud2_link_location * 8115; IoTController_DataStorage_link_component[0].cloud1_cloud2_link_location * ; IoTController_Dashboard_link_component[0].edge1_cloud1_link_location * 1085; IoTController_Dashboard_link_component[0].edge1_cloud1_link_location * ; IoTController_Dashboard_link_component[0].edge1_cloud2_link_location * 9198; IoTController_Dashboard_link_component[0].edge1_cloud2_link_location * ; IoTController_Dashboard_link_component[0].edge3_cloud1_link_location * 1089; IoTController_Dashboard_link_component[0].edge3_cloud1_link_location * ; IoTController_Dashboard_link_component[0].edge3_cloud2_link_location * 9202; IoTController_Dashboard_link_component[0].edge3_cloud2_link_location * ; IoTController_Dashboard_link_component[0].edge1_edge2_link_location * 7; IoTController_Dashboard_link_component[0].edge1_edge2_link_location * ; IoTController_Dashboard_link_component[0].edge1_edge3_link_location * 7; IoTController_Dashboard_link_component[0].edge1_edge3_link_location * ; IoTController_Dashboard_link_component[0].edge2_edge3_link_location * 1; IoTController_Dashboard_link_component[0].edge2_edge3_link_location * ; IoTController_Dashboard_link_component[0].edge2_cloud1_link_location * 1088; IoTController_Dashboard_link_component[0].edge2_cloud1_link_location * ; IoTController_Dashboard_link_component[0].edge2_cloud2_link_location * 9201; IoTController_Dashboard_link_component[0].edge2_cloud2_link_location * ; IoTController_Dashboard_link_component[0].cloud1_cloud2_link_location * 8115; IoTController_Dashboard_link_component[0].cloud1_cloud2_link_location * ; DataStorage_Dashboard_link_component[0].edge1_cloud1_link_location * 1085; DataStorage_Dashboard_link_component[0].edge1_cloud1_link_location * ; DataStorage_Dashboard_link_component[0].edge1_cloud2_link_location * 9198; DataStorage_Dashboard_link_component[0].edge1_cloud2_link_location * ; DataStorage_Dashboard_link_component[0].edge3_cloud1_link_location * 1089; DataStorage_Dashboard_link_component[0].edge3_cloud1_link_location * ; DataStorage_Dashboard_link_component[0].edge3_cloud2_link_location * 9202; DataStorage_Dashboard_link_component[0].edge3_cloud2_link_location * ; DataStorage_Dashboard_link_component[0].edge1_edge2_link_location * 7; DataStorage_Dashboard_link_component[0].edge1_edge2_link_location * ; DataStorage_Dashboard_link_component[0].edge1_edge3_link_location * 7; DataStorage_Dashboard_link_component[0].edge1_edge3_link_location * ; DataStorage_Dashboard_link_component[0].edge2_edge3_link_location * 1; DataStorage_Dashboard_link_component[0].edge2_edge3_link_location * ; DataStorage_Dashboard_link_component[0].edge2_cloud1_link_location * 1088; DataStorage_Dashboard_link_component[0].edge2_cloud1_link_location * ; DataStorage_Dashboard_link_component[0].edge2_cloud2_link_location * 9201; DataStorage_Dashboard_link_component[0].edge2_cloud2_link_location * ; DataStorage_Dashboard_link_component[0].cloud1_cloud2_link_location * 8115; DataStorage_Dashboard_link_component[0].cloud1_cloud2_link_location * ",
-  "options": [
-    "--solver lex-chuffed"
-  ],
-  "bind preferences": [
-    "local"
-  ]
+  "options": ["--solver lex-chuffed"],
+  "bind preferences": ["local"]
 }

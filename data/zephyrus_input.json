@@ -1,14 +1,10 @@
 {
   "components": {
     "DataStorage": {
-      "provides": [
-        {
-          "num": 2,
-          "ports": [
-            "data_storage"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 2,
+        "ports": ["data_storage"]
+      }],
       "resources": {
         "Core": 4,
         "Memory": 8,
@@ -21,14 +17,10 @@
         "controller": 1,
         "cl8": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "dashboard"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["dashboard"]
+      }],
       "resources": {
         "Core": 1,
         "Memory": 2,
@@ -44,14 +36,10 @@
         "data_storage": 1,
         "dashboard": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "controller"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["controller"]
+      }],
       "resources": {
         "Core": 1,
         "Memory": 1,
@@ -67,14 +55,10 @@
         "data_storage": 1,
         "dashboard": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "collector"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["collector"]
+      }],
       "resources": {
         "Core": 1,
         "Memory": 1,
@@ -85,14 +69,10 @@
       "requires": {
         "cl2": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "emergency"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["emergency"]
+      }],
       "resources": {
         "IN": 1280
       }
@@ -101,14 +81,10 @@
       "requires": {
         "cl3": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "light_bulb"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["light_bulb"]
+      }],
       "resources": {
         "IN": 72
       }
@@ -117,14 +93,10 @@
       "requires": {
         "cl4": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "thermostat"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["thermostat"]
+      }],
       "resources": {
         "IN": 48
       }
@@ -133,27 +105,19 @@
       "requires": {
         "cl5": 1
       },
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "videocamera"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["videocamera"]
+      }],
       "resources": {
         "IN": 86400
       }
     },
     "CL1": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl1"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl1"]
+      }],
       "resources": {
         "LT": 5000,
         "DDTR": 100,
@@ -161,14 +125,10 @@
       }
     },
     "CL2": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl2"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl2"]
+      }],
       "resources": {
         "LT": 100,
         "DDTR": 100,
@@ -176,14 +136,10 @@
       }
     },
     "CL3": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl3"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl3"]
+      }],
       "resources": {
         "LT": 200,
         "DDTR": 900,
@@ -191,14 +147,10 @@
       }
     },
     "CL4": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl4"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl4"]
+      }],
       "resources": {
         "LT": 2000,
         "DDTR": 100,
@@ -206,14 +158,10 @@
       }
     },
     "CL5": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl5"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl5"]
+      }],
       "resources": {
         "LT": 50,
         "DDTR": 100,
@@ -221,14 +169,10 @@
       }
     },
     "CL6": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl6"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl6"]
+      }],
       "resources": {
         "LT": 140,
         "DDTR": 400,
@@ -236,14 +180,10 @@
       }
     },
     "CL7": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl7"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl7"]
+      }],
       "resources": {
         "LT": 160,
         "DDTR": 500,
@@ -251,14 +191,10 @@
       }
     },
     "CL8": {
-      "provides": [
-        {
-          "num": 1,
-          "ports": [
-            "cl8"
-          ]
-        }
-      ],
+      "provides": [{
+        "num": 1,
+        "ports": ["cl8"]
+      }],
       "resources": {
         "LT": 100,
         "DDTR": 300,
