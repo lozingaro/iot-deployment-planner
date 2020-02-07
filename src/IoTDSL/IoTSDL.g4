@@ -3,17 +3,17 @@ grammar IoTSDL;
 /* grammar for iot system description language */
 
 system
-  : OBJ_OPEN APPLICATION IS application AND INFRASTRUCTURE IS infrastructure OBJ_CLOSE 
-  | OBJ_EMPTY 
+  : OBJ_OPEN APPLICATION IS application AND INFRASTRUCTURE IS infrastructure OBJ_CLOSE EOF
+  | OBJ_EMPTY EOF
   ;
 
 application
-  : OBJ_OPEN COMPONENTS IS ( LIST_OPEN software_component ( AND software_component )* LIST_CLOSE | LIST_EMPTY ) AND LINKS IS ( LIST_OPEN desired_link ( AND desired_link )* LIST_CLOSE | LIST_EMPTY ) OBJ_CLOSE
+  : OBJ_OPEN COMPONENTS IS ( ARR_OPEN software_component ( AND software_component )* ARR_CLOSE | ARR_EMPTY ) AND LINKS IS ( ARR_OPEN desired_link ( AND desired_link )* ARR_CLOSE | ARR_EMPTY ) OBJ_CLOSE
   | OBJ_EMPTY 
   ;
 
 software_component
-  : OBJ_OPEN NAME IS STRING AND SOFTWARE IS ( LIST_OPEN STRING (AND STRING)* LIST_CLOSE | LIST_EMPTY ) AND HARDWARE IS required_hardware AND THINGS IS ( LIST_OPEN required_thing ( AND required_thing )* LIST_CLOSE | LIST_EMPTY ) OBJ_CLOSE
+  : OBJ_OPEN NAME IS STRING AND SOFTWARE IS ( ARR_OPEN STRING (AND STRING)* ARR_CLOSE | ARR_EMPTY ) AND HARDWARE IS required_hardware AND THINGS IS ( ARR_OPEN required_thing ( AND required_thing )* ARR_CLOSE | ARR_EMPTY ) OBJ_CLOSE
   | OBJ_EMPTY
   ;
 
@@ -43,22 +43,22 @@ desired_link
   ;
 
 infrastructure
-  : OBJ_OPEN NODES IS available_nodes AND LINKS IS ( LIST_OPEN existing_link (AND existing_link)* LIST_CLOSE | LIST_EMPTY ) AND THINGS IS ( LIST_OPEN deployed_thing (AND deployed_thing)* LIST_CLOSE | LIST_EMPTY ) OBJ_CLOSE
+  : OBJ_OPEN NODES IS available_nodes AND LINKS IS ( ARR_OPEN existing_link (AND existing_link)* ARR_CLOSE | ARR_EMPTY ) AND THINGS IS ( ARR_OPEN deployed_thing (AND deployed_thing)* ARR_CLOSE | ARR_EMPTY ) OBJ_CLOSE
   | OBJ_EMPTY 
   ;
 
 available_nodes
-  : OBJ_OPEN CLOUD IS ( LIST_OPEN node ( AND node )* LIST_CLOSE | LIST_EMPTY ) ( AND 'fog' IS ( LIST_OPEN node ( AND node )* LIST_CLOSE | LIST_EMPTY ) )? OBJ_CLOSE
+  : OBJ_OPEN CLOUD IS ( ARR_OPEN node ( AND node )* ARR_CLOSE | ARR_EMPTY ) ( AND FOG IS ( ARR_OPEN node ( AND node )* ARR_CLOSE | ARR_EMPTY ) )? OBJ_CLOSE
   | OBJ_EMPTY
   ;
 
 node
-  : OBJ_OPEN NAME IS STRING AND SOFTWARE IS ( LIST_OPEN provided_consumable ( AND provided_consumable )* LIST_CLOSE | LIST_EMPTY ) AND LONGITUDE IS NUMBER AND LATITUDE IS NUMBER AND HARDWARE IS provided_hardware ( AND VM_TYPE IS ( LIST_OPEN provided_consumable ( AND provided_consumable )* LIST_CLOSE | LIST_EMPTY )  )? OBJ_CLOSE
+  : OBJ_OPEN NAME IS STRING AND SOFTWARE IS ( ARR_OPEN provided_consumable ( AND provided_consumable )* ARR_CLOSE | ARR_EMPTY ) AND LONGITUDE IS NUMBER AND LATITUDE IS NUMBER AND HARDWARE IS provided_hardware ( AND VM_TYPE IS ( ARR_OPEN provided_consumable ( AND provided_consumable )* ARR_CLOSE | ARR_EMPTY )  )? OBJ_CLOSE
   | OBJ_EMPTY
   ;
 
 provided_consumable
-  : LIST_OPEN STRING AND NUMBER LIST_CLOSE
+  : ARR_OPEN STRING AND NUMBER ARR_CLOSE
   ;
 
 provided_hardware
@@ -67,7 +67,7 @@ provided_hardware
   ;
 
 existing_link
-  : OBJ_OPEN FROM IS STRING AND TO IS STRING AND DOWNLOAD IS ( LIST_OPEN provided_qos ( AND provided_qos )* LIST_CLOSE | LIST_EMPTY ) AND UPLOAD IS ( LIST_OPEN provided_qos ( AND provided_qos )* LIST_CLOSE | LIST_EMPTY ) OBJ_CLOSE 
+  : OBJ_OPEN FROM IS STRING AND TO IS STRING AND DOWNLOAD IS ( ARR_OPEN provided_qos ( AND provided_qos )* ARR_CLOSE | ARR_EMPTY ) AND UPLOAD IS ( ARR_OPEN provided_qos ( AND provided_qos )* ARR_CLOSE | ARR_EMPTY ) OBJ_CLOSE 
   | OBJ_EMPTY
   ;
 
@@ -77,7 +77,7 @@ provided_qos
   ;
 
 deployed_thing
-  : OBJ_OPEN NAME IS STRING AND TYPE IS STRING AND LONGITUDE IS NUMBER AND LATITUDE IS NUMBER AND FOG_NODE IS STRING AND COST IS NUMBER
+  : OBJ_OPEN NAME IS STRING AND THING_TYPE IS STRING AND LONGITUDE IS NUMBER AND LATITUDE IS NUMBER AND FOG_NODE IS STRING AND COST IS NUMBER
   | OBJ_EMPTY
   ;
 
@@ -99,16 +99,16 @@ OBJ_CLOSE
   : '}'
   ;
 
-LIST_OPEN
+ARR_OPEN
   : '['
   ;
 
-LIST_CLOSE
+ARR_CLOSE
   : ']'
   ;
 
-LIST_EMPTY
-  : LIST_OPEN LIST_CLOSE
+ARR_EMPTY
+  : ARR_OPEN ARR_CLOSE
   ;
 
 OBJ_EMPTY
@@ -241,7 +241,7 @@ FOG_NODE
   : '"fog_node"'
   ;
 
-TYPE
+THING_TYPE
   : '"type"'
   ;
 
