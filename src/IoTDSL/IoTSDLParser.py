@@ -3,10 +3,8 @@
 from antlr4 import *
 from io import StringIO
 import sys
-if sys.version_info[1] > 5:
-	from typing import TextIO
-else:
-	from typing.io import TextIO
+
+from typing import TextIO
 
 
 def serializedATN():
@@ -232,37 +230,36 @@ def serializedATN():
         return buf.getvalue()
 
 
-class IoTSDLParser ( Parser ):
-
+class IoTSDLParser(Parser):
     grammarFileName = "IoTSDL.g4"
 
     atn = ATNDeserializer().deserialize(serializedATN())
 
-    decisionsToDFA = [ DFA(ds, i) for i, ds in enumerate(atn.decisionToState) ]
+    decisionsToDFA = [DFA(ds, i) for i, ds in enumerate(atn.decisionToState)]
 
     sharedContextCache = PredictionContextCache()
 
-    literalNames = [ "<INVALID>", "','", "':'", "'{'", "'}'", "'['", "']'", 
-                     "<INVALID>", "<INVALID>", "'\"application\"'", "'\"infrastructure\"'", 
-                     "'\"components\"'", "'\"links\"'", "'\"name\"'", "'\"software'", 
-                     "'\"hardware\"'", "'\"invokes\"'", "'\"latency\"'", 
-                     "'\"bandwidth\"'", "'\"cores\"'", "'\"cores_cost\"'", 
-                     "'\"ram\"'", "'\"ram_cost\"'", "'\"storage\"'", "'storage_cost'", 
-                     "'\"from\"'", "'\"to\"'", "'\"upload\"'", "'\"download\"'", 
-                     "'\"qos\"'", "'\"percentage\"'", "'\"things\"'", "'\"vm_type\"'", 
-                     "'\"nodes\"'", "'\"cloud\"'", "'\"fog\"'", "'\"y\"'", 
-                     "'\"x\"'", "'\"cost\"'", "'\"fog_node\"'", "'\"type\"'" ]
+    literalNames = ["<INVALID>", "','", "':'", "'{'", "'}'", "'['", "']'",
+                    "<INVALID>", "<INVALID>", "'\"application\"'", "'\"infrastructure\"'",
+                    "'\"components\"'", "'\"links\"'", "'\"name\"'", "'\"software'",
+                    "'\"hardware\"'", "'\"invokes\"'", "'\"latency\"'",
+                    "'\"bandwidth\"'", "'\"cores\"'", "'\"cores_cost\"'",
+                    "'\"ram\"'", "'\"ram_cost\"'", "'\"storage\"'", "'storage_cost'",
+                    "'\"from\"'", "'\"to\"'", "'\"upload\"'", "'\"download\"'",
+                    "'\"qos\"'", "'\"percentage\"'", "'\"things\"'", "'\"vm_type\"'",
+                    "'\"nodes\"'", "'\"cloud\"'", "'\"fog\"'", "'\"y\"'",
+                    "'\"x\"'", "'\"cost\"'", "'\"fog_node\"'", "'\"type\"'"]
 
-    symbolicNames = [ "<INVALID>", "AND", "IS", "OBJ_OPEN", "OBJ_CLOSE", 
-                      "ARR_OPEN", "ARR_CLOSE", "ARR_EMPTY", "OBJ_EMPTY", 
-                      "APPLICATION", "INFRASTRUCTURE", "COMPONENTS", "LINKS", 
-                      "NAME", "SOFTWARE", "HARDWARE", "INVOKES", "LATENCY", 
-                      "BANDWIDTH", "CORES", "CORES_COST", "RAM", "RAM_COST", 
-                      "STORAGE", "STORAGE_COST", "FROM", "TO", "UPLOAD", 
-                      "DOWNLOAD", "QOS", "PERCENTAGE", "THINGS", "VM_TYPE", 
-                      "NODES", "CLOUD", "FOG", "LATITUDE", "LONGITUDE", 
-                      "COST", "FOG_NODE", "THING_TYPE", "STRING", "NUMBER", 
-                      "WS" ]
+    symbolicNames = ["<INVALID>", "AND", "IS", "OBJ_OPEN", "OBJ_CLOSE",
+                     "ARR_OPEN", "ARR_CLOSE", "ARR_EMPTY", "OBJ_EMPTY",
+                     "APPLICATION", "INFRASTRUCTURE", "COMPONENTS", "LINKS",
+                     "NAME", "SOFTWARE", "HARDWARE", "INVOKES", "LATENCY",
+                     "BANDWIDTH", "CORES", "CORES_COST", "RAM", "RAM_COST",
+                     "STORAGE", "STORAGE_COST", "FROM", "TO", "UPLOAD",
+                     "DOWNLOAD", "QOS", "PERCENTAGE", "THINGS", "VM_TYPE",
+                     "NODES", "CLOUD", "FOG", "LATITUDE", "LONGITUDE",
+                     "COST", "FOG_NODE", "THING_TYPE", "STRING", "NUMBER",
+                     "WS"]
 
     RULE_system = 0
     RULE_application = 1
@@ -281,69 +278,66 @@ class IoTSDLParser ( Parser ):
     RULE_provided_qos = 14
     RULE_deployed_thing = 15
 
-    ruleNames =  [ "system", "application", "software_component", "required_hardware", 
-                   "required_thing", "required_qos_profile", "qos_profile", 
-                   "desired_link", "infrastructure", "available_nodes", 
-                   "node", "provided_consumable", "provided_hardware", "existing_link", 
-                   "provided_qos", "deployed_thing" ]
+    ruleNames = ["system", "application", "software_component", "required_hardware",
+                 "required_thing", "required_qos_profile", "qos_profile",
+                 "desired_link", "infrastructure", "available_nodes",
+                 "node", "provided_consumable", "provided_hardware", "existing_link",
+                 "provided_qos", "deployed_thing"]
 
     EOF = Token.EOF
-    AND=1
-    IS=2
-    OBJ_OPEN=3
-    OBJ_CLOSE=4
-    ARR_OPEN=5
-    ARR_CLOSE=6
-    ARR_EMPTY=7
-    OBJ_EMPTY=8
-    APPLICATION=9
-    INFRASTRUCTURE=10
-    COMPONENTS=11
-    LINKS=12
-    NAME=13
-    SOFTWARE=14
-    HARDWARE=15
-    INVOKES=16
-    LATENCY=17
-    BANDWIDTH=18
-    CORES=19
-    CORES_COST=20
-    RAM=21
-    RAM_COST=22
-    STORAGE=23
-    STORAGE_COST=24
-    FROM=25
-    TO=26
-    UPLOAD=27
-    DOWNLOAD=28
-    QOS=29
-    PERCENTAGE=30
-    THINGS=31
-    VM_TYPE=32
-    NODES=33
-    CLOUD=34
-    FOG=35
-    LATITUDE=36
-    LONGITUDE=37
-    COST=38
-    FOG_NODE=39
-    THING_TYPE=40
-    STRING=41
-    NUMBER=42
-    WS=43
+    AND = 1
+    IS = 2
+    OBJ_OPEN = 3
+    OBJ_CLOSE = 4
+    ARR_OPEN = 5
+    ARR_CLOSE = 6
+    ARR_EMPTY = 7
+    OBJ_EMPTY = 8
+    APPLICATION = 9
+    INFRASTRUCTURE = 10
+    COMPONENTS = 11
+    LINKS = 12
+    NAME = 13
+    SOFTWARE = 14
+    HARDWARE = 15
+    INVOKES = 16
+    LATENCY = 17
+    BANDWIDTH = 18
+    CORES = 19
+    CORES_COST = 20
+    RAM = 21
+    RAM_COST = 22
+    STORAGE = 23
+    STORAGE_COST = 24
+    FROM = 25
+    TO = 26
+    UPLOAD = 27
+    DOWNLOAD = 28
+    QOS = 29
+    PERCENTAGE = 30
+    THINGS = 31
+    VM_TYPE = 32
+    NODES = 33
+    CLOUD = 34
+    FOG = 35
+    LATITUDE = 36
+    LONGITUDE = 37
+    COST = 38
+    FOG_NODE = 39
+    THING_TYPE = 40
+    STRING = 41
+    NUMBER = 42
+    WS = 43
 
-    def __init__(self, input:TokenStream, output:TextIO = sys.stdout):
+    def __init__(self, input: TokenStream, output: TextIO = sys.stdout):
         super().__init__(input, output)
         self.checkVersion("4.8")
         self._interp = ParserATNSimulator(self, self.atn, self.decisionsToDFA, self.sharedContextCache)
         self._predicates = None
 
-
-
-
     class SystemContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -353,15 +347,14 @@ class IoTSDLParser ( Parser ):
         def APPLICATION(self):
             return self.getToken(IoTSDLParser.APPLICATION, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
         def application(self):
-            return self.getTypedRuleContext(IoTSDLParser.ApplicationContext,0)
-
+            return self.getTypedRuleContext(IoTSDLParser.ApplicationContext, 0)
 
         def AND(self):
             return self.getToken(IoTSDLParser.AND, 0)
@@ -370,8 +363,7 @@ class IoTSDLParser ( Parser ):
             return self.getToken(IoTSDLParser.INFRASTRUCTURE, 0)
 
         def infrastructure(self):
-            return self.getTypedRuleContext(IoTSDLParser.InfrastructureContext,0)
-
+            return self.getTypedRuleContext(IoTSDLParser.InfrastructureContext, 0)
 
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
@@ -385,16 +377,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_system
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterSystem" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterSystem"):
                 listener.enterSystem(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitSystem" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitSystem"):
                 listener.exitSystem(self)
-
-
-
 
     def system(self):
 
@@ -445,10 +434,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class ApplicationContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -458,13 +446,13 @@ class IoTSDLParser ( Parser ):
         def COMPONENTS(self):
             return self.getToken(IoTSDLParser.COMPONENTS, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -476,37 +464,35 @@ class IoTSDLParser ( Parser ):
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
 
-        def ARR_OPEN(self, i:int=None):
+        def ARR_OPEN(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_OPEN)
             else:
                 return self.getToken(IoTSDLParser.ARR_OPEN, i)
 
-        def software_component(self, i:int=None):
+        def software_component(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Software_componentContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Software_componentContext,i)
+                return self.getTypedRuleContext(IoTSDLParser.Software_componentContext, i)
 
-
-        def ARR_CLOSE(self, i:int=None):
+        def ARR_CLOSE(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_CLOSE)
             else:
                 return self.getToken(IoTSDLParser.ARR_CLOSE, i)
 
-        def ARR_EMPTY(self, i:int=None):
+        def ARR_EMPTY(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_EMPTY)
             else:
                 return self.getToken(IoTSDLParser.ARR_EMPTY, i)
 
-        def desired_link(self, i:int=None):
+        def desired_link(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Desired_linkContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Desired_linkContext,i)
-
+                return self.getTypedRuleContext(IoTSDLParser.Desired_linkContext, i)
 
         def OBJ_EMPTY(self):
             return self.getToken(IoTSDLParser.OBJ_EMPTY, 0)
@@ -514,22 +500,19 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_application
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterApplication" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterApplication"):
                 listener.enterApplication(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitApplication" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitApplication"):
                 listener.exitApplication(self)
-
-
-
 
     def application(self):
 
         localctx = IoTSDLParser.ApplicationContext(self, self._ctx, self.state)
         self.enterRule(localctx, 2, self.RULE_application)
-        self._la = 0 # Token type
+        self._la = 0  # Token type
         try:
             self.state = 83
             self._errHandler.sync(self)
@@ -553,7 +536,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 56
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 52
                         self.match(IoTSDLParser.AND)
                         self.state = 53
@@ -589,7 +572,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 73
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 69
                         self.match(IoTSDLParser.AND)
                         self.state = 70
@@ -627,10 +610,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Software_componentContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -640,19 +622,19 @@ class IoTSDLParser ( Parser ):
         def NAME(self):
             return self.getToken(IoTSDLParser.NAME, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def STRING(self, i:int=None):
+        def STRING(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.STRING)
             else:
                 return self.getToken(IoTSDLParser.STRING, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -665,8 +647,7 @@ class IoTSDLParser ( Parser ):
             return self.getToken(IoTSDLParser.HARDWARE, 0)
 
         def required_hardware(self):
-            return self.getTypedRuleContext(IoTSDLParser.Required_hardwareContext,0)
-
+            return self.getTypedRuleContext(IoTSDLParser.Required_hardwareContext, 0)
 
         def THINGS(self):
             return self.getToken(IoTSDLParser.THINGS, 0)
@@ -674,30 +655,29 @@ class IoTSDLParser ( Parser ):
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
 
-        def ARR_OPEN(self, i:int=None):
+        def ARR_OPEN(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_OPEN)
             else:
                 return self.getToken(IoTSDLParser.ARR_OPEN, i)
 
-        def ARR_CLOSE(self, i:int=None):
+        def ARR_CLOSE(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_CLOSE)
             else:
                 return self.getToken(IoTSDLParser.ARR_CLOSE, i)
 
-        def ARR_EMPTY(self, i:int=None):
+        def ARR_EMPTY(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_EMPTY)
             else:
                 return self.getToken(IoTSDLParser.ARR_EMPTY, i)
 
-        def required_thing(self, i:int=None):
+        def required_thing(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Required_thingContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Required_thingContext,i)
-
+                return self.getTypedRuleContext(IoTSDLParser.Required_thingContext, i)
 
         def OBJ_EMPTY(self):
             return self.getToken(IoTSDLParser.OBJ_EMPTY, 0)
@@ -705,22 +685,19 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_software_component
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterSoftware_component" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterSoftware_component"):
                 listener.enterSoftware_component(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitSoftware_component" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitSoftware_component"):
                 listener.exitSoftware_component(self)
-
-
-
 
     def software_component(self):
 
         localctx = IoTSDLParser.Software_componentContext(self, self._ctx, self.state)
         self.enterRule(localctx, 4, self.RULE_software_component)
-        self._la = 0 # Token type
+        self._la = 0  # Token type
         try:
             self.state = 129
             self._errHandler.sync(self)
@@ -752,7 +729,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 98
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 94
                         self.match(IoTSDLParser.AND)
                         self.state = 95
@@ -796,7 +773,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 118
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 114
                         self.match(IoTSDLParser.AND)
                         self.state = 115
@@ -834,17 +811,16 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Required_hardwareContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
         def OBJ_OPEN(self):
             return self.getToken(IoTSDLParser.OBJ_OPEN, 0)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -853,13 +829,13 @@ class IoTSDLParser ( Parser ):
         def COST(self):
             return self.getToken(IoTSDLParser.COST, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def NUMBER(self, i:int=None):
+        def NUMBER(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.NUMBER)
             else:
@@ -889,16 +865,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_required_hardware
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterRequired_hardware" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterRequired_hardware"):
                 listener.enterRequired_hardware(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitRequired_hardware" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitRequired_hardware"):
                 listener.exitRequired_hardware(self)
-
-
-
 
     def required_hardware(self):
 
@@ -977,10 +950,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Required_thingContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -990,7 +962,7 @@ class IoTSDLParser ( Parser ):
         def NAME(self):
             return self.getToken(IoTSDLParser.NAME, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
@@ -999,7 +971,7 @@ class IoTSDLParser ( Parser ):
         def STRING(self):
             return self.getToken(IoTSDLParser.STRING, 0)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -1009,8 +981,7 @@ class IoTSDLParser ( Parser ):
             return self.getToken(IoTSDLParser.QOS, 0)
 
         def required_qos_profile(self):
-            return self.getTypedRuleContext(IoTSDLParser.Required_qos_profileContext,0)
-
+            return self.getTypedRuleContext(IoTSDLParser.Required_qos_profileContext, 0)
 
         def INVOKES(self):
             return self.getToken(IoTSDLParser.INVOKES, 0)
@@ -1027,16 +998,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_required_thing
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterRequired_thing" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterRequired_thing"):
                 listener.enterRequired_thing(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitRequired_thing" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitRequired_thing"):
                 listener.exitRequired_thing(self)
-
-
-
 
     def required_thing(self):
 
@@ -1091,10 +1059,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Required_qos_profileContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -1104,18 +1071,17 @@ class IoTSDLParser ( Parser ):
         def TO(self):
             return self.getToken(IoTSDLParser.TO, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def qos_profile(self, i:int=None):
+        def qos_profile(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Qos_profileContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Qos_profileContext,i)
-
+                return self.getTypedRuleContext(IoTSDLParser.Qos_profileContext, i)
 
         def AND(self):
             return self.getToken(IoTSDLParser.AND, 0)
@@ -1132,16 +1098,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_required_qos_profile
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterRequired_qos_profile" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterRequired_qos_profile"):
                 listener.enterRequired_qos_profile(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitRequired_qos_profile" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitRequired_qos_profile"):
                 listener.exitRequired_qos_profile(self)
-
-
-
 
     def required_qos_profile(self):
 
@@ -1188,10 +1151,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Qos_profileContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -1201,13 +1163,13 @@ class IoTSDLParser ( Parser ):
         def LATENCY(self):
             return self.getToken(IoTSDLParser.LATENCY, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def NUMBER(self, i:int=None):
+        def NUMBER(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.NUMBER)
             else:
@@ -1228,16 +1190,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_qos_profile
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterQos_profile" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterQos_profile"):
                 listener.enterQos_profile(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitQos_profile" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitQos_profile"):
                 listener.exitQos_profile(self)
-
-
-
 
     def qos_profile(self):
 
@@ -1284,10 +1243,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Desired_linkContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -1297,19 +1255,19 @@ class IoTSDLParser ( Parser ):
         def FROM(self):
             return self.getToken(IoTSDLParser.FROM, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def STRING(self, i:int=None):
+        def STRING(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.STRING)
             else:
                 return self.getToken(IoTSDLParser.STRING, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -1321,7 +1279,7 @@ class IoTSDLParser ( Parser ):
         def LATENCY(self):
             return self.getToken(IoTSDLParser.LATENCY, 0)
 
-        def NUMBER(self, i:int=None):
+        def NUMBER(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.NUMBER)
             else:
@@ -1342,16 +1300,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_desired_link
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterDesired_link" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterDesired_link"):
                 listener.enterDesired_link(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitDesired_link" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitDesired_link"):
                 listener.exitDesired_link(self)
-
-
-
 
     def desired_link(self):
 
@@ -1422,10 +1377,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class InfrastructureContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -1435,17 +1389,16 @@ class IoTSDLParser ( Parser ):
         def NODES(self):
             return self.getToken(IoTSDLParser.NODES, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
         def available_nodes(self):
-            return self.getTypedRuleContext(IoTSDLParser.Available_nodesContext,0)
+            return self.getTypedRuleContext(IoTSDLParser.Available_nodesContext, 0)
 
-
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -1460,37 +1413,35 @@ class IoTSDLParser ( Parser ):
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
 
-        def ARR_OPEN(self, i:int=None):
+        def ARR_OPEN(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_OPEN)
             else:
                 return self.getToken(IoTSDLParser.ARR_OPEN, i)
 
-        def existing_link(self, i:int=None):
+        def existing_link(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Existing_linkContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Existing_linkContext,i)
+                return self.getTypedRuleContext(IoTSDLParser.Existing_linkContext, i)
 
-
-        def ARR_CLOSE(self, i:int=None):
+        def ARR_CLOSE(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_CLOSE)
             else:
                 return self.getToken(IoTSDLParser.ARR_CLOSE, i)
 
-        def ARR_EMPTY(self, i:int=None):
+        def ARR_EMPTY(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_EMPTY)
             else:
                 return self.getToken(IoTSDLParser.ARR_EMPTY, i)
 
-        def deployed_thing(self, i:int=None):
+        def deployed_thing(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Deployed_thingContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Deployed_thingContext,i)
-
+                return self.getTypedRuleContext(IoTSDLParser.Deployed_thingContext, i)
 
         def OBJ_EMPTY(self):
             return self.getToken(IoTSDLParser.OBJ_EMPTY, 0)
@@ -1498,22 +1449,19 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_infrastructure
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterInfrastructure" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterInfrastructure"):
                 listener.enterInfrastructure(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitInfrastructure" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitInfrastructure"):
                 listener.exitInfrastructure(self)
-
-
-
 
     def infrastructure(self):
 
         localctx = IoTSDLParser.InfrastructureContext(self, self._ctx, self.state)
         self.enterRule(localctx, 16, self.RULE_infrastructure)
-        self._la = 0 # Token type
+        self._la = 0  # Token type
         try:
             self.state = 263
             self._errHandler.sync(self)
@@ -1545,7 +1493,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 235
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 231
                         self.match(IoTSDLParser.AND)
                         self.state = 232
@@ -1581,7 +1529,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 252
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 248
                         self.match(IoTSDLParser.AND)
                         self.state = 249
@@ -1619,10 +1567,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Available_nodesContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -1632,7 +1579,7 @@ class IoTSDLParser ( Parser ):
         def CLOUD(self):
             return self.getToken(IoTSDLParser.CLOUD, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
@@ -1641,32 +1588,31 @@ class IoTSDLParser ( Parser ):
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
 
-        def ARR_OPEN(self, i:int=None):
+        def ARR_OPEN(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_OPEN)
             else:
                 return self.getToken(IoTSDLParser.ARR_OPEN, i)
 
-        def node(self, i:int=None):
+        def node(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.NodeContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.NodeContext,i)
+                return self.getTypedRuleContext(IoTSDLParser.NodeContext, i)
 
-
-        def ARR_CLOSE(self, i:int=None):
+        def ARR_CLOSE(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_CLOSE)
             else:
                 return self.getToken(IoTSDLParser.ARR_CLOSE, i)
 
-        def ARR_EMPTY(self, i:int=None):
+        def ARR_EMPTY(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_EMPTY)
             else:
                 return self.getToken(IoTSDLParser.ARR_EMPTY, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -1681,22 +1627,19 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_available_nodes
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterAvailable_nodes" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterAvailable_nodes"):
                 listener.enterAvailable_nodes(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitAvailable_nodes" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitAvailable_nodes"):
                 listener.exitAvailable_nodes(self)
-
-
-
 
     def available_nodes(self):
 
         localctx = IoTSDLParser.Available_nodesContext(self, self._ctx, self.state)
         self.enterRule(localctx, 18, self.RULE_available_nodes)
-        self._la = 0 # Token type
+        self._la = 0  # Token type
         try:
             self.state = 303
             self._errHandler.sync(self)
@@ -1720,7 +1663,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 274
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 270
                         self.match(IoTSDLParser.AND)
                         self.state = 271
@@ -1742,7 +1685,7 @@ class IoTSDLParser ( Parser ):
                 self.state = 299
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if _la==IoTSDLParser.AND:
+                if _la == IoTSDLParser.AND:
                     self.state = 282
                     self.match(IoTSDLParser.AND)
                     self.state = 283
@@ -1760,7 +1703,7 @@ class IoTSDLParser ( Parser ):
                         self.state = 291
                         self._errHandler.sync(self)
                         _la = self._input.LA(1)
-                        while _la==IoTSDLParser.AND:
+                        while _la == IoTSDLParser.AND:
                             self.state = 287
                             self.match(IoTSDLParser.AND)
                             self.state = 288
@@ -1778,8 +1721,6 @@ class IoTSDLParser ( Parser ):
                         pass
                     else:
                         raise NoViableAltException(self)
-
-
 
                 self.state = 301
                 self.match(IoTSDLParser.OBJ_CLOSE)
@@ -1800,10 +1741,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class NodeContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -1813,7 +1753,7 @@ class IoTSDLParser ( Parser ):
         def NAME(self):
             return self.getToken(IoTSDLParser.NAME, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
@@ -1822,7 +1762,7 @@ class IoTSDLParser ( Parser ):
         def STRING(self):
             return self.getToken(IoTSDLParser.STRING, 0)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -1834,7 +1774,7 @@ class IoTSDLParser ( Parser ):
         def LONGITUDE(self):
             return self.getToken(IoTSDLParser.LONGITUDE, 0)
 
-        def NUMBER(self, i:int=None):
+        def NUMBER(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.NUMBER)
             else:
@@ -1847,32 +1787,30 @@ class IoTSDLParser ( Parser ):
             return self.getToken(IoTSDLParser.HARDWARE, 0)
 
         def provided_hardware(self):
-            return self.getTypedRuleContext(IoTSDLParser.Provided_hardwareContext,0)
-
+            return self.getTypedRuleContext(IoTSDLParser.Provided_hardwareContext, 0)
 
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
 
-        def ARR_OPEN(self, i:int=None):
+        def ARR_OPEN(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_OPEN)
             else:
                 return self.getToken(IoTSDLParser.ARR_OPEN, i)
 
-        def provided_consumable(self, i:int=None):
+        def provided_consumable(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Provided_consumableContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Provided_consumableContext,i)
+                return self.getTypedRuleContext(IoTSDLParser.Provided_consumableContext, i)
 
-
-        def ARR_CLOSE(self, i:int=None):
+        def ARR_CLOSE(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_CLOSE)
             else:
                 return self.getToken(IoTSDLParser.ARR_CLOSE, i)
 
-        def ARR_EMPTY(self, i:int=None):
+        def ARR_EMPTY(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_EMPTY)
             else:
@@ -1887,22 +1825,19 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_node
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterNode" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterNode"):
                 listener.enterNode(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitNode" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitNode"):
                 listener.exitNode(self)
-
-
-
 
     def node(self):
 
         localctx = IoTSDLParser.NodeContext(self, self._ctx, self.state)
         self.enterRule(localctx, 20, self.RULE_node)
-        self._la = 0 # Token type
+        self._la = 0  # Token type
         try:
             self.state = 360
             self._errHandler.sync(self)
@@ -1934,7 +1869,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 318
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 314
                         self.match(IoTSDLParser.AND)
                         self.state = 315
@@ -1980,7 +1915,7 @@ class IoTSDLParser ( Parser ):
                 self.state = 355
                 self._errHandler.sync(self)
                 _la = self._input.LA(1)
-                if _la==IoTSDLParser.AND:
+                if _la == IoTSDLParser.AND:
                     self.state = 338
                     self.match(IoTSDLParser.AND)
                     self.state = 339
@@ -1998,7 +1933,7 @@ class IoTSDLParser ( Parser ):
                         self.state = 347
                         self._errHandler.sync(self)
                         _la = self._input.LA(1)
-                        while _la==IoTSDLParser.AND:
+                        while _la == IoTSDLParser.AND:
                             self.state = 343
                             self.match(IoTSDLParser.AND)
                             self.state = 344
@@ -2016,8 +1951,6 @@ class IoTSDLParser ( Parser ):
                         pass
                     else:
                         raise NoViableAltException(self)
-
-
 
                 self.state = 357
                 self.match(IoTSDLParser.OBJ_CLOSE)
@@ -2038,10 +1971,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Provided_consumableContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -2063,16 +1995,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_provided_consumable
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterProvided_consumable" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterProvided_consumable"):
                 listener.enterProvided_consumable(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitProvided_consumable" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitProvided_consumable"):
                 listener.exitProvided_consumable(self)
-
-
-
 
     def provided_consumable(self):
 
@@ -2098,10 +2027,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Provided_hardwareContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -2111,19 +2039,19 @@ class IoTSDLParser ( Parser ):
         def CORES(self):
             return self.getToken(IoTSDLParser.CORES, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def NUMBER(self, i:int=None):
+        def NUMBER(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.NUMBER)
             else:
                 return self.getToken(IoTSDLParser.NUMBER, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -2153,16 +2081,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_provided_hardware
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterProvided_hardware" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterProvided_hardware"):
                 listener.enterProvided_hardware(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitProvided_hardware" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitProvided_hardware"):
                 listener.exitProvided_hardware(self)
-
-
-
 
     def provided_hardware(self):
 
@@ -2241,10 +2166,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Existing_linkContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -2254,19 +2178,19 @@ class IoTSDLParser ( Parser ):
         def FROM(self):
             return self.getToken(IoTSDLParser.FROM, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def STRING(self, i:int=None):
+        def STRING(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.STRING)
             else:
                 return self.getToken(IoTSDLParser.STRING, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -2284,26 +2208,25 @@ class IoTSDLParser ( Parser ):
         def OBJ_CLOSE(self):
             return self.getToken(IoTSDLParser.OBJ_CLOSE, 0)
 
-        def ARR_OPEN(self, i:int=None):
+        def ARR_OPEN(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_OPEN)
             else:
                 return self.getToken(IoTSDLParser.ARR_OPEN, i)
 
-        def provided_qos(self, i:int=None):
+        def provided_qos(self, i: int = None):
             if i is None:
                 return self.getTypedRuleContexts(IoTSDLParser.Provided_qosContext)
             else:
-                return self.getTypedRuleContext(IoTSDLParser.Provided_qosContext,i)
+                return self.getTypedRuleContext(IoTSDLParser.Provided_qosContext, i)
 
-
-        def ARR_CLOSE(self, i:int=None):
+        def ARR_CLOSE(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_CLOSE)
             else:
                 return self.getToken(IoTSDLParser.ARR_CLOSE, i)
 
-        def ARR_EMPTY(self, i:int=None):
+        def ARR_EMPTY(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.ARR_EMPTY)
             else:
@@ -2315,22 +2238,19 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_existing_link
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterExisting_link" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterExisting_link"):
                 listener.enterExisting_link(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitExisting_link" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitExisting_link"):
                 listener.exitExisting_link(self)
-
-
-
 
     def existing_link(self):
 
         localctx = IoTSDLParser.Existing_linkContext(self, self._ctx, self.state)
         self.enterRule(localctx, 26, self.RULE_existing_link)
-        self._la = 0 # Token type
+        self._la = 0  # Token type
         try:
             self.state = 440
             self._errHandler.sync(self)
@@ -2370,7 +2290,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 413
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 409
                         self.match(IoTSDLParser.AND)
                         self.state = 410
@@ -2406,7 +2326,7 @@ class IoTSDLParser ( Parser ):
                     self.state = 430
                     self._errHandler.sync(self)
                     _la = self._input.LA(1)
-                    while _la==IoTSDLParser.AND:
+                    while _la == IoTSDLParser.AND:
                         self.state = 426
                         self.match(IoTSDLParser.AND)
                         self.state = 427
@@ -2444,10 +2364,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Provided_qosContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -2457,15 +2376,14 @@ class IoTSDLParser ( Parser ):
         def QOS(self):
             return self.getToken(IoTSDLParser.QOS, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
         def qos_profile(self):
-            return self.getTypedRuleContext(IoTSDLParser.Qos_profileContext,0)
-
+            return self.getTypedRuleContext(IoTSDLParser.Qos_profileContext, 0)
 
         def AND(self):
             return self.getToken(IoTSDLParser.AND, 0)
@@ -2485,16 +2403,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_provided_qos
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterProvided_qos" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterProvided_qos"):
                 listener.enterProvided_qos(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitProvided_qos" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitProvided_qos"):
                 listener.exitProvided_qos(self)
-
-
-
 
     def provided_qos(self):
 
@@ -2541,10 +2456,9 @@ class IoTSDLParser ( Parser ):
             self.exitRule()
         return localctx
 
-
     class Deployed_thingContext(ParserRuleContext):
 
-        def __init__(self, parser, parent:ParserRuleContext=None, invokingState:int=-1):
+        def __init__(self, parser, parent: ParserRuleContext = None, invokingState: int = -1):
             super().__init__(parent, invokingState)
             self.parser = parser
 
@@ -2554,19 +2468,19 @@ class IoTSDLParser ( Parser ):
         def NAME(self):
             return self.getToken(IoTSDLParser.NAME, 0)
 
-        def IS(self, i:int=None):
+        def IS(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.IS)
             else:
                 return self.getToken(IoTSDLParser.IS, i)
 
-        def STRING(self, i:int=None):
+        def STRING(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.STRING)
             else:
                 return self.getToken(IoTSDLParser.STRING, i)
 
-        def AND(self, i:int=None):
+        def AND(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.AND)
             else:
@@ -2578,7 +2492,7 @@ class IoTSDLParser ( Parser ):
         def LONGITUDE(self):
             return self.getToken(IoTSDLParser.LONGITUDE, 0)
 
-        def NUMBER(self, i:int=None):
+        def NUMBER(self, i: int = None):
             if i is None:
                 return self.getTokens(IoTSDLParser.NUMBER)
             else:
@@ -2599,16 +2513,13 @@ class IoTSDLParser ( Parser ):
         def getRuleIndex(self):
             return IoTSDLParser.RULE_deployed_thing
 
-        def enterRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "enterDeployed_thing" ):
+        def enterRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "enterDeployed_thing"):
                 listener.enterDeployed_thing(self)
 
-        def exitRule(self, listener:ParseTreeListener):
-            if hasattr( listener, "exitDeployed_thing" ):
+        def exitRule(self, listener: ParseTreeListener):
+            if hasattr(listener, "exitDeployed_thing"):
                 listener.exitDeployed_thing(self)
-
-
-
 
     def deployed_thing(self):
 
@@ -2684,8 +2595,3 @@ class IoTSDLParser ( Parser ):
         finally:
             self.exitRule()
         return localctx
-
-
-
-
-
