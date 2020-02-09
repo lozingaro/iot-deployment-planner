@@ -3,7 +3,7 @@
  * This file is licensed under the terms of the ISC License.
  */
 
-grammar DLR;
+grammar dlr;
 
 // To generate files run antlr4 -Dlanguage=Python2 -visitor -no-listener
 

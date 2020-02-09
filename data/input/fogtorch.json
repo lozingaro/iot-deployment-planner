@@ -176,16 +176,16 @@
             ["php", 0.0],
             ["mySQL", 15.0]
           ],
-          "hardware": {
-            "cores": 2,
-            "cores_cost": 4.0,
-            "ram": 4,
-            "ram_cost": 5.0,
-            "storage": 32.0,
-            "storage_cost": 3.0
-          },
           "x": 43.740186,
-          "y": 10.364619
+          "y": 10.364619,
+          "hardware": {
+              "cores": 2,
+              "cores_cost": 4.0,
+              "ram": 4,
+              "ram_cost": 5.0,
+              "storage": 32.0,
+              "storage_cost": 3.0
+            }
         },
         {
           "name": "edge2",
@@ -193,6 +193,8 @@
             ["linux", 0.0],
             ["php", 0.0]
           ],
+          "x": 43.7464449,
+          "y": 10.4615923,
           "hardware": {
             "cores": 2,
             "cores_cost": 0.0,
@@ -200,9 +202,7 @@
             "ram_cost": 0.0,
             "storage": 32,
             "storage_cost": 0.0
-          },
-          "x": 43.7464449,
-          "y": 10.4615923
+          }
         },
         {
           "name": "edge3",
@@ -210,6 +210,8 @@
             ["linux", 0.0],
             ["mySQL", 0.0]
           ],
+          "x": 43.7381285,
+          "y": 10.4552213,
           "hardware": {
             "cores": 4,
             "cores_cost": 5.0,
@@ -217,9 +219,7 @@
             "ram_cost": 6.0,
             "storage": 128,
             "storage_cost": 2.0
-          },
-          "x": 43.7381285,
-          "y": 10.4552213
+          }
         }
       ]
     },

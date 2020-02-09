@@ -5,10 +5,10 @@ import src.foehn as f
 
 # base_project_path = '/home/spz/Developer/foehn'
 base_project_path = '/Users/zingaro/SD128/Developer/iot-deployment-planner'
-fogtorch_input_path = base_project_path + '/data/fogtorch_input.json'
-fogtorch_test_path = base_project_path + '/test/fogtorch_input.json'
-zephyrus_input_path = base_project_path + '/data/zephyrus_input.json'
-zephyrus_test_path = base_project_path + '/test/zephyrus_input.json'
+fogtorch_input_path = base_project_path + '/data/fogtorch.json'
+fogtorch_test_path = base_project_path + '/test/fogtorch.json'
+zephyrus_input_path = base_project_path + '/data/zephyrus.json'
+zephyrus_test_path = base_project_path + '/test/zephyrus.json'
 
 
 class TestFogTorch(unittest.TestCase):

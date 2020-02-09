@@ -1,8 +1,9 @@
-# Generated from IoTSDL.g4 by ANTLR 4.8
+# Generated from /Volumes/SD128/Developer/iot-deployment-planner/data/grammar/iotsdl.g4 by ANTLR 4.8
 from antlr4 import *
 from io import StringIO
 from typing.io import TextIO
 import sys
+
 
 
 def serializedATN():
@@ -209,10 +210,11 @@ def serializedATN():
         return buf.getvalue()
 
 
-class IoTSDLLexer(Lexer):
+class iotsdlLexer(Lexer):
+
     atn = ATNDeserializer().deserialize(serializedATN())
 
-    decisionsToDFA = [DFA(ds, i) for i, ds in enumerate(atn.decisionToState)]
+    decisionsToDFA = [ DFA(ds, i) for i, ds in enumerate(atn.decisionToState) ]
 
     AND = 1
     IS = 2
@@ -258,45 +260,47 @@ class IoTSDLLexer(Lexer):
     NUMBER = 42
     WS = 43
 
-    channelNames = [u"DEFAULT_TOKEN_CHANNEL", u"HIDDEN"]
+    channelNames = [ u"DEFAULT_TOKEN_CHANNEL", u"HIDDEN" ]
 
-    modeNames = ["DEFAULT_MODE"]
+    modeNames = [ "DEFAULT_MODE" ]
 
-    literalNames = ["<INVALID>",
-                    "','", "':'", "'{'", "'}'", "'['", "']'", "'\"application\"'",
-                    "'\"infrastructure\"'", "'\"components\"'", "'\"links\"'", "'\"name\"'",
-                    "'\"software'", "'\"hardware\"'", "'\"invokes\"'", "'\"latency\"'",
-                    "'\"bandwidth\"'", "'\"cores\"'", "'\"cores_cost\"'", "'\"ram\"'",
-                    "'\"ram_cost\"'", "'\"storage\"'", "'storage_cost'", "'\"from\"'",
-                    "'\"to\"'", "'\"upload\"'", "'\"download\"'", "'\"qos\"'", "'\"percentage\"'",
-                    "'\"things\"'", "'\"vm_type\"'", "'\"nodes\"'", "'\"cloud\"'",
-                    "'\"fog\"'", "'\"y\"'", "'\"x\"'", "'\"cost\"'", "'\"fog_node\"'",
-                    "'\"type\"'"]
+    literalNames = [ "<INVALID>",
+            "','", "':'", "'{'", "'}'", "'['", "']'", "'\"application\"'", 
+            "'\"infrastructure\"'", "'\"components\"'", "'\"links\"'", "'\"name\"'", 
+            "'\"software'", "'\"hardware\"'", "'\"invokes\"'", "'\"latency\"'", 
+            "'\"bandwidth\"'", "'\"cores\"'", "'\"cores_cost\"'", "'\"ram\"'", 
+            "'\"ram_cost\"'", "'\"storage\"'", "'storage_cost'", "'\"from\"'", 
+            "'\"to\"'", "'\"upload\"'", "'\"download\"'", "'\"qos\"'", "'\"percentage\"'", 
+            "'\"things\"'", "'\"vm_type\"'", "'\"nodes\"'", "'\"cloud\"'", 
+            "'\"fog\"'", "'\"y\"'", "'\"x\"'", "'\"cost\"'", "'\"fog_node\"'", 
+            "'\"type\"'" ]
 
-    symbolicNames = ["<INVALID>",
-                     "AND", "IS", "OBJ_OPEN", "OBJ_CLOSE", "ARR_OPEN", "ARR_CLOSE",
-                     "ARR_EMPTY", "OBJ_EMPTY", "APPLICATION", "INFRASTRUCTURE", "COMPONENTS",
-                     "LINKS", "NAME", "SOFTWARE", "HARDWARE", "INVOKES", "LATENCY",
-                     "BANDWIDTH", "CORES", "CORES_COST", "RAM", "RAM_COST", "STORAGE",
-                     "STORAGE_COST", "FROM", "TO", "UPLOAD", "DOWNLOAD", "QOS", "PERCENTAGE",
-                     "THINGS", "VM_TYPE", "NODES", "CLOUD", "FOG", "LATITUDE", "LONGITUDE",
-                     "COST", "FOG_NODE", "THING_TYPE", "STRING", "NUMBER", "WS"]
+    symbolicNames = [ "<INVALID>",
+            "AND", "IS", "OBJ_OPEN", "OBJ_CLOSE", "ARR_OPEN", "ARR_CLOSE", 
+            "ARR_EMPTY", "OBJ_EMPTY", "APPLICATION", "INFRASTRUCTURE", "COMPONENTS", 
+            "LINKS", "NAME", "SOFTWARE", "HARDWARE", "INVOKES", "LATENCY", 
+            "BANDWIDTH", "CORES", "CORES_COST", "RAM", "RAM_COST", "STORAGE", 
+            "STORAGE_COST", "FROM", "TO", "UPLOAD", "DOWNLOAD", "QOS", "PERCENTAGE", 
+            "THINGS", "VM_TYPE", "NODES", "CLOUD", "FOG", "LATITUDE", "LONGITUDE", 
+            "COST", "FOG_NODE", "THING_TYPE", "STRING", "NUMBER", "WS" ]
 
-    ruleNames = ["AND", "IS", "OBJ_OPEN", "OBJ_CLOSE", "ARR_OPEN", "ARR_CLOSE",
-                 "ARR_EMPTY", "OBJ_EMPTY", "APPLICATION", "INFRASTRUCTURE",
-                 "COMPONENTS", "LINKS", "NAME", "SOFTWARE", "HARDWARE",
-                 "INVOKES", "LATENCY", "BANDWIDTH", "CORES", "CORES_COST",
-                 "RAM", "RAM_COST", "STORAGE", "STORAGE_COST", "FROM",
-                 "TO", "UPLOAD", "DOWNLOAD", "QOS", "PERCENTAGE", "THINGS",
-                 "VM_TYPE", "NODES", "CLOUD", "FOG", "LATITUDE", "LONGITUDE",
-                 "COST", "FOG_NODE", "THING_TYPE", "STRING", "ESC", "UNICODE",
-                 "HEX", "SAFECODEPOINT", "NUMBER", "INT", "EXP", "WS"]
+    ruleNames = [ "AND", "IS", "OBJ_OPEN", "OBJ_CLOSE", "ARR_OPEN", "ARR_CLOSE", 
+                  "ARR_EMPTY", "OBJ_EMPTY", "APPLICATION", "INFRASTRUCTURE", 
+                  "COMPONENTS", "LINKS", "NAME", "SOFTWARE", "HARDWARE", 
+                  "INVOKES", "LATENCY", "BANDWIDTH", "CORES", "CORES_COST", 
+                  "RAM", "RAM_COST", "STORAGE", "STORAGE_COST", "FROM", 
+                  "TO", "UPLOAD", "DOWNLOAD", "QOS", "PERCENTAGE", "THINGS", 
+                  "VM_TYPE", "NODES", "CLOUD", "FOG", "LATITUDE", "LONGITUDE", 
+                  "COST", "FOG_NODE", "THING_TYPE", "STRING", "ESC", "UNICODE", 
+                  "HEX", "SAFECODEPOINT", "NUMBER", "INT", "EXP", "WS" ]
 
-    grammarFileName = "IoTSDL.g4"
+    grammarFileName = "iotsdl.g4"
 
-    def __init__(self, input=None, output: TextIO = sys.stdout):
+    def __init__(self, input=None, output:TextIO = sys.stdout):
         super().__init__(input, output)
         self.checkVersion("4.8")
         self._interp = LexerATNSimulator(self, self.atn, self.decisionsToDFA, PredictionContextCache())
         self._actions = None
         self._predicates = None
+
+

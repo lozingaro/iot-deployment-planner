@@ -1,10 +1,14 @@
-grammar IoTSDL;
+grammar iotsdl;
 
 /* grammar for iot system description language */
 
+start
+  : system EOF
+  ;
+
 system
-  : OBJ_OPEN APPLICATION IS application AND INFRASTRUCTURE IS infrastructure OBJ_CLOSE EOF
-  | OBJ_EMPTY EOF
+  : OBJ_OPEN APPLICATION IS application AND INFRASTRUCTURE IS infrastructure OBJ_CLOSE
+  | OBJ_EMPTY
   ;
 
 application
@@ -33,7 +37,7 @@ required_qos_profile
   ;
 
 qos_profile
-  : OBJ_OPEN LATENCY IS NUMBER AND BANDWIDTH IS NUMBER OBJ_CLOSE
+  : OBJ_OPEN LATENCY IS ( NUMBER | STRING ) AND BANDWIDTH IS NUMBER OBJ_CLOSE
   | OBJ_EMPTY
   ;
 
@@ -77,7 +81,7 @@ provided_qos
   ;
 
 deployed_thing
-  : OBJ_OPEN NAME IS STRING AND THING_TYPE IS STRING AND LONGITUDE IS NUMBER AND LATITUDE IS NUMBER AND FOG_NODE IS STRING AND COST IS NUMBER
+  : OBJ_OPEN NAME IS STRING AND THING_TYPE IS STRING AND LONGITUDE IS NUMBER AND LATITUDE IS NUMBER AND FOG_NODE IS STRING AND COST IS NUMBER OBJ_CLOSE
   | OBJ_EMPTY
   ;
 
@@ -138,7 +142,7 @@ NAME
   ;
 
 SOFTWARE
-  : '"software'
+  : '"software"'
   ;
 
 HARDWARE
@@ -178,7 +182,7 @@ STORAGE
   ;
 
 STORAGE_COST
-  : 'storage_cost'
+  : '"storage_cost"'
   ;
 
 FROM 
@@ -190,11 +194,11 @@ TO
   ;
 
 UPLOAD
-  : '"upload"'
+  : '"upload"' | '"up"'
   ;
 
 DOWNLOAD
-  : '"download"'
+  : '"download"' | '"down"'
   ;
 
 QOS
@@ -210,7 +214,7 @@ THINGS
   ;
 
 VM_TYPE
-  : '"vm_type"'
+  : '"vm_type"' | '"vm_types"'
   ;
 
 NODES
