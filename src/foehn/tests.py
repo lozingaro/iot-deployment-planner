@@ -3,8 +3,8 @@ import unittest
 
 import src.foehn as f
 
-# base_project_path = '/home/spz/Developer/foehn'
-base_project_path = '/Users/zingaro/SD128/Developer/iot-deployment-planner'
+base_project_path = '/home/stefanopio.zingaro/Developer/iot-deployment-planner'
+# base_project_path = '/Users/zingaro/SD128/Developer/iot-deployment-planner'
 fogtorch_input_path = base_project_path + '/data/fogtorch.json'
 fogtorch_test_path = base_project_path + '/test/fogtorch.json'
 zephyrus_input_path = base_project_path + '/data/zephyrus.json'
